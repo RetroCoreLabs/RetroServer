@@ -3,6 +3,10 @@
 This page explains how RetroServer decides which folders each user sees on a storage, and how to set it up
 in RetroAdmin or through the management API. The rules themselves are RetroIO's; this is how to use them.
 
+The pictures of the pages are drawn by RetroAdmin's screen tests (PageScreenTests) with sample data in the Dark
+theme. After a page changes, run the tests and copy the page's `-Dark.png` picture from `page-screens` beside the
+test output into `docs/images/storage`.
+
 It covers four things, each with its own page in RetroAdmin:
 
 - [what a storage shows its users](#what-a-storage-shows-its-users) (Who Sees What);
@@ -45,6 +49,8 @@ is already connected keeps the folders it got until it connects again.
 ## Setting it up in RetroAdmin
 
 Open **Who Sees What** in the left-hand menu.
+
+![The Who Sees What page: a storage chosen, with its home folder pattern, public folder, two other folders and the rights switch.](images/storage/who-sees-what.png)
 
 1. Pick the storage at the top. The line under it says where the storage is kept, which servers use it, and
    whether any folders are set.
@@ -140,6 +146,8 @@ SINTRAN's own friend lists work the same way, with the same limit of eight.
 
 ### Using the Files and Rights page
 
+![The Files and Rights page: a folder listed on the left, and the rights of one locked file with the owner's friends on the right.](images/storage/files-and-rights.png)
+
 1. Pick a storage at the top of the left side. Tick or untick **Check rights on this storage**; the line under it
    says what that means now.
 2. Move through the folders: double-click a folder (or pick it and press **Open folder**) to go in, **Up** to go
@@ -185,6 +193,8 @@ The page shows a message instead of the packs when the Norsk Data file server is
 the XMSG Node page.
 
 ### Using the Norsk Data Disk Packs page
+
+![The Norsk Data Disk Packs page: three packs with one chosen, an archive search with two floppies of the same name, and the form to add a pack.](images/storage/norsk-data-disk-packs.png)
 
 1. The list on the left shows each pack with where it comes from and its state. Pick one.
 2. Tick or untick **Read-only** and **Known users only**; each takes effect straight away.

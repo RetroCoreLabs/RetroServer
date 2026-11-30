@@ -59,6 +59,12 @@ def tracked_markdown():
     return [p for p in out.stdout.splitlines() if p]
 
 
+def tracked_images():
+    """Pictures under src/docs/images, copied onto the site at the same place so a page can show them."""
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "src/docs/images"], capture_output=True, text=True, check=True)
+    return [p for p in out.stdout.splitlines() if p.lower().endswith((".png", ".jpg", ".svg", ".gif"))]
+
+
 def placed():
     names = []
     for _, items in NAV:
@@ -154,7 +160,15 @@ def main():
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copyfile(os.path.join(ROOT, src), target)
 
-    on_site = set(in_nav)
+    images = tracked_images()
+    if not check_only:
+        for rel in images:
+            target = os.path.join(DOCS, site_path(rel))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(os.path.join(ROOT, rel), target)
+
+    # A link to a page or a picture on the site stays a local link; anything else goes to GitHub.
+    on_site = set(in_nav) | set(images)
     nav_lines = ["nav:"]
     for section, items in NAV:
         nav_lines.append(f"  - {section}:")
