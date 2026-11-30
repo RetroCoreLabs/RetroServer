@@ -8,8 +8,13 @@ a floppy from the Norsk Data software archive.
 
 ## What a storage shows its users
 
-A storage is where the served files are kept: a folder on this computer, or an Azure blob container. For each
-storage you can set:
+A storage is where the served files are kept. The list holds:
+
+- the shared storage every server uses (a folder on this computer, or an Azure blob container);
+- each mounted volume (a folder on this computer, another TNFS server, or a Norsk Data disk image);
+- each Econet disc.
+
+Each one has its own settings. For each storage you can set:
 
 | Setting | What it does | Example | When it is empty |
 |---|---|---|---|
@@ -69,8 +74,8 @@ documentation (`RetroIO.Management.Contracts`).
 
 | Call | What it does |
 |---|---|
-| `GET api/v1/storage-folders` | Lists the storages that have these settings: id, name, where it is kept, which servers use it, and whether any folder is set. |
-| `GET api/v1/storage-folders/{id}` | Reads one storage's settings. |
+| `GET api/v1/storage-folders` | Lists the storages that have these settings: id, name, where it is kept, which servers use it, and whether any folder is set. The ids are `shared`, `mount:` plus a volume id, and `econet-disc:` plus a disc number. |
+| `GET api/v1/storage-folders/{id}` | Reads one storage's settings. The id has a colon in it, so it is escaped in the address (`mount%3Agames`). |
 | `PUT api/v1/storage-folders/{id}` | Saves them. Answers 400 with the reason when a rule above is broken. |
 
 The settings are kept in `appsettings.json` under `FileSystem:Folders`.

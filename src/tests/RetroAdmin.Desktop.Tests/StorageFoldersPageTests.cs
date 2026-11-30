@@ -31,6 +31,20 @@ public class StorageFoldersPageTests
     }
 
     /// <summary>
+    /// Every kind of storage the server names is shown in plain words; anything else is shown as it came.
+    /// </summary>
+    [Test]
+    public void DescribeBackend_UsesPlainWords()
+    {
+        Assert.That(StorageFoldersViewModel.DescribeBackend("Local"), Is.EqualTo("a folder on this computer"));
+        Assert.That(StorageFoldersViewModel.DescribeBackend("native"), Is.EqualTo("a folder on this computer"));
+        Assert.That(StorageFoldersViewModel.DescribeBackend("Azure"), Is.EqualTo("an Azure blob container"));
+        Assert.That(StorageFoldersViewModel.DescribeBackend("tnfs"), Is.EqualTo("another TNFS server"));
+        Assert.That(StorageFoldersViewModel.DescribeBackend("NDFS"), Is.EqualTo("a Norsk Data disk image"));
+        Assert.That(StorageFoldersViewModel.DescribeBackend("volume games"), Is.EqualTo("volume games"));
+    }
+
+    /// <summary>
     /// Save sends trimmed text, leaves out a fully empty folder row, keeps a half-filled one for the server to
     /// refuse with its reason, and sends the ticked groups by name.
     /// </summary>

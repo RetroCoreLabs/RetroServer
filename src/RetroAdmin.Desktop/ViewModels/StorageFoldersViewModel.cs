@@ -158,6 +158,47 @@ public partial class StorageFoldersViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Turns the server's word for where a storage keeps its files into plain words for the page.
+    /// </summary>
+    /// <param name="backend">
+    /// The server's value: Local or Azure for the shared storage, native, tnfs or ndfs for a volume or disc.
+    /// </param>
+    /// <returns>
+    /// The plain words, or the value as it came when it is not one of those (RetroIO may name the volume a disc
+    /// is made from).
+    /// </returns>
+    /// <remarks>
+    /// The values are those listed in the description of <see cref="StorageFolderStorageDto.Backend"/>
+    /// (RetroIO a2c4d14, 2026-11-30).
+    /// </remarks>
+    public static string DescribeBackend(string backend)
+    {
+        string value = (backend ?? string.Empty).Trim();
+        if (string.Equals(value, "Local", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(value, "native", StringComparison.OrdinalIgnoreCase))
+        {
+            return "a folder on this computer";
+        }
+
+        if (string.Equals(value, "Azure", StringComparison.OrdinalIgnoreCase))
+        {
+            return "an Azure blob container";
+        }
+
+        if (string.Equals(value, "tnfs", StringComparison.OrdinalIgnoreCase))
+        {
+            return "another TNFS server";
+        }
+
+        if (string.Equals(value, "ndfs", StringComparison.OrdinalIgnoreCase))
+        {
+            return "a Norsk Data disk image";
+        }
+
+        return value;
+    }
+
+    /// <summary>
     /// Builds the settings to send from what the page shows.
     /// </summary>
     /// <param name="homeFolderPattern">
@@ -383,7 +424,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     {
         StorageInfo = value == null
             ? string.Empty
-            : "Kept in: " + value.Backend + ".   Used by: " + value.UsedBy + ".   "
+            : "Kept in: " + DescribeBackend(value.Backend) + ".   Used by: " + value.UsedBy + ".   "
               + (value.HasFolders ? "Folders are set." : "No folders set: every server shows it as before.");
         _ = LoadSettingsAsync();
     }
