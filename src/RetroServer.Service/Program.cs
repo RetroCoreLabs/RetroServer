@@ -310,15 +310,16 @@ public class Program
     /// <remarks>
     /// Every switch listed here is one the server really reads. The Tnfs:, Econet:, DriveWire: and
     /// XmsgHub: keys are the exact set honoured by ProtocolConfigurationLoader.ApplyTnfsOverrides,
-    /// ApplyEconetOverrides, ApplyDriveWireOverrides and ApplyXmsgHubOverrides, and the XmsgNode: keys
-    /// those of ApplyXmsgNodeOverrides -- if a key is added
+    /// ApplyEconetOverrides, ApplyDriveWireOverrides, ApplyXmsgHubOverrides and ApplyDialUpOverrides, and
+    /// the XmsgNode: keys those of ApplyXmsgNodeOverrides -- if a key is added
     /// there, add it here too, or the help lies. No key is written back into an existing file: each
-    /// file is written only when it does not exist yet, and then with the keys given included. Until
-    /// 2026-11-10 this text said the Tnfs and Econet keys were written back; the loader never did that.
+    /// file is written only when it does not exist yet, and then with the keys given included.
+    /// Every protocol's Enabled is false unless switched on (checked in RetroIO's *ServerConfiguration
+    /// classes, 2026-11-24); the DriveWire line used to say true.
     /// </remarks>
     private static void PrintHelp()
     {
-        Console.WriteLine("RetroServer -- TNFS, Econet, DriveWire and XMSG Ethernet hub server for retro computers.");
+        Console.WriteLine("RetroServer -- TNFS, Econet, DriveWire, XMSG hub and node, and dial-up server for retro computers.");
         Console.WriteLine(BuildIdentity.Describe());
         Console.WriteLine();
         Console.WriteLine("USAGE");
@@ -328,6 +329,8 @@ public class Program
         Console.WriteLine("  from the *-config.json files in the data directory (RetroAdmin edits them).");
         Console.WriteLine("  An option below overrides the saved value for this run only. It is written");
         Console.WriteLine("  into a file only when that file does not exist yet and is made now.");
+        Console.WriteLine("  Every protocol is OFF until it is switched on (Enabled=true in its file, or the");
+        Console.WriteLine("  --<Protocol>:Enabled=true option for one run).");
         Console.WriteLine();
         Console.WriteLine("OPTIONS");
         Console.WriteLine("  --help, -h, /?                  Show this text and exit.");
@@ -339,19 +342,19 @@ public class Program
         Console.WriteLine("  --Telemetry:ExportIntervalSeconds=<n> How often metrics are sent. (default 60)");
         Console.WriteLine("  --Telemetry:OtlpEndpoint=<url>  Send metrics and log to an OpenTelemetry collector (OTLP/HTTP, e.g. http://collector:4318). (default: off)");
         Console.WriteLine();
-        Console.WriteLine("  --Tnfs:Enabled=true|false       TNFS on or off for this run.");
+        Console.WriteLine("  --Tnfs:Enabled=true|false       TNFS on or off for this run.  (default false)");
         Console.WriteLine("  --Tnfs:RootDirectory=<path>     Directory served over TNFS.");
         Console.WriteLine("  --Tnfs:UdpPort=<port>           TNFS UDP port.               (default 16384)");
         Console.WriteLine("  --Tnfs:TcpPort=<port>           TNFS TCP port.               (default 16384)");
         Console.WriteLine();
-        Console.WriteLine("  --Econet:Enabled=true|false     Econet on or off for this run.");
+        Console.WriteLine("  --Econet:Enabled=true|false     Econet on or off for this run. (default false)");
         Console.WriteLine("  --Econet:RootDirectory=<path>   Directory served over Econet.");
         Console.WriteLine("  --Econet:UdpPort=<port>         Econet AUN UDP port.         (default 32768)");
         Console.WriteLine();
         Console.WriteLine("  DriveWire (CoCo and Dragon disks over TCP, as an emulator's Becker port connects).");
         Console.WriteLine("  Read from drivewire-config.json; these override it for this run only (the file");
         Console.WriteLine("  is written only when it does not exist yet).");
-        Console.WriteLine("  --DriveWire:Enabled=<true|false>                   Run the DriveWire server. (default true)");
+        Console.WriteLine("  --DriveWire:Enabled=<true|false>                   Run the DriveWire server. (default false)");
         Console.WriteLine("  --DriveWire:Port=<port>                            TCP port.            (default 65504)");
         Console.WriteLine("  --DriveWire:BindAddress=<address>                  Address to listen on. (default 127.0.0.1)");
         Console.WriteLine("  --DriveWire:TransactionTimeoutMilliseconds=<ms>    Byte time limit inside one request. (default 250)");
@@ -394,6 +397,10 @@ public class Program
         Console.WriteLine("  --XmsgNode:ProgramToken=<secret>            Secret programs must send.   (default none = insecure)");
         Console.WriteLine("  --XmsgNode:ProgramLogMinimum=<level>        Lowest program log level kept. (default Information)");
         Console.WriteLine("  --XmsgNode:Motd=<text>                      Middle line of the TAD login banner.");
+        Console.WriteLine("  --XmsgNode:FileServerEnabled=<true|false>   Serve files as *FA-SERVER (the COSMOS file server). (default false)");
+        Console.WriteLine("  --XmsgNode:FileServerProvider=<native|tnfs> Kind of storage the files are in.");
+        Console.WriteLine("  --XmsgNode:FileServerUri=<folder|tnfs://host:port/path>  Where the files are.");
+        Console.WriteLine("  --XmsgNode:FileServerMountRef=<volume id>   Serve a volume from mounts.json instead of the two above.");
         Console.WriteLine();
         Console.WriteLine("ENVIRONMENT");
         Console.WriteLine($"  {PathHelper.DataPathEnvironmentVariable,-30}  Overrides the data directory holding the");

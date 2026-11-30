@@ -31,7 +31,11 @@ increments, which is the only way the number reported is the number that happene
 
 ## What you can use it for
 
-- **Serving files to real hardware** over TNFS and Econet at once, from the same storage.
+- **Serving files to real hardware** over TNFS and Econet at once, from the same storage, and disk images to a
+  CoCo or Dragon over DriveWire.
+- **Joining Norsk Data machines**: an XMSG Ethernet hub they connect to, and an XMSG node that is itself a machine
+  on that network (programs such as the chat server connect to it).
+- **Dial-up internet** for a machine with a modem: a text login, then SLIP and NAT.
 - Running it as a **Windows service**, installed and automatic.
 - Administering it live from `RetroAdmin`, or from anything that speaks HTTP.
 - Trying the API by hand through **Swagger**, whose URL is printed at start-up.
@@ -44,8 +48,8 @@ increments, which is the only way the number reported is the number that happene
 |---|---|---|---|
 | P1 | .NET SDK as pinned in `global.json`, or the published exe | To build or run | `dotnet --info` |
 | P2 | RetroIO packed to the local feed | Restore | `dir ..\localfeed` |
-| P3 | **UDP 16384 free** | TNFS | `netstat -ano \| findstr 16384` |
-| P4 | A free UDP port for AUN | Econet | |
+| P3 | **UDP and TCP 16384 free** | TNFS | `netstat -ano \| findstr 16384` |
+| P4 | A free port for each other protocol you switch on: Econet UDP 32768, DriveWire TCP 65504, XMSG hub TCP 5010, XMSG node TCP 5011, dial-up TCP 6400 | Those protocols | `RetroServer --help` lists them |
 | P5 | Free HTTP port(s) for the API | `RetroAdmin`, Swagger | The defaults are printed at start-up |
 | P6 | Something to serve | Anything useful | A directory, or `econet-config.json` `Discs[]` |
 | P7 | Administrator rights | **Installing the Windows service only** | Running in the console needs none |
@@ -74,7 +78,10 @@ there rather than guessing.
 
 ### Running as a Windows service
 
-The executable installs and manages itself; `WindowsServiceInstaller` handles the commands. When it runs as a
+The executable installs and manages itself: `RetroServer --install` and `RetroServer --uninstall` from an
+elevated prompt (they wrap `sc.exe`; `WindowsServiceInstaller` handles them). The service is named `RetroServer`,
+with the display name `RetroServer` (it used to be `RetroFS Server`). A service installed earlier keeps the old
+display name until you run `--uninstall` and then `--install`. When it runs as a
 service it **does not print the banners** (`WindowsServiceHelpers.IsWindowsService()`), so an empty console is not
 a failure.
 
@@ -86,8 +93,11 @@ flowchart TB
     COMP["RetroIO.Server<br/>the single composition point"]
     CFG["RetroIO.Server.Hosting<br/>reads econet-config.json,<br/>TNFS settings, bootstraps identity"]
 
-    TNFS["TNFS server<br/>UDP 16384"]
+    TNFS["TNFS server<br/>UDP and TCP 16384"]
     ECO["Econet file server<br/>AUN over UDP"]
+    DW["DriveWire server<br/>TCP 65504"]
+    XM["XMSG hub and node<br/>TCP 5010 and 5011"]
+    DIAL["Dial-up ISP<br/>TCP 6400"]
     API["Management API<br/>REST + SignalR + Swagger"]
 
     IDP["RetroIDP<br/>shared identity"]
@@ -98,6 +108,9 @@ flowchart TB
     COMP --> CFG
     COMP --> TNFS
     COMP --> ECO
+    COMP --> DW
+    COMP --> XM
+    COMP --> DIAL
     COMP --> API
     TNFS --> FW --> IDP
     ECO --> FW
@@ -111,7 +124,7 @@ flowchart TB
 
     class HOST app
     class COMP,CFG core
-    class TNFS,ECO,API ok
+    class TNFS,ECO,DW,XM,DIAL,API ok
     class FW q
     class IDP,VFS core
 ```
