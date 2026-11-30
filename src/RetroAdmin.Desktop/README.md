@@ -129,7 +129,7 @@ sequenceDiagram
 | Serve | Users & Groups | RetroIDP accounts, shared by every protocol |
 | Settings | Settings | TNFS (root folder, ports, session limits) and Econet (root, disc name, port, network and station, reply format, discs) |
 | Settings | DriveWire | Port, bind address and the drive list |
-| Settings | XMSG Node | System numbers, hub address, program port and token, file server |
+| Settings | XMSG Node | System numbers; how it reaches the ND machine (the Ethernet hub, or one HDLC line: connecting out over TCP, waiting on 127.0.0.1, or a serial port at a chosen speed); program port and token; file server. Applies when RetroServer restarts |
 | Settings | Limits and Audit | Connection and rate limits, audit log |
 | Settings | Firewall | Turn it on or off, allow and block lists, network (CIDR) rules |
 | Settings | Start-up File | Log levels, and where files are stored (local or Azure Blob Storage) |

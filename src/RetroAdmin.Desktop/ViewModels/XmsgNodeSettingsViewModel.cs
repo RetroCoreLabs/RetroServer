@@ -25,6 +25,30 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     /// <summary>The kinds of storage the file server can serve from (the same list the server checks against).</summary>
     public IReadOnlyList<string> FileServerProviders { get; } = new[] { "native", "tnfs" };
 
+    /// <summary>The ways the node can reach the ND machine (the same list the server checks against).</summary>
+    public IReadOnlyList<string> Links { get; } = new[] { "ethernet", "hdlc" };
+
+    /// <summary>The ways an HDLC line can be carried (the same list the server checks against).</summary>
+    public IReadOnlyList<string> HdlcModes { get; } = new[] { "tcp_client", "tcp_server", "serial" };
+
+    /// <summary>The serial speeds the server accepts; always 8 data bits, no parity, 1 stop bit.</summary>
+    public IReadOnlyList<int> SerialSpeeds { get; } = new[] { 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600 };
+
+    /// <summary>Gets a value indicating whether the node joins the Ethernet hub.</summary>
+    public bool IsEthernet => !IsHdlc;
+
+    /// <summary>Gets a value indicating whether the node uses one HDLC line.</summary>
+    public bool IsHdlc => string.Equals(Link, "hdlc", System.StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gets a value indicating whether the HDLC line runs over a serial port.</summary>
+    public bool IsSerial => IsHdlc && string.Equals(HdlcMode, "serial", System.StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gets a value indicating whether a host is asked for: only when RetroServer connects out over TCP.</summary>
+    public bool ShowsHdlcHost => IsHdlc && string.Equals(HdlcMode, "tcp_client", System.StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gets a value indicating whether a TCP port is asked for: connecting out, or waiting on 127.0.0.1.</summary>
+    public bool ShowsHdlcPort => IsHdlc && !IsSerial;
+
     /// <summary>The levels a program log line can be kept from (the same list the server checks against).</summary>
     public IReadOnlyList<string> LogLevels { get; } = new[] { "Trace", "Debug", "Information", "Warning", "Error", "Critical", "None" };
 
@@ -39,6 +63,32 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _ethernet = string.Empty;
+
+    /// <summary>
+    /// How the node reaches the ND machine: ethernet (the hub) or hdlc (one HDLC line). RetroIO c19823f.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEthernet), nameof(IsHdlc), nameof(ShowsHdlcHost), nameof(ShowsHdlcPort), nameof(IsSerial))]
+    private string _link = "ethernet";
+
+    /// <summary>
+    /// How the HDLC line is carried: tcp_client, tcp_server or serial.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsHdlcHost), nameof(ShowsHdlcPort), nameof(IsSerial))]
+    private string _hdlcMode = "tcp_client";
+
+    [ObservableProperty]
+    private string _hdlcHost = "127.0.0.1";
+
+    [ObservableProperty]
+    private int _hdlcPort = 10362;
+
+    [ObservableProperty]
+    private string _serialPort = string.Empty;
+
+    [ObservableProperty]
+    private int _serialSpeed = 115200;
 
     [ObservableProperty]
     private string _programBindAddress = "127.0.0.1";
@@ -135,6 +185,13 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             SystemNumber = SystemNumber,
             PeerSystemNumber = PeerSystemNumber,
             Ethernet = Ethernet,
+            Link = Link,
+            HdlcMode = HdlcMode,
+            HdlcHost = string.IsNullOrWhiteSpace(HdlcHost) ? null : HdlcHost.Trim(),
+            HdlcPort = HdlcPort,
+            // Empty removes the stored port name (the server's rule).
+            SerialPort = SerialPort.Trim(),
+            SerialSpeed = SerialSpeed,
             ProgramBindAddress = ProgramBindAddress,
             ProgramPort = ProgramPort,
             // The server's rule: null keeps the stored token, empty removes it.
@@ -165,6 +222,12 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         SystemNumber = s.SystemNumber;
         PeerSystemNumber = s.PeerSystemNumber;
         Ethernet = s.Ethernet;
+        Link = string.IsNullOrEmpty(s.Link) ? "ethernet" : s.Link;
+        HdlcMode = string.IsNullOrEmpty(s.HdlcMode) ? "tcp_client" : s.HdlcMode;
+        HdlcHost = s.HdlcHost ?? "127.0.0.1";
+        HdlcPort = s.HdlcPort == 0 ? 10362 : s.HdlcPort;
+        SerialPort = s.SerialPort ?? string.Empty;
+        SerialSpeed = s.SerialSpeed == 0 ? 115200 : s.SerialSpeed;
         ProgramBindAddress = s.ProgramBindAddress;
         ProgramPort = s.ProgramPort;
         TokenState = s.ProgramTokenSet
