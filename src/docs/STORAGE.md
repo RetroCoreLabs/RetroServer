@@ -221,8 +221,23 @@ the XMSG Node page.
 3. To rename it, type the new name and press **Rename**.
 4. To stop offering it, press **Remove this pack...** and then **Yes, remove it**. Its files are not deleted, and
    it can be added again.
-5. To add a pack from this computer, use the box at the bottom: choose a disk image file or a folder, give the
-   path, a name if needed, and press **Add pack**.
+5. To add a pack from the server computer, use the box at the bottom: choose a disk image file or a folder, give the
+   path, a name if needed, and press **Add pack**. Instead of typing the path, press **Browse...** (see below).
+
+### Picking a folder or a disk image on the server computer
+
+![The picker open on a folder of floppy images, one chosen, with Use this file, Open and Cancel.](images/storage/server-file-picker.png)
+
+**Browse...** opens a picker like Explorer, showing the disk of the computer RetroServer runs on (not the one RetroAdmin
+runs on, when they differ). Double-click a folder to go in, **Up** to go back; double-click a disk image, or pick it and
+press **Use this file**, to put its path in the box. When adding a folder, open it and press **Use this folder**.
+Images are the files ending .img, .img.gz, .ndfs and .dsk.
+
+The picker only shows what is under the **allowed top folders**, so an administrator login cannot list every file on
+that computer. At the start the list holds RetroServer's own data folder. Open **Allowed top folders** at the bottom
+of the picker to add one (type its full path, for example `D:\nd`, and press **Allow**) or remove one. The list is
+kept by the server, and the same calls are open to scripts and AI assistants through RetroAdmin's MCP server
+(`admin_browse_host_folder`, `admin_add_host_folder_root` and the others).
 
 ## Mounting a floppy from the Norsk Data archive
 

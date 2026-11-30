@@ -5,6 +5,7 @@
 // RetroFS -- Accessing yesterday's data with today's standards
 //
 
+using RetroAdmin.Desktop.Services.ServerControl;
 using RetroAdmin.Desktop.ViewModels;
 using RetroIO.Management.Contracts;
 
@@ -128,6 +129,43 @@ public class PacksAndRightsPageTests
         FriendRow user = new FriendRow(new FriendDto { Kind = "user", UserId = "u2", Username = "ALICE", Rights = "RWA" });
         Assert.That(user.Id, Is.EqualTo("u2"));
         Assert.That(user.Text, Is.EqualTo("ALICE"));
+    }
+
+    /// <summary>
+    /// The picker goes up one folder at a time, stops at an allowed top folder, and keeps a drive's own backslash.
+    /// </summary>
+    [Test]
+    public void Picker_UpFrom_StopsAtTheTopFolders()
+    {
+        List<HostFolderRootDto> roots = new List<HostFolderRootDto> { new HostFolderRootDto { Path = @"D:\nd" } };
+        Assert.That(ServerFilePickerViewModel.UpFrom(@"D:\nd\floppies\sintran", roots), Is.EqualTo(@"D:\nd\floppies"));
+        Assert.That(ServerFilePickerViewModel.UpFrom(@"D:\nd\floppies", roots), Is.EqualTo(@"D:\nd"));
+        Assert.That(ServerFilePickerViewModel.UpFrom(@"D:\nd", roots), Is.Empty);
+        Assert.That(ServerFilePickerViewModel.UpFrom(@"D:\nd\", roots), Is.Empty);
+        Assert.That(ServerFilePickerViewModel.UpFrom(@"E:\data", new List<HostFolderRootDto>()), Is.EqualTo(@"E:\"));
+        Assert.That(ServerFilePickerViewModel.UpFrom("/srv/nd/a", new List<HostFolderRootDto> { new HostFolderRootDto { Path = "/srv/nd" } }), Is.EqualTo("/srv/nd"));
+    }
+
+    /// <summary>
+    /// Opening a file in the picker closes it and puts the file's full path into the add form's path box.
+    /// </summary>
+    [Test]
+    public async Task Picker_FileGoesIntoThePathBox()
+    {
+        await using ManagementConnection connection = new ManagementConnection(new ServerConnectionSettings
+        {
+            Mode = ServerConnectionMode.Remote,
+            Address = "http://127.0.0.1:1",
+        });
+        CosmosPacksViewModel page = new CosmosPacksViewModel(connection);
+        page.Picker.IsOpen = true;
+        PickerEntryRow file = new PickerEntryRow(new HostFolderEntryDto { Name = "sintran.img", FullPath = @"D:\nd\sintran.img", Size = 327680 });
+
+        await page.Picker.OpenEntryCommand.ExecuteAsync(file);
+
+        Assert.That(page.AddPath, Is.EqualTo(@"D:\nd\sintran.img"));
+        Assert.That(page.Picker.IsOpen, Is.False);
+        Assert.That(file.Details, Does.StartWith("320 KB"));
     }
 
     /// <summary>

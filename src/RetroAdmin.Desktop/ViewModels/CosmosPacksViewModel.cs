@@ -86,8 +86,26 @@ public partial class CosmosPacksViewModel : ViewModelBase
     public CosmosPacksViewModel(ManagementConnection connection)
     {
         _connection = connection;
+        Picker = new ServerFilePickerViewModel(connection);
+
+        // The picker's answer goes into the path box; the person still presses Add.
+        Picker.Picked += path => AddPath = path;
         _ = LoadPacksAsync();
     }
+
+    /// <summary>
+    /// Gets the picker for a folder or a disk image on the server computer, instead of typing a path.
+    /// </summary>
+    public ServerFilePickerViewModel Picker { get; }
+
+    /// <summary>
+    /// Opens the picker for what the add form wants: a disk image file or a folder.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the picker shows the allowed top folders.
+    /// </returns>
+    [RelayCommand]
+    private Task BrowseAsync() => Picker.OpenAsync(!AddFromImage);
 
     /// <summary>
     /// Gets the packs, the default one first.

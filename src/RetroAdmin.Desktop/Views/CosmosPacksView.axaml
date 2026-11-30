@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:views="using:RetroAdmin.Desktop.Views"
              x:Class="RetroAdmin.Desktop.Views.CosmosPacksView"
              x:DataType="vm:CosmosPacksViewModel">
 
@@ -161,7 +162,13 @@
                             <RadioButton Content="A disk image file" IsChecked="{Binding AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                             <RadioButton Content="A folder" IsChecked="{Binding !AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                         </StackPanel>
-                        <TextBox Text="{Binding AddPath}" Watermark="{Binding AddPathWatermark}"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Text="{Binding AddPath}" Watermark="{Binding AddPathWatermark}"/>
+                            <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Command="{Binding BrowseCommand}"
+                                    Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                    ToolTip.Tip="Pick the folder or disk image on the server computer, like Explorer."/>
+                        </Grid>
+                        <views:ServerFilePickerView DataContext="{Binding Picker}" IsVisible="{Binding IsOpen}"/>
                         <TextBlock Classes="Help" Text="{Binding AddPathHelp}"/>
                         <Grid ColumnDefinitions="Auto,220,*">
                             <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource RetroFSWhiteBrush}"/>

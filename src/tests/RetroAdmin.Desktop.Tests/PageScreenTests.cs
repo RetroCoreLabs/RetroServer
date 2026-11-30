@@ -248,6 +248,31 @@ public class PageScreenTests
     }
 
     /// <summary>
+    /// The Norsk Data Disk Packs page with the picker open on a folder of disk images.
+    /// </summary>
+    [AvaloniaTest]
+    public void DiskPacks_Picker_Draws()
+    {
+        CosmosPacksViewModel page = new CosmosPacksViewModel(Offline());
+        page.FileServerOn = true;
+        page.Packs.Add(new PackRow(new CosmosPackDto { Name = "PACK-ONE", Kind = "folder", Source = @"D:\cosmos", Security = true, IsDefault = true, Saved = true }));
+        page.AddFromImage = true;
+        page.Picker.PickFolder = false;
+        page.Picker.CurrentPath = @"D:\nd\floppies";
+        page.Picker.Roots.Add(new HostFolderRootDto { Path = @"D:\nd", Exists = true });
+        page.Picker.Roots.Add(new HostFolderRootDto { Path = @"C:\ProgramData\RetroServer", Exists = true });
+        page.Picker.Entries.Add(new PickerEntryRow(new HostFolderEntryDto { Name = "sintran-k", FullPath = @"D:\nd\floppies\sintran-k", IsFolder = true }));
+        page.Picker.Entries.Add(new PickerEntryRow(new HostFolderEntryDto { Name = "COBOL-100.img", FullPath = @"D:\nd\floppies\COBOL-100.img", Size = 1261568, ModifiedUtc = new DateTime(2023, 10, 20, 12, 0, 0, DateTimeKind.Utc) }));
+        page.Picker.Entries.Add(new PickerEntryRow(new HostFolderEntryDto { Name = "NOTIS-WP-1.img.gz", FullPath = @"D:\nd\floppies\NOTIS-WP-1.img.gz", Size = 95570, ModifiedUtc = new DateTime(2026, 8, 11, 15, 36, 0, DateTimeKind.Utc) }));
+        page.Picker.SelectedEntry = page.Picker.Entries[1];
+        page.Picker.Message = string.Empty;
+        page.Picker.IsOpen = true;
+        page.Message = string.Empty;
+
+        Draw(page, typeof(CosmosPacksView), "5-norsk-data-disk-packs-picker");
+    }
+
+    /// <summary>
     /// The folder the pictures are saved in.
     /// </summary>
     /// <returns>
