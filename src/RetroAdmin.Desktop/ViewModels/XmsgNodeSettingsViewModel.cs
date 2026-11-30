@@ -90,6 +90,30 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _serialSpeed = 115200;
 
+    /// <summary>
+    /// Ticked: every frame sent or received on any link is written to a log file (RetroIO 7c07514).
+    /// </summary>
+    [ObservableProperty]
+    private bool _frameLogEnabled;
+
+    /// <summary>
+    /// The frame log file. Empty means xmsg-frames.log in the node's state folder; a relative path is inside that folder.
+    /// </summary>
+    [ObservableProperty]
+    private string _frameLogPath = string.Empty;
+
+    /// <summary>
+    /// How big one frame log file may grow before the next one is started, in bytes.
+    /// </summary>
+    [ObservableProperty]
+    private long _frameLogMaxBytes = 10485760;
+
+    /// <summary>
+    /// How many frame log files are kept, 1 to 100.
+    /// </summary>
+    [ObservableProperty]
+    private int _frameLogFiles = 3;
+
     [ObservableProperty]
     private string _programBindAddress = "127.0.0.1";
 
@@ -194,6 +218,10 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             // Empty removes the stored port name (the server's rule).
             SerialPort = SerialPort.Trim(),
             SerialSpeed = SerialSpeed,
+            FrameLogEnabled = FrameLogEnabled,
+            FrameLogPath = FrameLogPath,
+            FrameLogMaxBytes = FrameLogMaxBytes,
+            FrameLogFiles = FrameLogFiles,
             ProgramBindAddress = ProgramBindAddress,
             ProgramPort = ProgramPort,
             // The server's rule: null keeps the stored token, empty removes it.
@@ -247,6 +275,10 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         HdlcPort = s.HdlcPort == 0 ? 10362 : s.HdlcPort;
         SerialPort = s.SerialPort ?? string.Empty;
         SerialSpeed = s.SerialSpeed == 0 ? 115200 : s.SerialSpeed;
+        FrameLogEnabled = s.FrameLogEnabled ?? false;
+        FrameLogPath = s.FrameLogPath ?? string.Empty;
+        FrameLogMaxBytes = s.FrameLogMaxBytes == 0 ? 10485760 : s.FrameLogMaxBytes;
+        FrameLogFiles = s.FrameLogFiles == 0 ? 3 : s.FrameLogFiles;
         ProgramBindAddress = s.ProgramBindAddress;
         ProgramPort = s.ProgramPort;
         TokenState = s.ProgramTokenSet

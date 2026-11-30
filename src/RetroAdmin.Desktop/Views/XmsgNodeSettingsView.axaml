@@ -13,7 +13,7 @@
             <StackPanel Spacing="6">
                 <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
                 <CheckBox Content="Run the node" IsChecked="{Binding Enabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
                     <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
@@ -67,6 +67,17 @@
                     <TextBlock Grid.Row="14" Text="Image unpack folder" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <TextBox Grid.Row="14" Grid.Column="1" Text="{Binding ImageCacheFolder}" Watermark="empty = a folder inside the XMSG data folder" Margin="0,2"
                              ToolTip.Tip="Where packed disk images (.img.gz) and images from the Norsk Data archive are unpacked once and kept."/>
+                    <!-- Frame log: every frame on every link, one line each (RetroIO 7c07514). -->
+                    <TextBlock Grid.Row="15" Text="Frame log" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <StackPanel Grid.Row="15" Grid.Column="1" Spacing="4" Margin="0,2">
+                        <CheckBox Content="Write every frame to a log file" IsChecked="{Binding FrameLogEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                  ToolTip.Tip="One line per frame: time (UTC), link, sent or received, length, bytes in hex. If the file cannot be opened, the node does not start."/>
+                        <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding FrameLogEnabled}">
+                            <TextBox Text="{Binding FrameLogPath}" Watermark="empty = xmsg-frames.log in the node's state folder"/>
+                            <TextBox Text="{Binding FrameLogMaxBytes}" ToolTip.Tip="Largest size of one file in bytes before the next is started; at least 4096."/>
+                            <TextBox Text="{Binding FrameLogFiles}" ToolTip.Tip="How many files are kept, 1 to 100."/>
+                        </StackPanel>
+                    </StackPanel>
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Save" Command="{Binding SaveSettingsCommand}"
