@@ -1,4 +1,4 @@
-﻿//
+//
 
 // SPDX-License-Identifier: MIT
 
@@ -49,6 +49,16 @@ public class UserInfo
     public bool AllowTnfs { get; set; }
 
     public bool AllowEconet { get; set; }
+
+    /// <summary>
+    /// Gets or sets the bytes the user may still save on the Econet file server.
+    /// </summary>
+    public uint EconetFreeSpace { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the user may log in on Econet but not change the password or the boot option.
+    /// </summary>
+    public bool EconetLowPrivilege { get; set; }
 
     /// <summary>Whether the user may dial in to the emulated ISP.</summary>
     public bool AllowDialUp { get; set; }

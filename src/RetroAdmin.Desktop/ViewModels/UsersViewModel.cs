@@ -1,4 +1,4 @@
-﻿//
+//
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs — https://github.com/RetroCoreLabs
@@ -85,6 +85,20 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private string _editPassword = string.Empty;
 
+    // Econet file server space left to the user, in bytes; empty on the new-user form = the server's 263,172 (RetroIO c4144cd).
+    [ObservableProperty]
+    private string _newEconetFreeSpace = string.Empty;
+
+    // Econet: may log in, but may not change the password or the boot option.
+    [ObservableProperty]
+    private bool _newEconetLowPrivilege;
+
+    [ObservableProperty]
+    private string _editEconetFreeSpace = string.Empty;
+
+    [ObservableProperty]
+    private bool _editEconetLowPrivilege;
+
     public bool HasSelectedUser => SelectedUser != null;
 
     /// <summary>Creates the view model and starts the first load.</summary>
@@ -107,6 +121,8 @@ public partial class UsersViewModel : ViewModelBase
             EditDisplayName = string.Empty;
             EditEmail = string.Empty;
             EditIsActive = true;
+            EditEconetFreeSpace = string.Empty;
+            EditEconetLowPrivilege = false;
         }
         else
         {
@@ -118,11 +134,28 @@ public partial class UsersViewModel : ViewModelBase
             EditDisplayName = value.DisplayName;
             EditEmail = value.Email;
             EditIsActive = value.IsActive;
+            EditEconetFreeSpace = value.EconetFreeSpace.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            EditEconetLowPrivilege = value.EconetLowPrivilege;
         }
 
         TickGroups(EditUserGroups, value?.GroupIds ?? []);
 
         OnPropertyChanged(nameof(HasSelectedUser));
+    }
+
+    /// <summary>
+    /// Reads the Econet free space box: a whole number of bytes, or empty for no change (the server's default on a new user).
+    /// </summary>
+    /// <param name="text">
+    /// What was typed; spaces, commas and dots used as thousands marks are ignored.
+    /// </param>
+    /// <returns>
+    /// The number of bytes, or null when the box is empty or not a number.
+    /// </returns>
+    public static uint? ParseFreeSpace(string text)
+    {
+        string digits = text.Replace(" ", string.Empty).Replace(",", string.Empty).Replace(".", string.Empty);
+        return uint.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint value) ? value : null;
     }
 
     [RelayCommand]
@@ -201,7 +234,9 @@ public partial class UsersViewModel : ViewModelBase
                 AllowTnfs = NewAllowTnfs,
                 AllowEconet = NewAllowEconet,
                 AllowDialUp = NewAllowDialUp,
-                DialUpAddress = NewDialUpAddress.Trim()
+                DialUpAddress = NewDialUpAddress.Trim(),
+                EconetFreeSpace = ParseFreeSpace(NewEconetFreeSpace),
+                EconetLowPrivilege = NewEconetLowPrivilege,
             };
 
             ApiResponse<UserDto>? created = await _connection.Api.CreateUserAsync(request);
@@ -220,6 +255,8 @@ public partial class UsersViewModel : ViewModelBase
             NewAllowEconet = false;
             NewAllowDialUp = false;
             NewDialUpAddress = string.Empty;
+            NewEconetFreeSpace = string.Empty;
+            NewEconetLowPrivilege = false;
 
             LogUi("Info", "User created.");
             await LoadUsersAsync();
@@ -249,6 +286,9 @@ public partial class UsersViewModel : ViewModelBase
                 Email = EditEmail,
                 IsActive = EditIsActive,
                 GroupIds = GroupChoice.CheckedIds(EditUserGroups),
+                // Empty keeps the stored value.
+                EconetFreeSpace = ParseFreeSpace(EditEconetFreeSpace),
+                EconetLowPrivilege = EditEconetLowPrivilege,
             };
 
             ApiResponse<UserDto>? updated = await _connection.Api.UpdateUserAsync(SelectedUser.UserId, request);
@@ -390,6 +430,8 @@ public partial class UsersViewModel : ViewModelBase
             IsActive = user.IsActive,
             AllowTnfs = user.AllowTnfs,
             AllowEconet = user.AllowEconet,
+            EconetFreeSpace = user.EconetFreeSpace,
+            EconetLowPrivilege = user.EconetLowPrivilege,
             AllowDialUp = user.AllowDialUp,
             DialUpAddress = user.DialUpAddress ?? string.Empty,
             LastLoginDialUpAt = user.LastLoginDialUpAt,

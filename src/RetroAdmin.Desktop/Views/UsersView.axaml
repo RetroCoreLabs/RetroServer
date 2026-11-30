@@ -73,6 +73,16 @@
                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                 </StackPanel>
 
+                <!-- Econet file server limits (RetroIO c4144cd). -->
+                <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding NewAllowEconet}">
+                    <TextBox Text="{Binding NewEconetFreeSpace}" Width="260"
+                             Watermark="Econet free space in bytes (empty: 263172)"
+                             ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
+                    <CheckBox Content="Econet low privilege" IsChecked="{Binding NewEconetLowPrivilege}"
+                              ToolTip.Tip="May log in, but may not change the password or the boot option."
+                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                </StackPanel>
+
                 <TextBox Watermark="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
                          Text="{Binding NewDialUpAddress}"
                          Background="{DynamicResource RetroFSBackgroundLightBrush}"
@@ -179,6 +189,16 @@
                                       Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                             <CheckBox Content="Allow dial-up"
                                       IsChecked="{Binding EditAllowDialUp}"
+                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        </StackPanel>
+
+                        <!-- Econet file server limits (RetroIO c4144cd). -->
+                        <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding EditAllowEconet}">
+                            <TextBox Text="{Binding EditEconetFreeSpace}" Width="260"
+                                     Watermark="Econet free space in bytes (empty: 263172)"
+                                     ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
+                            <CheckBox Content="Econet low privilege" IsChecked="{Binding EditEconetLowPrivilege}"
+                                      ToolTip.Tip="May log in, but may not change the password or the boot option."
                                       Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                         </StackPanel>
 
