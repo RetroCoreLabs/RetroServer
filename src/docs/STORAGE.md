@@ -3,8 +3,12 @@
 This page explains how RetroServer decides which folders each user sees on a storage, and how to set it up
 in RetroAdmin or through the management API. The rules themselves are RetroIO's; this is how to use them.
 
-More will be added here as it is built: rights on files and folders, Norsk Data (COSMOS) packs, and mounting
-a floppy from the Norsk Data software archive.
+It covers four things, each with its own page in RetroAdmin:
+
+- [what a storage shows its users](#what-a-storage-shows-its-users) (Who Sees What);
+- [rights on files and folders, and friends](#rights-on-files-and-folders) (Files and Rights);
+- [Norsk Data disk packs](#norsk-data-disk-packs) (Norsk Data Disk Packs);
+- [mounting a floppy from the Norsk Data archive](#mounting-a-floppy-from-the-norsk-data-archive), on the same page.
 
 ## What a storage shows its users
 
@@ -79,3 +83,143 @@ documentation (`RetroIO.Management.Contracts`).
 | `PUT api/v1/storage-folders/{id}` | Saves them. Answers 400 with the reason when a rule above is broken. |
 
 The settings are kept in `appsettings.json` under `FileSystem:Folders`.
+
+## Rights on files and folders
+
+Every file and folder has an **owner** and three **levels** of rights:
+
+| Level | Who it is |
+|---|---|
+| Owner | The user who created it. For a file from before rights existed: the user whose home folder it is in. |
+| Friends | Users on the owner's friend list. |
+| Everybody else | Every other user. |
+
+Each level is any of five rights:
+
+| Letter | Right | What it allows |
+|---|---|---|
+| R | Read | Read the file. |
+| W | Write | Change and overwrite it. |
+| A | Append | Add to the end only. |
+| C | Common | Several users may have the file open at once. Kept and shown; not checked yet. |
+| D | Directory | Create, delete, rename, and change the rights. |
+
+A **locked** file or folder cannot be deleted, renamed or saved over by anyone but an administrator, whatever the
+letters say.
+
+In short form the rights are written owner / friends / everybody else, with `L` at the end when locked:
+`RWACD/RWA/R L`. A dash is a level with no rights.
+
+### Where the rights come from
+
+- **Set here:** rights an administrator has set on that file or folder.
+- **Acorn (Econet):** an Econet file's own owner and public access is shown as owner and everybody-else rights.
+  Its L flag is the lock.
+- **SINTRAN disk image:** a file on a Norsk Data disk image keeps its rights in the image (own, friend and public).
+  They are shown, but cannot be changed from RetroAdmin; the server says so if you try.
+- **Nothing set:** the SINTRAN defaults for a new file are shown, `RWACD/RWA/R`.
+
+### Are the rights checked?
+
+Each storage says at the top of the browser whether the servers check its rights yet. When they do not, the rights
+are kept and shown, but every user may do everything, as before rights existed.
+
+### Friends
+
+A user has up to **eight friends**, and a friend is always a user, never a group. Each friend has their own
+letters (empty means `RWA`). In a file, a friend gets the file's friend level, cut down to their own letters: if
+the file's friend level is `RWA` and BOB has given ALICE only `R`, ALICE may only read.
+
+SINTRAN's own friend lists work the same way, with the same limit of eight.
+
+### Using the Files and Rights page
+
+1. Pick a storage at the top of the left side. The line under it says whether its rights are checked.
+2. Move through the folders: double-click a folder (or pick it and press **Open folder**) to go in, **Up** to go
+   back. Each line shows the name, the owner and the rights in short form.
+3. Pick a file or folder. The right side shows where its rights come from, its owner, a row of tick boxes for each
+   level, and the lock.
+4. Change them and press **Save rights**. **Undo changes** reads them back.
+5. When the owner is a user on this server, their friends are listed under the rights. Pick a user, type the
+   letters (or leave `RWA`), and press **Add**. **Remove** takes a friend off. A ninth friend is refused.
+
+## Norsk Data disk packs
+
+The Norsk Data file server (COSMOS `*FA-SERVER`, on the XMSG Node) offers one or more **disk packs**. A machine
+names the pack before the user: `(PACK-TWO:BOB)FILE:SYMB`. With no pack name, as in `(BOB)FILE:SYMB`, it gets the
+**default pack**, the first in the list. `(PACK-ONE:BOB)` and `(PACK-TWO:BOB)` are the same user BOB, in two
+places.
+
+A pack is one of:
+
+| Kind | What it is | Read-only? |
+|---|---|---|
+| The file server's own storage | The storage set on the XMSG Node page. Named PACK-ONE unless renamed. | Your choice |
+| A folder on the server computer | A folder holding one folder per SINTRAN user. Needs a name. | Your choice (writable by default) |
+| A disk image on the server computer | A SINTRAN disk image (`.img`, floppy or hard disk). Takes the name written in it. | Your choice (read-only by default) |
+| A packed disk image | A `.img.gz` file, unpacked once and kept. | Always |
+| A floppy from the archive | An image from the Norsk Data software archive, downloaded once and kept. | Always |
+
+Packed images and archive floppies are unpacked into the image unpack folder, set on the XMSG Node page (empty: a
+folder inside the XMSG data folder).
+
+For each pack you can set:
+
+- **Read-only:** machines can read it, but every write, create, delete or rename is refused.
+- **Known users only:** on, only users in the server's user list get in. Off, any user name the pack has a folder
+  for gets in. Passwords are not checked yet.
+- **The name:** rename a pack whose own name is taken. For example, an image that says PACK-ONE when PACK-ONE is
+  already in use can be mounted as P-ONE.
+
+Every change applies at once. Packs are kept after a restart, except changes to the file server's own storage pack,
+which last until the server stops; change the storage on the XMSG Node page to keep those.
+
+The page shows a message instead of the packs when the Norsk Data file server is switched off; switch it on, on
+the XMSG Node page.
+
+### Using the Norsk Data Disk Packs page
+
+1. The list on the left shows each pack with where it comes from and its state. Pick one.
+2. Tick or untick **Read-only** and **Known users only**; each takes effect straight away.
+3. To rename it, type the new name and press **Rename**.
+4. To stop offering it, press **Remove this pack...** and then **Yes, remove it**. Its files are not deleted, and
+   it can be added again.
+5. To add a pack from this computer, use the box at the bottom: choose a disk image file or a folder, give the
+   path, a name if needed, and press **Add pack**.
+
+## Mounting a floppy from the Norsk Data archive
+
+The [Norsk Data software archive](https://github.com/RetroCoreLabs/norskdata-software-archive) holds 1140 floppy
+images. Many share a name, so each is known by its MD5 checksum.
+
+1. Open **Norsk Data Disk Packs** in RetroAdmin.
+2. In **Mount a floppy from the Norsk Data archive**, type part of a pack name, an image name or a product number
+   (for example `COBOL`, or `ND-250306`) and press **Search** or Enter.
+3. Each result shows the pack name in bold (or the image name, when the archive lists no pack name), and under it
+   the image name, the product number, the size, the kind of disk and the archive's id. Use these to tell two
+   floppies with the same name apart.
+4. Pick one. Leave **Pack name** empty to use the name written in the image, or type another when that name is
+   taken. Tick **Known users only** if only the server's users should get in.
+5. Press **Mount**. The floppy is downloaded once, kept, and appears in the pack list, read-only.
+
+## The management API for rights, friends, packs and the archive
+
+These calls need an administrator login. The full data shapes are in RetroIO's management API documentation
+(`RetroIO.Management.Contracts`).
+
+| Call | What it does |
+|---|---|
+| `GET api/v1/rights/{storageId}?path=folder` | Lists a folder's files and folders with owner and short rights, and whether rights are checked. Empty path: the top. |
+| `GET api/v1/rights/{storageId}/entry?path=entry` | Reads one entry's owner, three levels, lock, and where they come from. |
+| `PUT api/v1/rights/{storageId}/entry?path=entry` | Saves them. 400 for bad letters or an unknown owner, 404 for an unknown storage or entry, 409 for a file on a SINTRAN disk image. |
+| `GET api/v1/users/{userId}/friends` | Lists a user's friends with their letters. |
+| `PUT api/v1/users/{userId}/friends/{friendId}` | Adds a friend or changes their letters. 400 for a ninth friend, or a friend who is not a user or is the user. |
+| `DELETE api/v1/users/{userId}/friends/{friendId}` | Takes a friend off. |
+| `GET api/v1/cosmos-packs` | Lists the packs, default first. 404 when the Norsk Data file server is off. |
+| `POST api/v1/cosmos-packs` | Adds a folder, a disk image or an archive floppy. 409 name taken, 404 unknown archive checksum, 400 cannot open. |
+| `DELETE api/v1/cosmos-packs/{name}` | Stops offering a pack. |
+| `PUT api/v1/cosmos-packs/{name}/name` | Renames a pack. 409 name taken. |
+| `PUT api/v1/cosmos-packs/{name}/read-only` | Read-only on or off. 400 when a packed or archive image is made writable. |
+| `PUT api/v1/cosmos-packs/{name}/security` | Known users only, on or off. |
+| `GET api/v1/archive/search?text=` | Searches the archive: checksum, id, pack name, image name, product, size and kind of each image. 502 when the archive cannot be read. |
+| `POST api/v1/archive/{md5}/mount` | Mounts an archive floppy as a read-only pack. 404 unknown checksum, 409 name taken. |
