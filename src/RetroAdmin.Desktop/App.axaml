@@ -45,6 +45,23 @@
         <DataTemplate DataType="vm:SettingsViewModel">
             <views:SettingsView />
         </DataTemplate>
+        <!-- Every page the main window can show needs a line here, or the window shows the page's class name as
+             text instead of the page. PageScreenTests.EveryPage_HasAView fails when one is missing. -->
+        <DataTemplate DataType="vm:TelemetryViewModel">
+            <views:TelemetryView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:XmsgHubViewModel">
+            <views:XmsgHubView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:StorageFoldersViewModel">
+            <views:StorageFoldersView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:FileRightsViewModel">
+            <views:FileRightsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:CosmosPacksViewModel">
+            <views:CosmosPacksView />
+        </DataTemplate>
     </Application.DataTemplates>
   
     <Application.Styles>
