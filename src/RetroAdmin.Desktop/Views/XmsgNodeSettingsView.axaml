@@ -13,7 +13,7 @@
             <StackPanel Spacing="6">
                 <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
                 <CheckBox Content="Run the node" IsChecked="{Binding Enabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
                     <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
@@ -47,6 +47,9 @@
                     <TextBlock Grid.Row="13" Text="Or a mount" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <TextBox Grid.Row="13" Grid.Column="1" Text="{Binding FileServerMountRef}" Watermark="volume id from mounts.json" Margin="0,2"
                              ToolTip.Tip="Serve a volume from the Mounts page instead. Filled in, the kind and place above are not used."/>
+                    <TextBlock Grid.Row="14" Text="Image unpack folder" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBox Grid.Row="14" Grid.Column="1" Text="{Binding ImageCacheFolder}" Watermark="empty = a folder inside the XMSG data folder" Margin="0,2"
+                             ToolTip.Tip="Where packed disk images (.img.gz) and images from the Norsk Data archive are unpacked once and kept."/>
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Save" Command="{Binding SaveSettingsCommand}"

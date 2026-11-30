@@ -45,6 +45,12 @@ public class EverySettingHasAPageFieldTests
         yield return Case(typeof(StorageFolderStorageDto), "ViewModels/StorageFoldersViewModel.cs");
         yield return Case(typeof(StorageFolderSettingsDto), "ViewModels/StorageFoldersViewModel.cs");
         yield return Case(typeof(StorageMappedFolderDto), "ViewModels/StorageFoldersViewModel.cs");
+        yield return Case(typeof(CosmosPackDto), "ViewModels/CosmosPacksViewModel.cs");
+        yield return Case(typeof(CosmosPackAddRequest), "ViewModels/CosmosPacksViewModel.cs");
+        yield return Case(typeof(ArchiveMountRequest), "ViewModels/CosmosPacksViewModel.cs");
+        yield return Case(typeof(ArchiveImageDto), "ViewModels/CosmosPacksViewModel.cs");
+        yield return Case(typeof(FileRightsDto), "ViewModels/FileRightsViewModel.cs");
+        yield return Case(typeof(FriendDto), "ViewModels/FileRightsViewModel.cs");
     }
 
     private static TestCaseData Case(Type api, string page)

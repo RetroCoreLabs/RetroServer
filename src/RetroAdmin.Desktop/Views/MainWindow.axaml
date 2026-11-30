@@ -111,6 +111,18 @@
                             Margin="0,5"/>
 
                     <Button Classes="NavButton"
+                            Content="Files and Rights"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="FileRights"
+                            Margin="0,5"/>
+
+                    <Button Classes="NavButton"
+                            Content="Norsk Data Disk Packs"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="CosmosPacks"
+                            Margin="0,5"/>
+
+                    <Button Classes="NavButton"
                             Content="Mounted Volumes"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Mounts"

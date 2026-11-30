@@ -79,6 +79,12 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _fileServerMountRef = string.Empty;
 
+    /// <summary>
+    /// Where packed images and Norsk Data archive images are unpacked once and kept; empty means the server's own folder.
+    /// </summary>
+    [ObservableProperty]
+    private string _imageCacheFolder = string.Empty;
+
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
@@ -138,6 +144,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             FileServerEnabled = FileServerEnabled,
             // A mount reference replaces the inline kind and place; the server refuses both at once.
             FileServerMountRef = string.IsNullOrWhiteSpace(FileServerMountRef) ? null : FileServerMountRef.Trim(),
+            ImageCacheFolder = string.IsNullOrWhiteSpace(ImageCacheFolder) ? null : ImageCacheFolder.Trim(),
             FileServerProvider = string.IsNullOrWhiteSpace(FileServerMountRef) && !string.IsNullOrWhiteSpace(FileServerUri) ? FileServerProvider : null,
             FileServerUri = string.IsNullOrWhiteSpace(FileServerMountRef) && !string.IsNullOrWhiteSpace(FileServerUri) ? FileServerUri.Trim() : null,
         });
@@ -171,5 +178,6 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         FileServerProvider = s.FileServerProvider ?? "native";
         FileServerUri = s.FileServerUri ?? string.Empty;
         FileServerMountRef = s.FileServerMountRef ?? string.Empty;
+        ImageCacheFolder = s.ImageCacheFolder ?? string.Empty;
     }
 }

@@ -138,6 +138,8 @@ public partial class MainWindowViewModel : ViewModelBase
             "Security" => new SecuritySettingsViewModel(_connection),
             "Mounts" => new MountsViewModel(_connection),
             "StorageFolders" => new StorageFoldersViewModel(_connection),
+            "CosmosPacks" => new CosmosPacksViewModel(_connection),
+            "FileRights" => new FileRightsViewModel(_connection),
             "Startup" => new StartupSettingsViewModel(_connection),
             "Volumes" => new VolumesViewModel(_connection),
             "Users" => new UsersViewModel(_connection),

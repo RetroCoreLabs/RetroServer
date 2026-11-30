@@ -1,0 +1,117 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs — https://github.com/RetroCoreLabs
+// RetroFS -- Accessing yesterday's data with today's standards
+//
+
+using RetroAdmin.Desktop.ViewModels;
+using RetroIO.Management.Contracts;
+
+namespace RetroAdmin.Desktop.Tests;
+
+/// <summary>
+/// The Norsk Data Disk Packs page and the Files and Rights page: what they send, and how they show the server's
+/// coded values in plain words.
+/// </summary>
+[TestFixture]
+public class PacksAndRightsPageTests
+{
+    /// <summary>
+    /// Adding an image fills only the image, adding a folder only the folder, and the name goes in capitals.
+    /// </summary>
+    [Test]
+    public void BuildAddRequest_FillsOnlyTheChosenKind()
+    {
+        CosmosPackAddRequest image = CosmosPacksViewModel.BuildAddRequest(true, @" D:\nd\sintran.img ", " p-two ", true, false);
+        Assert.That(image.Image, Is.EqualTo(@"D:\nd\sintran.img"));
+        Assert.That(image.Folder, Is.Empty);
+        Assert.That(image.ArchiveMd5, Is.Empty);
+        Assert.That(image.NameOverride, Is.EqualTo("P-TWO"));
+        Assert.That(image.ReadOnly, Is.True);
+        Assert.That(image.Security, Is.False);
+
+        CosmosPackAddRequest folder = CosmosPacksViewModel.BuildAddRequest(false, "/srv/cosmos", string.Empty, false, true);
+        Assert.That(folder.Folder, Is.EqualTo("/srv/cosmos"));
+        Assert.That(folder.Image, Is.Empty);
+        Assert.That(folder.NameOverride, Is.Empty);
+        Assert.That(folder.ReadOnly, Is.False);
+        Assert.That(folder.Security, Is.True);
+    }
+
+    /// <summary>
+    /// Where a pack comes from is shown in plain words, and sizes the way people read them.
+    /// </summary>
+    [Test]
+    public void PackKindAndSize_ArePlain()
+    {
+        Assert.That(CosmosPacksViewModel.DescribeKind("single"), Is.EqualTo("The file server's own storage"));
+        Assert.That(CosmosPacksViewModel.DescribeKind("ARCHIVE"), Is.EqualTo("A floppy from the Norsk Data archive"));
+        Assert.That(CosmosPacksViewModel.DescribeKind("tape"), Is.EqualTo("tape"));
+        Assert.That(CosmosPacksViewModel.FormatSize(512), Is.EqualTo("512 bytes"));
+        Assert.That(CosmosPacksViewModel.FormatSize(327680), Is.EqualTo("320 KB"));
+        Assert.That(CosmosPacksViewModel.FormatSize(75L * 1024 * 1024), Is.EqualTo("75.0 MB"));
+    }
+
+    /// <summary>
+    /// An archive image with no pack name is listed by its image name, and the detail line carries what tells
+    /// two images with the same name apart.
+    /// </summary>
+    [Test]
+    public void ArchiveRow_TellsSameNamesApart()
+    {
+        ArchiveRow named = new ArchiveRow(new ArchiveImageDto
+        {
+            Md5 = "0123", Id = "img-008d5872655b", PackName = "ND-COBOL", ImageName = "cobol-a", Product = "ND-250306",
+            SizeBytes = 327680, Kind = "floppy",
+        });
+        Assert.That(named.Title, Is.EqualTo("ND-COBOL"));
+        Assert.That(named.Details, Is.EqualTo("cobol-a   product ND-250306   320 KB floppy   id img-008d5872655b"));
+
+        ArchiveRow unnamed = new ArchiveRow(new ArchiveImageDto { Md5 = "4567", Id = "img-1", ImageName = "ND-disk-00055c", SizeBytes = 1024, Kind = "floppy" });
+        Assert.That(unnamed.Title, Is.EqualTo("ND-disk-00055c"));
+        Assert.That(unnamed.Details, Does.StartWith("no pack name"));
+    }
+
+    /// <summary>
+    /// Tick boxes and letters go both ways without loss, in the order R W A C D whatever order the server used.
+    /// </summary>
+    [Test]
+    public void RightsLevel_LettersRoundTrip()
+    {
+        RightsLevelRow level = new RightsLevelRow("Owner");
+        level.FromLetters("dcawr");
+        Assert.That(level.ToLetters(), Is.EqualTo("RWACD"));
+
+        level.FromLetters("RA");
+        Assert.That(level.Read, Is.True);
+        Assert.That(level.Write, Is.False);
+        Assert.That(level.Append, Is.True);
+        Assert.That(level.ToLetters(), Is.EqualTo("RA"));
+
+        level.FromLetters(string.Empty);
+        Assert.That(level.ToLetters(), Is.Empty);
+    }
+
+    /// <summary>
+    /// Going up from a folder gives the folder above, and the top stays the top.
+    /// </summary>
+    [Test]
+    public void UpFrom_GoesOneFolderUp()
+    {
+        Assert.That(FileRightsViewModel.UpFrom("home/BOB/games"), Is.EqualTo("home/BOB"));
+        Assert.That(FileRightsViewModel.UpFrom("home"), Is.Empty);
+        Assert.That(FileRightsViewModel.UpFrom(string.Empty), Is.Empty);
+    }
+
+    /// <summary>
+    /// Where the shown rights come from is said in plain words.
+    /// </summary>
+    [Test]
+    public void DescribeSource_IsPlain()
+    {
+        Assert.That(FileRightsViewModel.DescribeSource("sintran"), Does.Contain("cannot be changed"));
+        Assert.That(FileRightsViewModel.DescribeSource("default"), Does.Contain("Nothing set yet"));
+        Assert.That(FileRightsViewModel.DescribeSource("stored"), Is.EqualTo("Set on this file or folder."));
+    }
+}
