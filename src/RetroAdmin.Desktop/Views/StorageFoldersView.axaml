@@ -49,9 +49,13 @@
             </Border>
 
             <StackPanel Spacing="14" IsVisible="{Binding HasStorage}">
+                <!-- A COSMOS pack: the file server fixes its folders; only the rights check can change (RetroIO 9833dde). -->
+                <TextBlock IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"
+                           Text="This is a COSMOS file server pack. Its folders are fixed by the file server: every user's folder is the pack folder and the user name. Only Check rights can be changed here; it turns the pack's security on or off."/>
+
                 <!-- Home and public -->
                 <Border Classes="Card">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="CardTitle" Text="Every user's own folder"/>
                         <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
                         <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"/>
@@ -69,6 +73,7 @@
                 <Border Classes="Card">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="CardTitle" Text="Other folders to show"/>
+                        <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="Help" Text="{Binding MappedFoldersHelp}"/>
                         <Grid ColumnDefinitions="*,2*,Auto" Margin="0,4,0,0">
                             <TextBlock Grid.Column="0" Text="Name users see" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"
@@ -92,6 +97,7 @@
                         </ItemsControl>
                         <Button Content="+ Add a folder" Command="{Binding AddMappedFolderCommand}" HorizontalAlignment="Left"
                                 Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
@@ -107,7 +113,7 @@
 
                 <!-- Default user -->
                 <Border Classes="Card">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="CardTitle" Text="Machines that give no user name"/>
                         <TextBox Text="{Binding DefaultUser}" Watermark="guest"/>
                         <TextBlock Classes="Help" Text="{Binding DefaultUserHelp}"/>

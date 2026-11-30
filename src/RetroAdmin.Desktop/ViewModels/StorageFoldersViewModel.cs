@@ -36,6 +36,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     private readonly ManagementConnection _connection;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCosmosPack), nameof(CanEditFolders))]
     private StorageFolderStorageDto? _selectedStorage;
 
     [ObservableProperty]
@@ -431,6 +432,32 @@ public partial class StorageFoldersViewModel : ViewModelBase
         {
             MappedFolders.Remove(row);
         }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the chosen storage is a COSMOS file server pack. Its folders are fixed by the
+    /// file server (every user's folder is the pack folder and the user name), and only the rights check can be
+    /// changed; the server refuses any other change (RetroIO 9833dde).
+    /// </summary>
+    public bool IsCosmosPack => IsCosmosPackId(SelectedStorage?.Id);
+
+    /// <summary>
+    /// Gets a value indicating whether the folder fields can be changed: not on a COSMOS pack.
+    /// </summary>
+    public bool CanEditFolders => !IsCosmosPack;
+
+    /// <summary>
+    /// Tells whether a storage id names a COSMOS file server pack.
+    /// </summary>
+    /// <param name="id">
+    /// The storage id from the server's list.
+    /// </param>
+    /// <returns>
+    /// True when <paramref name="id"/> starts with cosmos-pack: (any case).
+    /// </returns>
+    public static bool IsCosmosPackId(string? id)
+    {
+        return id != null && id.StartsWith("cosmos-pack:", System.StringComparison.OrdinalIgnoreCase);
     }
 
     partial void OnSelectedStorageChanged(StorageFolderStorageDto? value)
