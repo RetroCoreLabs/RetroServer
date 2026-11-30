@@ -54,7 +54,7 @@
                     <StackPanel Spacing="10">
                         <TextBlock Classes="CardTitle" Text="Every user's own folder"/>
                         <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
-                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"/>
                         <TextBlock Classes="Help" Text="{Binding HomeFolderHelp}"/>
 
                         <Separator Margin="0,6"/>
@@ -95,6 +95,16 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Rights check -->
+                <Border Classes="Card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="CardTitle" Text="Rights on files and folders"/>
+                        <CheckBox Content="Check rights on this storage" IsChecked="{Binding CheckRights}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <TextBlock Classes="Help" Text="{Binding CheckRightsHelp}"/>
+                        <TextBlock Classes="Help" Text="See and change the rights of each file and folder on the Files and Rights page."/>
+                    </StackPanel>
+                </Border>
+
                 <!-- Default user -->
                 <Border Classes="Card">
                     <StackPanel Spacing="10">
@@ -120,8 +130,7 @@
                 </Border>
 
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Save" Command="{Binding SaveSettingsCommand}" FontWeight="SemiBold" Padding="20,6"
-                            Background="{DynamicResource RetroFSGreenBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                    <Button Content="Save" Command="{Binding SaveSettingsCommand}" FontWeight="SemiBold" Padding="20,6" Classes="accent"/>
                     <Button Content="Undo changes" Command="{Binding LoadSettingsCommand}"
                             Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                 </StackPanel>

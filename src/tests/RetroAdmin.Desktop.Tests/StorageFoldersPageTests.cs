@@ -63,7 +63,7 @@ public class StorageFoldersPageTests
             new GroupChoice { GroupId = "cosmos", GroupName = "cosmos" },
         };
 
-        StorageFolderSettingsDto sent = StorageFoldersViewModel.BuildSettings(" home/{user} ", " public ", rows, " guest ", groups);
+        StorageFolderSettingsDto sent = StorageFoldersViewModel.BuildSettings(" home/{user} ", " public ", rows, " guest ", groups, true);
 
         Assert.That(sent.HomeFolderPattern, Is.EqualTo("home/{user}"));
         Assert.That(sent.PublicFolder, Is.EqualTo("public"));
@@ -74,6 +74,7 @@ public class StorageFoldersPageTests
         Assert.That(sent.MappedFolders[1].Name, Is.EqualTo("docs"));
         Assert.That(sent.MappedFolders[1].Path, Is.EqualTo(string.Empty));
         Assert.That(sent.DefaultUserGroups, Is.EqualTo(new[] { "beebs" }));
+        Assert.That(sent.CheckRights, Is.True);
     }
 
     /// <summary>

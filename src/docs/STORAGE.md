@@ -25,6 +25,7 @@ Each one has its own settings. For each storage you can set:
 | Every user's own folder | Where each user's home folder is. `{user}` stands for the user name. | `home/{user}`: BOB gets `home/BOB` | Users have no home folder there. TNFS shows no home; Econet keeps its own rule (the USER folder of the disc, or the disc root). |
 | Folder everyone sees | A folder every user sees. TNFS shows it as `public`. | `public` | There is no public folder. |
 | Other folders to show | More folders, each with the name users see and the folder it is. | name `games`, folder `shared/games` | There are none. |
+| Check rights on this storage | Whether the servers check file and folder rights here. See [Are the rights checked?](#are-the-rights-checked). | on | Off: rights are kept and shown, but every user may do everything. |
 | Machines that give no user name | The user a machine is treated as when it logs in with no user name, and that user's groups. | `guest`, in group `visitors` | Such a machine has no user, as before. |
 
 With nothing set, every server shows the storage exactly as it did before these settings existed.
@@ -121,8 +122,13 @@ In short form the rights are written owner / friends / everybody else, with `L` 
 
 ### Are the rights checked?
 
-Each storage says at the top of the browser whether the servers check its rights yet. When they do not, the rights
-are kept and shown, but every user may do everything, as before rights existed.
+Each storage has a switch, **Check rights on this storage**. It is on the Who Sees What page with the storage's other
+settings, and at the top of the Files and Rights browser. A change is used by the running servers at once.
+
+- **Off:** the rights are kept and shown, but every user may do everything, as before rights existed.
+- **On:** the servers check them. A file with no rights of its own gets the SINTRAN defaults (everybody else read;
+  friends read, write and append; the owner everything), the owner of a new file is the user who made it, and
+  administrators always pass.
 
 ### Friends
 
@@ -134,7 +140,8 @@ SINTRAN's own friend lists work the same way, with the same limit of eight.
 
 ### Using the Files and Rights page
 
-1. Pick a storage at the top of the left side. The line under it says whether its rights are checked.
+1. Pick a storage at the top of the left side. Tick or untick **Check rights on this storage**; the line under it
+   says what that means now.
 2. Move through the folders: double-click a folder (or pick it and press **Open folder**) to go in, **Up** to go
    back. Each line shows the name, the owner and the rights in short form.
 3. Pick a file or folder. The right side shows where its rights come from, its owner, a row of tick boxes for each

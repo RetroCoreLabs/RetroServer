@@ -28,9 +28,8 @@
             <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
         </Style>
+        <!-- The main action. Fluent's accent button keeps its text readable in every theme; a theme colour as background did not (Retro Green: green on green). -->
         <Style Selector="Button.Main">
-            <Setter Property="Background" Value="{DynamicResource RetroFSGreenBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="20,6"/>
         </Style>
@@ -55,7 +54,7 @@
                                         <StackPanel Spacing="2" Margin="0,4">
                                             <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                                             <TextBlock Text="{Binding KindText}" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
-                                            <TextBlock Text="{Binding Badges}" FontSize="12" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                                            <TextBlock Text="{Binding Badges}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -70,7 +69,7 @@
                             <TextBlock Text="{Binding KindText}" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                             <TextBlock Text="{Binding Source}" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                             <TextBlock FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}">
-                                <Run Text="A machine reaches BOB's files here as "/><Run Text="{Binding Example}" FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                                <Run Text="A machine reaches BOB's files here as "/><Run Text="{Binding Example}" FontFamily="Consolas,Menlo,monospace" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"/>
                             </TextBlock>
 
                             <Separator/>
@@ -131,7 +130,7 @@
                                     <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
                                 </TextBox.KeyBindings>
                             </TextBox>
-                            <Button Grid.Column="1" Classes="Main" Content="Search" Margin="8,0,0,0" Command="{Binding SearchCommand}"/>
+                            <Button Grid.Column="1" Classes="Main accent" Content="Search" Margin="8,0,0,0" Command="{Binding SearchCommand}"/>
                         </Grid>
                         <TextBlock Text="{Binding SearchMessage}" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                         <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedImage}" MaxHeight="320">
@@ -149,7 +148,7 @@
                             <TextBox Grid.Column="1" Text="{Binding MountName}" Watermark="the name in the image" ToolTip.Tip="{Binding MountNameHelp}"/>
                             <CheckBox Grid.Column="2" Content="Known users only" IsChecked="{Binding MountSecurity}" Margin="16,0,0,0"
                                       Foreground="{DynamicResource RetroFSWhiteBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
-                            <Button Grid.Column="4" Classes="Main" Content="Mount" Command="{Binding MountCommand}"/>
+                            <Button Grid.Column="4" Classes="Main accent" Content="Mount" Command="{Binding MountCommand}"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -173,7 +172,7 @@
                             <CheckBox Content="Read-only" IsChecked="{Binding AddReadOnly}" Foreground="{DynamicResource RetroFSWhiteBrush}" ToolTip.Tip="{Binding AddReadOnlyHelp}"/>
                             <CheckBox Content="Known users only" IsChecked="{Binding AddSecurity}" Foreground="{DynamicResource RetroFSWhiteBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
                         </StackPanel>
-                        <Button Classes="Main" Content="Add pack" Command="{Binding AddCommand}" HorizontalAlignment="Left"/>
+                        <Button Classes="Main accent" Content="Add pack" Command="{Binding AddCommand}" HorizontalAlignment="Left"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

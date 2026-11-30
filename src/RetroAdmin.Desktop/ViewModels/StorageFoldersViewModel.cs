@@ -54,6 +54,9 @@ public partial class StorageFoldersViewModel : ViewModelBase
     private string _defaultUser = string.Empty;
 
     [ObservableProperty]
+    private bool _checkRights;
+
+    [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
     [ObservableProperty]
@@ -120,6 +123,11 @@ public partial class StorageFoldersViewModel : ViewModelBase
     /// Gets the server's explanation of the default user.
     /// </summary>
     public string DefaultUserHelp { get; } = Describe(typeof(StorageFolderSettingsDto), nameof(StorageFolderSettingsDto.DefaultUser));
+
+    /// <summary>
+    /// Gets the server's explanation of the rights check.
+    /// </summary>
+    public string CheckRightsHelp { get; } = Describe(typeof(StorageFolderSettingsDto), nameof(StorageFolderSettingsDto.CheckRights));
 
     /// <summary>
     /// Gets the server's explanation of the default user's groups.
@@ -216,6 +224,9 @@ public partial class StorageFoldersViewModel : ViewModelBase
     /// <param name="groups">
     /// The group tick boxes; ticked ones are sent by name.
     /// </param>
+    /// <param name="checkRights">
+    /// Whether the servers check file rights on this storage.
+    /// </param>
     /// <returns>
     /// The settings, trimmed. Every rule (no {user}, leaving the served folder, repeated names) is the server's.
     /// </returns>
@@ -224,13 +235,15 @@ public partial class StorageFoldersViewModel : ViewModelBase
         string publicFolder,
         IList<MappedFolderRow> rows,
         string defaultUser,
-        IList<GroupChoice> groups)
+        IList<GroupChoice> groups,
+        bool checkRights)
     {
         StorageFolderSettingsDto settings = new StorageFolderSettingsDto
         {
             HomeFolderPattern = (homeFolderPattern ?? string.Empty).Trim(),
             PublicFolder = (publicFolder ?? string.Empty).Trim(),
             DefaultUser = (defaultUser ?? string.Empty).Trim(),
+            CheckRights = checkRights,
         };
 
         for (int i = 0; i < rows.Count; i++)
@@ -384,7 +397,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
             return;
         }
 
-        StorageFolderSettingsDto settings = BuildSettings(HomeFolderPattern, PublicFolder, MappedFolders, DefaultUser, DefaultUserGroups);
+        StorageFolderSettingsDto settings = BuildSettings(HomeFolderPattern, PublicFolder, MappedFolders, DefaultUser, DefaultUserGroups, CheckRights);
         ApiResponse<StorageFolderSettingsDto>? response = await _connection.Api.UpdateStorageFolderSettingsAsync(storage.Id, settings);
         if (response is not { Success: true, Data: not null })
         {
@@ -466,6 +479,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         HomeFolderExample = ExampleFor(s.HomeFolderPattern, ExampleUser);
         PublicFolder = s.PublicFolder;
         DefaultUser = s.DefaultUser;
+        CheckRights = s.CheckRights;
 
         MappedFolders.Clear();
         for (int i = 0; i < s.MappedFolders.Count; i++)

@@ -36,7 +36,6 @@ public partial class FileRightsViewModel : ViewModelBase
     public const string Letters = "RWACD";
 
     private readonly ManagementConnection _connection;
-    private readonly List<UserDto> _users = new();
 
     [ObservableProperty]
     private StorageFolderStorageDto? _selectedStorage;
@@ -46,6 +45,9 @@ public partial class FileRightsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _checkingText = string.Empty;
+
+    [ObservableProperty]
+    private bool _checkingRights;
 
     [ObservableProperty]
     private RightsEntryRow? _selectedEntry;
@@ -305,14 +307,12 @@ public partial class FileRightsViewModel : ViewModelBase
         }
 
         ApiResponse<UserListResponse>? users = await _connection.Api.GetUsersAsync();
-        _users.Clear();
         Users.Clear();
         if (users is { Success: true, Data: not null })
         {
             List<UserDto> list = users.Data.Users;
             for (int i = 0; i < list.Count; i++)
             {
-                _users.Add(list[i]);
                 Users.Add(list[i]);
             }
         }
@@ -344,6 +344,7 @@ public partial class FileRightsViewModel : ViewModelBase
             return;
         }
 
+        CheckingRights = response.Data.CheckingRights;
         CheckingText = response.Data.CheckingRights
             ? "The servers check these rights on this storage."
             : "These rights are kept and shown, but not checked yet on this storage: every user may do everything, as before.";
@@ -353,6 +354,48 @@ public partial class FileRightsViewModel : ViewModelBase
         }
 
         Message = string.Empty;
+    }
+
+    /// <summary>
+    /// Switches the rights check on the chosen storage on or off, as the tick box now shows it.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered and the folder is listed again.
+    /// </returns>
+    /// <remarks>
+    /// The switch is one of the storage's folder settings (the Who Sees What page has the same tick box). The
+    /// other settings are read first and sent back unchanged, so only the switch moves.
+    /// </remarks>
+    [RelayCommand]
+    private async Task SetCheckRightsAsync()
+    {
+        StorageFolderStorageDto? storage = SelectedStorage;
+        if (storage == null || !_connection.IsAuthenticated)
+        {
+            Message = "Not connected.";
+            return;
+        }
+
+        bool wanted = CheckingRights;
+        ApiResponse<StorageFolderSettingsDto>? current = await _connection.Api.GetStorageFolderSettingsAsync(storage.Id);
+        if (current is not { Success: true, Data: not null })
+        {
+            Message = "Not changed: " + (current?.Error?.Message ?? "could not read the storage's settings.");
+            await LoadFolderAsync();
+            return;
+        }
+
+        current.Data.CheckRights = wanted;
+        ApiResponse<StorageFolderSettingsDto>? saved = await _connection.Api.UpdateStorageFolderSettingsAsync(storage.Id, current.Data);
+        if (saved is not { Success: true, Data: not null })
+        {
+            Message = "Not changed: " + (saved?.Error?.Message ?? "the server did not answer.");
+            await LoadFolderAsync();
+            return;
+        }
+
+        await LoadFolderAsync();
+        Message = wanted ? "Rights are checked on " + storage.Name + " now." : "Rights are no longer checked on " + storage.Name + ".";
     }
 
     /// <summary>
@@ -566,11 +609,11 @@ public partial class FileRightsViewModel : ViewModelBase
             return null;
         }
 
-        for (int i = 0; i < _users.Count; i++)
+        for (int i = 0; i < Users.Count; i++)
         {
-            if (string.Equals(_users[i].Username, wanted, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(Users[i].Username, wanted, StringComparison.OrdinalIgnoreCase))
             {
-                return _users[i];
+                return Users[i];
             }
         }
 
