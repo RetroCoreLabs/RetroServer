@@ -169,6 +169,13 @@
                 <ComboBox ItemsSource="{Binding WireProfiles}"
                           SelectedItem="{Binding EconetWireProfile}"/>
 
+                <!-- RetroIO 0122cf2: which file server the Econet server behaves like. -->
+                <TextBlock Text="Behave like (Level3: Acorn Level 3 file server. PiEconetBridge: *PRIV takes U and +/-, L locks the user out; free space is not counted). Applies when the server restarts:"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                <ComboBox ItemsSource="{Binding EconetDialects}"
+                          SelectedItem="{Binding EconetDialect}"/>
+
                 <TextBlock Text="Machines with another reply format, one per line (network.station = format):"
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource RetroFSLightGrayBrush}"/>

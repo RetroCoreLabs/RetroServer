@@ -99,6 +99,13 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private bool _editEconetLowPrivilege;
 
+    // Econet: the file server refuses this user's login with "Account locked" (RetroIO 0122cf2).
+    [ObservableProperty]
+    private bool _newEconetLocked;
+
+    [ObservableProperty]
+    private bool _editEconetLocked;
+
     public bool HasSelectedUser => SelectedUser != null;
 
     /// <summary>Creates the view model and starts the first load.</summary>
@@ -123,6 +130,7 @@ public partial class UsersViewModel : ViewModelBase
             EditIsActive = true;
             EditEconetFreeSpace = string.Empty;
             EditEconetLowPrivilege = false;
+            EditEconetLocked = false;
         }
         else
         {
@@ -136,6 +144,7 @@ public partial class UsersViewModel : ViewModelBase
             EditIsActive = value.IsActive;
             EditEconetFreeSpace = value.EconetFreeSpace.ToString(System.Globalization.CultureInfo.InvariantCulture);
             EditEconetLowPrivilege = value.EconetLowPrivilege;
+            EditEconetLocked = value.EconetLocked;
         }
 
         TickGroups(EditUserGroups, value?.GroupIds ?? []);
@@ -237,6 +246,7 @@ public partial class UsersViewModel : ViewModelBase
                 DialUpAddress = NewDialUpAddress.Trim(),
                 EconetFreeSpace = ParseFreeSpace(NewEconetFreeSpace),
                 EconetLowPrivilege = NewEconetLowPrivilege,
+                EconetLocked = NewEconetLocked,
             };
 
             ApiResponse<UserDto>? created = await _connection.Api.CreateUserAsync(request);
@@ -257,6 +267,7 @@ public partial class UsersViewModel : ViewModelBase
             NewDialUpAddress = string.Empty;
             NewEconetFreeSpace = string.Empty;
             NewEconetLowPrivilege = false;
+            NewEconetLocked = false;
 
             LogUi("Info", "User created.");
             await LoadUsersAsync();
@@ -289,6 +300,7 @@ public partial class UsersViewModel : ViewModelBase
                 // Empty keeps the stored value.
                 EconetFreeSpace = ParseFreeSpace(EditEconetFreeSpace),
                 EconetLowPrivilege = EditEconetLowPrivilege,
+                EconetLocked = EditEconetLocked,
             };
 
             ApiResponse<UserDto>? updated = await _connection.Api.UpdateUserAsync(SelectedUser.UserId, request);
@@ -432,6 +444,7 @@ public partial class UsersViewModel : ViewModelBase
             AllowEconet = user.AllowEconet,
             EconetFreeSpace = user.EconetFreeSpace,
             EconetLowPrivilege = user.EconetLowPrivilege,
+            EconetLocked = user.EconetLocked,
             AllowDialUp = user.AllowDialUp,
             DialUpAddress = user.DialUpAddress ?? string.Empty,
             LastLoginDialUpAt = user.LastLoginDialUpAt,

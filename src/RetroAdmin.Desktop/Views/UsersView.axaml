@@ -81,6 +81,9 @@
                     <CheckBox Content="Econet low privilege" IsChecked="{Binding NewEconetLowPrivilege}"
                               ToolTip.Tip="May log in, but may not change the password or the boot option."
                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                    <CheckBox Content="Econet locked" IsChecked="{Binding NewEconetLocked}"
+                              ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
+                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                 </StackPanel>
 
                 <TextBox Watermark="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
@@ -199,6 +202,9 @@
                                      ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
                             <CheckBox Content="Econet low privilege" IsChecked="{Binding EditEconetLowPrivilege}"
                                       ToolTip.Tip="May log in, but may not change the password or the boot option."
+                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <CheckBox Content="Econet locked" IsChecked="{Binding EditEconetLocked}"
+                                      ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                                       Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                         </StackPanel>
 

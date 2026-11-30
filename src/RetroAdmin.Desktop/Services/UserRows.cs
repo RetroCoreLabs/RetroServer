@@ -60,6 +60,11 @@ public class UserInfo
     /// </summary>
     public bool EconetLowPrivilege { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the Econet file server refuses this user's login with Account locked.
+    /// </summary>
+    public bool EconetLocked { get; set; }
+
     /// <summary>Whether the user may dial in to the emulated ISP.</summary>
     public bool AllowDialUp { get; set; }
 

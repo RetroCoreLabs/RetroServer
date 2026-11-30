@@ -30,6 +30,13 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>The two Econet reply formats.</summary>
     public IReadOnlyList<string> WireProfiles { get; } = new[] { "LaterFS", "Classic1983" };
 
+    /// <summary>The two ways the Econet file server answers commands (the same list the server checks against, RetroIO 0122cf2).</summary>
+    public IReadOnlyList<string> EconetDialects { get; } = new[] { "Level3", "PiEconetBridge" };
+
+    /// <summary>Which file server the Econet server behaves like: Acorn Level 3, or the Pi Econet Bridge. Read at server start.</summary>
+    [ObservableProperty]
+    private string _econetDialect = "Level3";
+
     // The on/off switches in tnfs-config.json and econet-config.json (2026-11-10).
 
     [ObservableProperty]
@@ -163,6 +170,7 @@ public partial class SettingsViewModel : ViewModelBase
             EconetVersionString = econet.Data.VersionString ?? string.Empty;
             EconetStationByte = econet.Data.AunStationOctetIndex;
             EconetWireProfile = econet.Data.WireProfile;
+            EconetDialect = string.IsNullOrEmpty(econet.Data.Dialect) ? "Level3" : econet.Data.Dialect;
             EconetWireOverrides = SettingsLines.FormatOverrides(econet.Data.WireProfileOverrides);
             EconetDiscs = SettingsLines.FormatDiscs(econet.Data.Discs);
         }
@@ -228,6 +236,7 @@ public partial class SettingsViewModel : ViewModelBase
                 VersionString = EconetVersionString,
                 AunStationOctetIndex = (byte)EconetStationByte,
                 WireProfile = EconetWireProfile,
+                Dialect = EconetDialect,
                 WireProfileOverrides = overrides,
                 Discs = discs
             });
