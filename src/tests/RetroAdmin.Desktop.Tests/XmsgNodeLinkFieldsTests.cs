@@ -11,17 +11,18 @@ using RetroAdmin.Desktop.ViewModels;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// The XMSG Node page shows only the fields the chosen connection needs (RetroIO c19823f).
+/// The XMSG Node page: the Ethernet hub, an HDLC line over TCP and an HDLC line on a serial port are switched on
+/// independently, any number at once (Ronny 2026-11-30, RetroIO 442fe64).
 /// </summary>
 [TestFixture]
 public class XmsgNodeLinkFieldsTests
 {
     /// <summary>
-    /// Ethernet shows the hub; HDLC over TCP out shows host and port; waiting shows the port only; serial shows
-    /// port name and speed.
+    /// All three switches can be on together, the host shows only when RetroServer connects out, and the help text
+    /// is the server's own.
     /// </summary>
     [Test]
-    public async Task EachLink_ShowsOnlyItsFields()
+    public async Task AllThreeLinks_CanBeOnAtOnce()
     {
         await using ManagementConnection connection = new ManagementConnection(new ServerConnectionSettings
         {
@@ -30,17 +31,16 @@ public class XmsgNodeLinkFieldsTests
         });
         XmsgNodeSettingsViewModel page = new XmsgNodeSettingsViewModel(connection);
 
-        page.Link = "ethernet";
-        Assert.That((page.IsEthernet, page.IsHdlc, page.ShowsHdlcHost, page.ShowsHdlcPort, page.IsSerial), Is.EqualTo((true, false, false, false, false)));
+        page.EthernetEnabled = true;
+        page.HdlcTcpEnabled = true;
+        page.HdlcSerialEnabled = true;
+        Assert.That((page.EthernetEnabled, page.HdlcTcpEnabled, page.HdlcSerialEnabled), Is.EqualTo((true, true, true)));
 
-        page.Link = "hdlc";
-        page.HdlcMode = "tcp_client";
-        Assert.That((page.IsEthernet, page.ShowsHdlcHost, page.ShowsHdlcPort, page.IsSerial), Is.EqualTo((false, true, true, false)));
+        page.HdlcTcpMode = "tcp_client";
+        Assert.That(page.ShowsHdlcHost, Is.True);
+        page.HdlcTcpMode = "tcp_server";
+        Assert.That(page.ShowsHdlcHost, Is.False);
 
-        page.HdlcMode = "tcp_server";
-        Assert.That((page.ShowsHdlcHost, page.ShowsHdlcPort, page.IsSerial), Is.EqualTo((false, true, false)));
-
-        page.HdlcMode = "serial";
-        Assert.That((page.ShowsHdlcHost, page.ShowsHdlcPort, page.IsSerial), Is.EqualTo((false, false, true)));
+        Assert.That(page.LinksHelp, Is.Not.Empty);
     }
 }

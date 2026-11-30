@@ -18,19 +18,24 @@
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
                     <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PeerSystemNumber}" Margin="0,2" ToolTip.Tip="The one ND machine the node talks to."/>
-                    <!-- How the node reaches the ND machine: the Ethernet hub, or one HDLC line (over TCP or a serial port). -->
-                    <TextBlock Grid.Row="2" Text="Connection to the ND" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <!-- How the node reaches the ND machine: any number of the three at once, all to the same ND (RetroIO 442fe64). -->
+                    <TextBlock Grid.Row="2" Text="Connections to the ND" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,2">
-                        <ComboBox ItemsSource="{Binding Links}" SelectedItem="{Binding Link}"
-                                  ToolTip.Tip="ethernet: join the COSMOS Ethernet hub. hdlc: one HDLC line straight to the ND machine."/>
-                        <TextBox Text="{Binding Ethernet}" Watermark="tcp:127.0.0.1:5010" IsVisible="{Binding IsEthernet}" ToolTip.Tip="The hub to join."/>
-                        <ComboBox ItemsSource="{Binding HdlcModes}" SelectedItem="{Binding HdlcMode}" IsVisible="{Binding IsHdlc}"
-                                  ToolTip.Tip="tcp_client: RetroServer connects to the emulator. tcp_server: RetroServer waits on 127.0.0.1 for it. serial: a real serial port, 8 data bits, no parity, 1 stop bit."/>
-                        <TextBox Text="{Binding HdlcHost}" Watermark="127.0.0.1" IsVisible="{Binding ShowsHdlcHost}" ToolTip.Tip="The host to connect to."/>
-                        <TextBox Text="{Binding HdlcPort}" Watermark="10362" IsVisible="{Binding ShowsHdlcPort}" ToolTip.Tip="The TCP port of the HDLC line."/>
-                        <TextBox Text="{Binding SerialPort}" Watermark="COM3" IsVisible="{Binding IsSerial}" ToolTip.Tip="The serial port name."/>
-                        <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" IsVisible="{Binding IsSerial}"
-                                  ToolTip.Tip="Bits per second."/>
+                        <CheckBox Content="Ethernet hub" IsChecked="{Binding EthernetEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <TextBox Text="{Binding Ethernet}" Watermark="tcp:127.0.0.1:5010" IsVisible="{Binding EthernetEnabled}" Margin="24,0,0,0" ToolTip.Tip="The hub to join."/>
+                        <CheckBox Content="HDLC line over TCP" IsChecked="{Binding HdlcTcpEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcTcpEnabled}">
+                            <ComboBox ItemsSource="{Binding HdlcTcpModes}" SelectedItem="{Binding HdlcTcpMode}"
+                                      ToolTip.Tip="tcp_client: RetroServer connects to the emulator. tcp_server: RetroServer waits on 127.0.0.1 for it."/>
+                            <TextBox Text="{Binding HdlcHost}" Watermark="127.0.0.1" IsVisible="{Binding ShowsHdlcHost}" ToolTip.Tip="The host to connect to."/>
+                            <TextBox Text="{Binding HdlcPort}" Watermark="10362" ToolTip.Tip="The TCP port of the HDLC line."/>
+                        </StackPanel>
+                        <CheckBox Content="HDLC line on a serial port" IsChecked="{Binding HdlcSerialEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcSerialEnabled}">
+                            <TextBox Text="{Binding SerialPort}" Watermark="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
+                            <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" ToolTip.Tip="Bits per second."/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     </StackPanel>
                     <TextBlock Grid.Row="3" Text="Program listen address" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
                     <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ProgramBindAddress}" Margin="0,2" ToolTip.Tip="Where XMSG programs (chat and others) connect. 127.0.0.1 = this computer only."/>

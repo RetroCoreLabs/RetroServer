@@ -22,8 +22,5 @@ What is left comes from Ronny's review of the page pictures (2026-11-30) and his
    checksum marks, hex view, text view, saving a file, label photos. For an archive floppy before mounting,
    and for a mounted pack. RetroIO's calls are in (a3c9550): the archive record, reading one file from an archive floppy or a
    mounted pack, and a mounted pack's file list.
-2. **XMSG node: all links on at once.** Ronny (2026-11-30): Ethernet, HDLC over TCP and HDLC over a serial port can
-   all be switched on together, all reaching the same ND machine (one peer system number). The XMSG Node page today
-   offers one choice at a time. Waits for RetroIO to change the settings to three switches (asked 2026-11-30).
-3. **The old Mounted Volumes page** (one text line per volume) stays beside the new pages. Ronny decided on
+2. **The old Mounted Volumes page** (one text line per volume) stays beside the new pages. Ronny decided on
    2026-11-30 to keep it and decide later whether a form replaces it.
