@@ -171,7 +171,9 @@ only: a group is refused there with the reason.
    back. Each line shows the name, the owner and the rights in short form.
 3. Pick a file or folder. The right side shows where its rights come from, its owner, a row of tick boxes for each
    level, and the lock.
-4. Change them and press **Save rights**. **Undo changes** reads them back.
+4. Change them and press **Save rights**. **Undo changes** reads them back. Saved rights reach the running COSMOS
+   and Econet file servers the next time the file is opened, with no restart. COSMOS disk packs are in the storage
+   list too, and their rights are changed here the same way.
 5. On a storage that is not Norsk Data, the card **Rights for named users and groups** lists the grants. Pick a
    user or a group and press **Add**, tick its letters, and press **Save rights**; **Remove** takes a grant away
    (also kept by **Save rights**). On a Norsk Data file the card is not shown.
