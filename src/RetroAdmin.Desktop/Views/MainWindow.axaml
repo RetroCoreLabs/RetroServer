@@ -34,6 +34,9 @@
 
                 <!-- Server Status -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                    <!-- The MCP server inside RetroAdmin: its address, or why it is off. -->
+                    <TextBlock Text="{Binding McpStatus}" FontSize="12" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource RetroFSLightGrayBrush}" ToolTip.Tip="{Binding McpStatus}"/>
                     <TextBlock Text="Status:" Foreground="{DynamicResource RetroFSLightGrayBrush}" VerticalAlignment="Center"/>
                     <Border Background="{Binding ServerStatusBackground}"
                             CornerRadius="10" Padding="8,4">

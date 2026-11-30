@@ -57,6 +57,11 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </remarks>
     public bool CanControlServer => _connection.Lifecycle.SupportsLifecycleControl;
 
+    /// <summary>
+    /// Whether the MCP server inside RetroAdmin runs, and its address, or why it is off.
+    /// </summary>
+    public string McpStatus => App.McpStatus;
+
     /// <summary>Description of what is being managed, for the status bar.</summary>
     public string ConnectionDescription => _connection.Lifecycle.Description;
 

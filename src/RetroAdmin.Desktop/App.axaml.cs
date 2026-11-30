@@ -5,11 +5,13 @@
 // RetroFS -- Accessing yesterday's data with today's standards
 //
 
+using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
+using RetroAdmin.Desktop.Services.Mcp;
 using RetroAdmin.Desktop.Services.ServerControl;
 using RetroAdmin.Desktop.ViewModels;
 using RetroAdmin.Desktop.Views;
@@ -26,6 +28,16 @@ public partial class App : Application
 {
     /// <summary>The connection every view model is built against.</summary>
     public static ManagementConnection? Connection { get; private set; }
+
+    /// <summary>
+    /// The MCP server inside this program, or null while it is not running.
+    /// </summary>
+    public static AdminMcpServer? Mcp { get; private set; }
+
+    /// <summary>
+    /// One line saying whether the MCP server runs and where, for the main window.
+    /// </summary>
+    public static string McpStatus { get; private set; } = "MCP: starting";
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -49,6 +61,10 @@ public partial class App : Application
             ManagementConnection connection = new ManagementConnection();
             Connection = connection;
 
+            // The MCP server is part of this program: it starts now, before sign-in, so a client
+            // can already ask what it is connected to, and it stops when the program closes.
+            StartMcp();
+
             // Sign in first: with authentication on the API, there is nothing the shell can show
             // until a token exists.
             LoginViewModel login = new LoginViewModel(connection);
@@ -70,10 +86,31 @@ public partial class App : Application
 
             // Disposing the connection kills a server this UI started as a child process, so
             // closing the window cannot strand one holding the TNFS and Econet ports.
-            desktop.ShutdownRequested += (_, _) => connection.DisposeAsync().AsTask().Wait(5000);
+            desktop.ShutdownRequested += (_, _) =>
+            {
+                Mcp?.DisposeAsync().AsTask().Wait(5000);
+                connection.DisposeAsync().AsTask().Wait(5000);
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// Starts the MCP server on the port from the command line, or says plainly why it is off.
+    /// </summary>
+    private static void StartMcp()
+    {
+        try
+        {
+            int port = AdminMcpServer.PortFrom(Program.Arguments);
+            Mcp = AdminMcpServer.StartAsync(() => Connection, port).GetAwaiter().GetResult();
+            McpStatus = "MCP: " + Mcp.Url;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            McpStatus = ex.Message;
+        }
     }
 
     /// <summary>Removes the data-annotation validators Avalonia adds by default.</summary>

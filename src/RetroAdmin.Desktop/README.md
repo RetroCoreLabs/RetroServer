@@ -163,6 +163,32 @@ dotnet run --project RetroAdmin.Desktop        # or run it from source
   shows once it answers (from its open `/version` page). A server too old to have `/version` shows
   "version unknown".
 
+### The MCP server (an AI assistant or a script can do everything the pages do)
+
+RetroAdmin has an MCP server built in. It starts and stops with the program and listens on
+`http://127.0.0.1:5721/mcp` (this computer only). The address, or the reason it is off, shows at the top of the
+main window. Connect, for example from Claude Code:
+
+```powershell
+claude mcp add --transport http retroadmin http://127.0.0.1:5721/mcp
+```
+
+- **Every management call is a tool**, named after it: `admin_get_users`, `admin_update_rights`,
+  `admin_get_cosmos_packs`, `admin_browse_host_folder` and so on, plus `admin_connection`, which says which server
+  RetroAdmin is signed in to and as whom. A call RetroIO adds to the management client becomes a tool on its own.
+  Each tool's description is the client's own documentation; the fields of a request carry the same help text
+  the pages show.
+- **It acts as the person signed in at the window.** Sign in first; before that every tool except
+  `admin_connection` answers "not signed in". There is no second password, which is why it only listens on
+  127.0.0.1.
+- **Many clients, one state.** Several MCP clients can connect at once. They and the window manage the same
+  server, and the calls run one at a time. A page already open in the window shows a change after it is
+  reloaded.
+- **Each answer is the server's own JSON** (success, data, message, error). A settings update replaces the whole
+  settings object: read it with the matching `admin_get_` tool, change the fields, send it all back.
+- **Another port:** start RetroAdmin with `--mcp-port=6000`. If the port is taken, the server stays off and the
+  window says so; it never picks another port by itself.
+
 ### Where RetroAdmin keeps its settings
 
 In `%APPDATA%\RetroAdmin`: `server-connection.json` (how it reaches the server: the mode, the address, the Windows

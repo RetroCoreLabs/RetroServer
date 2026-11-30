@@ -10,6 +10,9 @@
          lamps, which break the bars up at that size, and keep the bare stack. -->
     <ApplicationIcon>Assets\RetroAdmin.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The management client's XML documentation goes beside the program: the MCP tools take
+         their descriptions from it (Services/Mcp/AdminToolCatalog). -->
+    <CopyDocumentationFilesFromPackages>true</CopyDocumentationFilesFromPackages>
     <!-- USE_REST_API: Uncomment to use REST API instead of direct service access -->
     <!-- <DefineConstants>$(DefineConstants);USE_REST_API</DefineConstants> -->
   </PropertyGroup>
@@ -31,14 +34,20 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" />
-    <PackageReference Include="Microsoft.Extensions.Logging" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <!-- Microsoft.Extensions.Hosting, Logging and DependencyInjection come from the
+         Microsoft.AspNetCore.App framework below (needed by the MCP server); the SDK refuses
+         them as package references as well (NU1510). -->
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" />
     <!-- ServiceController, for the LocalService connection mode. Windows-only by nature;
          ServerLifecycleControllerFactory never selects that mode on other platforms. -->
     <PackageReference Include="System.ServiceProcess.ServiceController" />
+    <!-- The MCP server inside RetroAdmin (Services/Mcp): Kestrel on 127.0.0.1 plus the MCP SDK. -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>

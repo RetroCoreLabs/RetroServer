@@ -30,7 +30,8 @@ What is left comes from Ronny's review of the page pictures (2026-11-30) and his
      name a user or a group; a group counts as one of the 8. A SINTRAN disk image's own lists hold users only.
    - Econet, TNFS and the rest: owner and everybody else, plus any number of grants per file or folder, each
      "this user or this group gets these letters". No friend list.
-   The Files and Rights page shows the model the storage uses. Waits for RetroIO to report the model per
-   storage, the grants, and group friends.
+   The Files and Rights page shows the model the storage uses. RetroIO's package now carries the fields
+   (FileRightsDto Model and Grants; FriendDto Kind, GroupId and GroupName), and two tests are RED until the page
+   shows them: EveryFieldOf_FileRightsDto_IsOnItsPage and EveryFieldOf_FriendDto_IsOnItsPage.
 4. **The old Mounted Volumes page** (one text line per volume) stays beside the new pages. Ronny decided on
    2026-11-30 to keep it and decide later whether a form replaces it.
