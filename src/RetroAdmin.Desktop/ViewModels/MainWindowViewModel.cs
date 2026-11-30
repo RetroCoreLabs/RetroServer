@@ -137,6 +137,7 @@ public partial class MainWindowViewModel : ViewModelBase
             "DriveWire" => new DriveWireSettingsViewModel(_connection),
             "Security" => new SecuritySettingsViewModel(_connection),
             "Mounts" => new MountsViewModel(_connection),
+            "StorageFolders" => new StorageFoldersViewModel(_connection),
             "Startup" => new StartupSettingsViewModel(_connection),
             "Volumes" => new VolumesViewModel(_connection),
             "Users" => new UsersViewModel(_connection),

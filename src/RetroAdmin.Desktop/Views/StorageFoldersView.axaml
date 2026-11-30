@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:c="using:RetroIO.Management.Contracts"
+             xmlns:s="using:RetroAdmin.Desktop.Services"
+             x:Class="RetroAdmin.Desktop.Views.StorageFoldersView"
+             x:DataType="vm:StorageFoldersViewModel">
+
+    <!-- Who sees what on each storage: home, public and other folders, and the default user (RetroIO api/v1/storage-folders).
+         The grey help text under each field is the server's own description of it. -->
+    <UserControl.Styles>
+        <Style Selector="Border.Card">
+            <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundAltBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+        <Style Selector="TextBlock.CardTitle">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource RetroFSOrangeBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.Help">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource RetroFSLightGrayBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Spacing="14" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Who sees what" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+            <TextBlock Classes="Help" FontSize="13" Text="{Binding PageHelp}"/>
+
+            <!-- Which storage -->
+            <Border Classes="Card">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="CardTitle" Text="Storage"/>
+                    <ComboBox ItemsSource="{Binding Storages}" SelectedItem="{Binding SelectedStorage}" MinWidth="300">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="c:StorageFolderStorageDto">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="Help" Text="{Binding StorageInfo}"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="14" IsVisible="{Binding HasStorage}">
+                <!-- Home and public -->
+                <Border Classes="Card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="CardTitle" Text="Every user's own folder"/>
+                        <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
+                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                        <TextBlock Classes="Help" Text="{Binding HomeFolderHelp}"/>
+
+                        <Separator Margin="0,6"/>
+
+                        <TextBlock Classes="CardTitle" Text="Folder everyone sees"/>
+                        <TextBox Text="{Binding PublicFolder}" Watermark="public"/>
+                        <TextBlock Classes="Help" Text="{Binding PublicFolderHelp}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Other folders -->
+                <Border Classes="Card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="CardTitle" Text="Other folders to show"/>
+                        <TextBlock Classes="Help" Text="{Binding MappedFoldersHelp}"/>
+                        <Grid ColumnDefinitions="*,2*,Auto" Margin="0,4,0,0">
+                            <TextBlock Grid.Column="0" Text="Name users see" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                       ToolTip.Tip="{Binding MappedNameHelp}"/>
+                            <TextBlock Grid.Column="1" Text="Folder on the storage" FontWeight="SemiBold" Margin="8,0,0,0" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                       ToolTip.Tip="{Binding MappedPathHelp}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding MappedFolders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MappedFolderRow">
+                                    <Grid ColumnDefinitions="*,2*,Auto" Margin="0,3">
+                                        <TextBox Grid.Column="0" Text="{Binding Name}" Watermark="games"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Path}" Watermark="shared/games" Margin="8,0,0,0"/>
+                                        <Button Grid.Column="2" Content="Remove" Margin="8,0,0,0"
+                                                Command="{Binding $parent[UserControl].((vm:StorageFoldersViewModel)DataContext).RemoveMappedFolderCommand}"
+                                                CommandParameter="{Binding}"
+                                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="+ Add a folder" Command="{Binding AddMappedFolderCommand}" HorizontalAlignment="Left"
+                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Default user -->
+                <Border Classes="Card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="CardTitle" Text="Machines that give no user name"/>
+                        <TextBox Text="{Binding DefaultUser}" Watermark="guest"/>
+                        <TextBlock Classes="Help" Text="{Binding DefaultUserHelp}"/>
+                        <TextBlock Text="Their groups" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <ItemsControl ItemsSource="{Binding DefaultUserGroups}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="s:GroupChoice">
+                                    <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
+                                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="Help" Text="{Binding DefaultUserGroupsHelp}"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Save" Command="{Binding SaveSettingsCommand}" FontWeight="SemiBold" Padding="20,6"
+                            Background="{DynamicResource RetroFSGreenBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                    <Button Content="Undo changes" Command="{Binding LoadSettingsCommand}"
+                            Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

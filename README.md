@@ -77,7 +77,7 @@ it happens, and edits the settings. Pages:
 | Group | Pages |
 |---|---|
 | Watch | Dashboard, TNFS Monitor (graphs over 12 hours, a week, a month), Econet Monitor, XMSG Hub (frames), Telemetry, Logs (live, filtered) |
-| Serve | Volumes, Mounted Volumes, Users & Groups |
+| Serve | Volumes, Who Sees What (home, public and other folders per storage, see [docs/STORAGE.md](src/docs/STORAGE.md)), Mounted Volumes, Users & Groups |
 | Settings | Settings (TNFS and Econet), DriveWire, XMSG Node, Limits and Audit, Firewall, Start-up File (log levels, file storage) |
 | Control | Start and stop the server from the window |
 

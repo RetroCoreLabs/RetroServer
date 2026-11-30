@@ -125,7 +125,7 @@ sequenceDiagram
 | Watch | XMSG Hub | The frames on the hub |
 | Watch | Telemetry | Every part's named metrics and its log |
 | Watch | Logs | Live server log, filtered by level, searchable |
-| Serve | Volumes, Mounted Volumes | The mounted storage and its details |
+| Serve | Volumes, Who Sees What, Mounted Volumes | The mounted storage and its details; which folders each user sees on a storage ([STORAGE.md](../docs/STORAGE.md)) |
 | Serve | Users & Groups | RetroIDP accounts, shared by every protocol |
 | Settings | Settings | TNFS (root folder, ports, session limits) and Econet (root, disc name, port, network and station, reply format, discs) |
 | Settings | DriveWire | Port, bind address and the drive list |

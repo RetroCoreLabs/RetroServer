@@ -105,6 +105,12 @@
                             Margin="0,5"/>
 
                     <Button Classes="NavButton"
+                            Content="Who Sees What"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="StorageFolders"
+                            Margin="0,5"/>
+
+                    <Button Classes="NavButton"
                             Content="Mounted Volumes"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Mounts"

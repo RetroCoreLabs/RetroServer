@@ -42,6 +42,9 @@ public class EverySettingHasAPageFieldTests
         yield return Case(typeof(SecuritySettingsDto), "ViewModels/SecuritySettingsViewModel.cs");
         yield return Case(typeof(StartupSettingsDto), "ViewModels/StartupSettingsViewModel.cs");
         yield return Case(typeof(FirewallConfigDto), "ViewModels/FirewallViewModel.cs");
+        yield return Case(typeof(StorageFolderStorageDto), "ViewModels/StorageFoldersViewModel.cs");
+        yield return Case(typeof(StorageFolderSettingsDto), "ViewModels/StorageFoldersViewModel.cs");
+        yield return Case(typeof(StorageMappedFolderDto), "ViewModels/StorageFoldersViewModel.cs");
     }
 
     private static TestCaseData Case(Type api, string page)
