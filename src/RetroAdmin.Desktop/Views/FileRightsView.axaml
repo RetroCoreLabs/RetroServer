@@ -94,6 +94,9 @@
                         <StackPanel Spacing="10">
                             <TextBlock Classes="CardTitle" Text="{Binding SelectedEntry.Name, FallbackValue=''}"/>
                             <TextBlock Classes="Help" Text="{Binding SourceText}"/>
+                            <!-- How rights work here: Norsk Data (one level) or owner, everybody else and grants (added up). -->
+                            <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"
+                                       ToolTip.Tip="{Binding ModelHelp}"/>
 
                             <Grid ColumnDefinitions="Auto,200">
                                 <TextBlock Text="Owner" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
@@ -134,6 +137,50 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Extra grants: only where the storage is not Norsk Data. Saved with "Save rights". -->
+                    <Border Classes="Card" IsVisible="{Binding HasGrants}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="CardTitle" Text="Rights for named users and groups"/>
+                            <TextBlock Classes="Help" Text="{Binding GrantsHelp}"/>
+                            <Grid ColumnDefinitions="140,70,70,70,70,70,Auto">
+                                <TextBlock Grid.Column="1" Classes="Head" Text="Read"/>
+                                <TextBlock Grid.Column="2" Classes="Head" Text="Write"/>
+                                <TextBlock Grid.Column="3" Classes="Head" Text="Append"/>
+                                <TextBlock Grid.Column="4" Classes="Head" Text="Common"/>
+                                <TextBlock Grid.Column="5" Classes="Head" Text="Directory"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Grants}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GrantRow">
+                                        <Grid ColumnDefinitions="140,70,70,70,70,70,Auto" Margin="0,2">
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <CheckBox Grid.Column="1" IsChecked="{Binding Read}" HorizontalAlignment="Center" ToolTip.Tip="R: read"/>
+                                            <CheckBox Grid.Column="2" IsChecked="{Binding Write}" HorizontalAlignment="Center" ToolTip.Tip="W: change and overwrite"/>
+                                            <CheckBox Grid.Column="3" IsChecked="{Binding Append}" HorizontalAlignment="Center" ToolTip.Tip="A: add to the end only"/>
+                                            <CheckBox Grid.Column="4" IsChecked="{Binding Common}" HorizontalAlignment="Center" ToolTip.Tip="C: several users may have it open at once"/>
+                                            <CheckBox Grid.Column="5" IsChecked="{Binding Directory}" HorizontalAlignment="Center" ToolTip.Tip="D: create, delete, rename and change the rights"/>
+                                            <Button Grid.Column="6" Classes="Plain" Content="Remove"
+                                                    Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext).RemoveGrantCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ComboBox ItemsSource="{Binding UsersAndGroups}" SelectedItem="{Binding GrantToAdd}" HorizontalAlignment="Stretch"
+                                          PlaceholderText="give rights to a user or a group">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WhoChoice">
+                                            <TextBlock Text="{Binding Text}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="1" Classes="Plain" Content="Add" Margin="8,0,0,0" Command="{Binding AddGrantCommand}"/>
+                            </Grid>
+                            <TextBlock Classes="Help" Text="Press Save rights above to keep the grants."/>
+                        </StackPanel>
+                    </Border>
+
                     <!-- The owner's friends -->
                     <Border Classes="Card" IsVisible="{Binding HasOwnerUser}">
                         <StackPanel Spacing="8">
@@ -143,7 +190,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:FriendRow">
                                         <Grid ColumnDefinitions="*,80,Auto" Margin="0,2">
-                                            <TextBlock Text="{Binding Username}" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Rights}" VerticalAlignment="Center"
                                                        FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                                             <Button Grid.Column="2" Classes="Plain" Content="Remove"
@@ -154,11 +201,11 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <Grid ColumnDefinitions="*,80,Auto">
-                                <ComboBox ItemsSource="{Binding Users}" SelectedItem="{Binding FriendToAdd}" HorizontalAlignment="Stretch"
-                                          PlaceholderText="add a friend">
+                                <ComboBox ItemsSource="{Binding UsersAndGroups}" SelectedItem="{Binding FriendWhoToAdd}" HorizontalAlignment="Stretch"
+                                          PlaceholderText="add a user or a group as a friend">
                                     <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="c:UserDto">
-                                            <TextBlock Text="{Binding Username}"/>
+                                        <DataTemplate x:DataType="vm:WhoChoice">
+                                            <TextBlock Text="{Binding Text}"/>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>

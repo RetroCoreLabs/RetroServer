@@ -105,6 +105,32 @@ public class PacksAndRightsPageTests
     }
 
     /// <summary>
+    /// The two ways rights work are said in plain words, a grant line keeps who it is for and its letters,
+    /// and a group friend is shown as a group with its group id for removal.
+    /// </summary>
+    [Test]
+    public void ModelGrantsAndGroupFriends_AreShownPlainly()
+    {
+        Assert.That(FileRightsViewModel.DescribeModel(RightsModelNames.NorskData), Does.StartWith("Norsk Data rights"));
+        Assert.That(FileRightsViewModel.DescribeModel(RightsModelNames.OwnerOtherGrants), Does.Contain("added together"));
+
+        GrantRow grant = new GrantRow(new RightsGrantDto { Kind = "group", Name = "staff", Rights = "wr" });
+        Assert.That(grant.Title, Is.EqualTo("group staff"));
+        grant.Directory = true;
+        RightsGrantDto back = grant.ToDto();
+        Assert.That(back.Kind, Is.EqualTo("group"));
+        Assert.That(back.Name, Is.EqualTo("staff"));
+        Assert.That(back.Rights, Is.EqualTo("RWD"));
+
+        FriendRow group = new FriendRow(new FriendDto { Kind = "group", GroupId = "g1", GroupName = "staff", Rights = "R" });
+        Assert.That(group.Id, Is.EqualTo("g1"));
+        Assert.That(group.Text, Is.EqualTo("group staff (every member)"));
+        FriendRow user = new FriendRow(new FriendDto { Kind = "user", UserId = "u2", Username = "ALICE", Rights = "RWA" });
+        Assert.That(user.Id, Is.EqualTo("u2"));
+        Assert.That(user.Text, Is.EqualTo("ALICE"));
+    }
+
+    /// <summary>
     /// Where the shown rights come from is said in plain words.
     /// </summary>
     [Test]

@@ -21,12 +21,19 @@ namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
 /// The "Files and Rights" page: browse any storage, see and change the owner and the owner, friend and other
-/// rights of any file or folder, and keep the owner's friend list.
+/// rights of any file or folder, the extra grants where the storage has them, and keep the owner's friend list.
 /// </summary>
 /// <remarks>
 /// The rights and their rules are RetroIO's (management API <c>api/v1/rights</c> and
 /// <c>api/v1/users/{id}/friends</c>, RetroIO 2428c1c). The five letters are R read, W write, A append,
 /// C common and D directory; the lock stops anyone but an administrator deleting, renaming or saving over.
+/// <para><b>Two ways rights work (RetroIO 3a4b68f, Ronny's decision of 2026-11-30)</b></para>
+/// The server says which one an entry uses:
+///  - norsk-data: a SINTRAN disk image or a COSMOS pack. Owner, friends and everybody else, one level each, as SINTRAN
+///    does; no grants, so the grants card is hidden.
+///  - owner-other-grants: every other storage (Econet, TNFS and the rest). Owner and everybody else, plus any number of
+///    grants, each giving one user or one group some letters; they add up.
+/// A friend on a friend list may be a user or a group; a group takes one of the eight places.
 /// </remarks>
 public partial class FileRightsViewModel : ViewModelBase
 {
@@ -65,9 +72,6 @@ public partial class FileRightsViewModel : ViewModelBase
     private string _ownerFriendsTitle = string.Empty;
 
     [ObservableProperty]
-    private UserDto? _friendToAdd;
-
-    [ObservableProperty]
     private string _friendToAddRights = "RWA";
 
     [ObservableProperty]
@@ -75,6 +79,15 @@ public partial class FileRightsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _friendsMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _model = string.Empty;
+
+    [ObservableProperty]
+    private WhoChoice? _grantToAdd;
+
+    [ObservableProperty]
+    private WhoChoice? _friendWhoToAdd;
 
     /// <summary>
     /// Creates the page and starts the first load.
@@ -114,9 +127,44 @@ public partial class FileRightsViewModel : ViewModelBase
     public ObservableCollection<FriendRow> Friends { get; } = new();
 
     /// <summary>
-    /// Gets the users that can be added as a friend.
+    /// Gets the users known to the server, to find the owner's friend list.
     /// </summary>
     public ObservableCollection<UserDto> Users { get; } = new();
+
+    /// <summary>
+    /// Gets every user and every group, for a new grant or a new friend.
+    /// </summary>
+    public ObservableCollection<WhoChoice> UsersAndGroups { get; } = new();
+
+    /// <summary>
+    /// Gets the extra grants of the chosen entry (only on the owner-other-grants model).
+    /// </summary>
+    public ObservableCollection<GrantRow> Grants { get; } = new();
+
+    /// <summary>
+    /// Gets the server's explanation of the two ways rights work.
+    /// </summary>
+    public string ModelHelp { get; } = Describe(typeof(FileRightsDto), nameof(FileRightsDto.Model));
+
+    /// <summary>
+    /// Gets the server's explanation of grants.
+    /// </summary>
+    public string GrantsHelp { get; } = Describe(typeof(FileRightsDto), nameof(FileRightsDto.Grants));
+
+    /// <summary>
+    /// Gets a value indicating whether the chosen entry uses the Norsk Data rights (owner, friend, other only).
+    /// </summary>
+    public bool IsNorskData => string.Equals(Model, RightsModelNames.NorskData, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Gets a value indicating whether the chosen entry can have grants.
+    /// </summary>
+    public bool HasGrants => HasEntry && !IsNorskData;
+
+    /// <summary>
+    /// Gets the way rights work on the chosen entry, in plain words.
+    /// </summary>
+    public string ModelText => DescribeModel(Model);
 
     /// <summary>
     /// Gets the server's explanation of what the letters mean.
@@ -263,6 +311,31 @@ public partial class FileRightsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Turns the server's word for how rights work into plain words.
+    /// </summary>
+    /// <param name="model">
+    /// The server's value: norsk-data or owner-other-grants.
+    /// </param>
+    /// <returns>
+    /// The plain words, or the value as it came when it is neither.
+    /// </returns>
+    public static string DescribeModel(string model)
+    {
+        string text = (model ?? string.Empty).Trim();
+        if (string.Equals(text, RightsModelNames.NorskData, StringComparison.OrdinalIgnoreCase))
+        {
+            return "Norsk Data rights: each user is the owner, a friend of the owner, or everybody else, and gets that one level, as SINTRAN does.";
+        }
+
+        if (string.Equals(text, RightsModelNames.OwnerOtherGrants, StringComparison.OrdinalIgnoreCase))
+        {
+            return "Owner, everybody else and grants: a user gets the owner letters if they own it, the letters of every grant naming them or one of their groups, and the everybody-else letters, all added together.";
+        }
+
+        return text;
+    }
+
+    /// <summary>
     /// The folder above a path.
     /// </summary>
     /// <param name="path">
@@ -314,6 +387,22 @@ public partial class FileRightsViewModel : ViewModelBase
             for (int i = 0; i < list.Count; i++)
             {
                 Users.Add(list[i]);
+            }
+        }
+
+        ApiResponse<GroupListResponse>? groups = await _connection.Api.GetGroupsAsync();
+        UsersAndGroups.Clear();
+        for (int i = 0; i < Users.Count; i++)
+        {
+            UsersAndGroups.Add(new WhoChoice("user", Users[i].UserId, Users[i].Username));
+        }
+
+        if (groups is { Success: true, Data: not null })
+        {
+            List<GroupDto> list = groups.Data.Groups;
+            for (int i = 0; i < list.Count; i++)
+            {
+                UsersAndGroups.Add(new WhoChoice("group", list[i].GroupId, list[i].GroupName));
             }
         }
 
@@ -460,6 +549,9 @@ public partial class FileRightsViewModel : ViewModelBase
             FriendRights = Levels[1].ToLetters(),
             OtherRights = Levels[2].ToLetters(),
             Locked = Locked,
+
+            // Null keeps what is stored: a Norsk Data entry has no grants, and sending a list there is refused.
+            Grants = IsNorskData ? null : GrantsToSave(),
         };
 
         ApiResponse<FileRightsDto>? response = await _connection.Api.UpdateRightsAsync(storage.Id, entry.Path, rights);
@@ -503,6 +595,48 @@ public partial class FileRightsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Adds a grant line for the chosen user or group, with read ticked; saved with the rights.
+    /// </summary>
+    [RelayCommand]
+    private void AddGrant()
+    {
+        WhoChoice? who = GrantToAdd;
+        if (who == null)
+        {
+            Message = "Pick a user or a group to give rights to.";
+            return;
+        }
+
+        for (int i = 0; i < Grants.Count; i++)
+        {
+            if (Grants[i].Kind == who.Kind && string.Equals(Grants[i].Name, who.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                Message = who.Text + " already has a grant here.";
+                return;
+            }
+        }
+
+        RightsGrantDto grant = new RightsGrantDto { Kind = who.Kind, Name = who.Name, Rights = "R" };
+        Grants.Add(new GrantRow(grant));
+        Message = "Tick what " + who.Text + " may do, then Save rights.";
+    }
+
+    /// <summary>
+    /// Takes a grant line away; saved with the rights.
+    /// </summary>
+    /// <param name="grant">
+    /// The line to take away.
+    /// </param>
+    [RelayCommand]
+    private void RemoveGrant(GrantRow? grant)
+    {
+        if (grant != null)
+        {
+            Grants.Remove(grant);
+        }
+    }
+
+    /// <summary>
     /// Adds or changes a friend of the owner.
     /// </summary>
     /// <returns>
@@ -512,14 +646,15 @@ public partial class FileRightsViewModel : ViewModelBase
     private async Task AddFriendAsync()
     {
         UserDto? owner = FindUser(Owner);
-        UserDto? friend = FriendToAdd;
+        WhoChoice? friend = FriendWhoToAdd;
         if (owner == null || friend == null || !_connection.IsAuthenticated)
         {
-            FriendsMessage = "Pick a user to add.";
+            FriendsMessage = "Pick a user or a group to add.";
             return;
         }
 
-        ApiResponse<FriendDto>? response = await _connection.Api.SetFriendAsync(owner.UserId, friend.UserId, (FriendToAddRights ?? string.Empty).Trim().ToUpperInvariant());
+        // A user id or a group id: the server tells them apart (RetroIO 3a4b68f).
+        ApiResponse<FriendDto>? response = await _connection.Api.SetFriendAsync(owner.UserId, friend.Id, (FriendToAddRights ?? string.Empty).Trim().ToUpperInvariant());
         if (response is not { Success: true })
         {
             FriendsMessage = "Not added: " + (response?.Error?.Message ?? "the server did not answer.");
@@ -527,7 +662,7 @@ public partial class FileRightsViewModel : ViewModelBase
         }
 
         await LoadFriendsAsync();
-        FriendsMessage = friend.Username + " is a friend of " + owner.Username + " now.";
+        FriendsMessage = friend.Text + " is a friend of " + owner.Username + " now.";
     }
 
     /// <summary>
@@ -548,7 +683,7 @@ public partial class FileRightsViewModel : ViewModelBase
             return;
         }
 
-        ApiResponse<object>? response = await _connection.Api.RemoveFriendAsync(owner.UserId, friend.UserId);
+        ApiResponse<object>? response = await _connection.Api.RemoveFriendAsync(owner.UserId, friend.Id);
         if (response is not { Success: true })
         {
             FriendsMessage = "Not removed: " + (response?.Error?.Message ?? "the server did not answer.");
@@ -556,7 +691,7 @@ public partial class FileRightsViewModel : ViewModelBase
         }
 
         await LoadFriendsAsync();
-        FriendsMessage = friend.Username + " is no longer a friend of " + owner.Username + ".";
+        FriendsMessage = friend.Name + " is no longer a friend of " + owner.Username + ".";
     }
 
     partial void OnSelectedStorageChanged(StorageFolderStorageDto? value)
@@ -573,11 +708,19 @@ public partial class FileRightsViewModel : ViewModelBase
     partial void OnSelectedEntryChanged(RightsEntryRow? value)
     {
         OnPropertyChanged(nameof(HasEntry));
+        OnPropertyChanged(nameof(HasGrants));
         FriendsMessage = string.Empty;
         if (value != null)
         {
             _ = LoadRightsAsync();
         }
+    }
+
+    partial void OnModelChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsNorskData));
+        OnPropertyChanged(nameof(HasGrants));
+        OnPropertyChanged(nameof(ModelText));
     }
 
     partial void OnOwnerChanged(string value)
@@ -650,6 +793,24 @@ public partial class FileRightsViewModel : ViewModelBase
         Levels[2].FromLetters(rights.OtherRights);
         Locked = rights.Locked;
         SourceText = DescribeSource(rights.Source);
+        Model = rights.Model;
+        Grants.Clear();
+        List<RightsGrantDto>? grants = rights.Grants;
+        for (int i = 0; grants != null && i < grants.Count; i++)
+        {
+            Grants.Add(new GrantRow(grants[i]));
+        }
+    }
+
+    private List<RightsGrantDto> GrantsToSave()
+    {
+        List<RightsGrantDto> list = new List<RightsGrantDto>(Grants.Count);
+        for (int i = 0; i < Grants.Count; i++)
+        {
+            list.Add(Grants[i].ToDto());
+        }
+
+        return list;
     }
 
     private void SelectAgain(string path)
@@ -797,23 +958,118 @@ public class FriendRow
     /// </param>
     public FriendRow(FriendDto friend)
     {
-        UserId = friend.UserId;
-        Username = string.IsNullOrEmpty(friend.Username) ? "(user no longer exists)" : friend.Username;
+        IsGroup = string.Equals(friend.Kind, "group", StringComparison.OrdinalIgnoreCase);
+        Id = IsGroup ? friend.GroupId : friend.UserId;
+        string name = IsGroup ? friend.GroupName : friend.Username;
+        Name = string.IsNullOrEmpty(name) ? (IsGroup ? "(group no longer exists)" : "(user no longer exists)") : name;
         Rights = friend.Rights;
     }
 
     /// <summary>
-    /// Gets the friend's user id.
+    /// Gets a value indicating whether the friend is a group.
     /// </summary>
-    public string UserId { get; }
+    public bool IsGroup { get; }
 
     /// <summary>
-    /// Gets the friend's user name.
+    /// Gets the user id or the group id, which the server takes to remove the friend.
     /// </summary>
-    public string Username { get; }
+    public string Id { get; }
+
+    /// <summary>
+    /// Gets the user name or the group name.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// Gets the friend as the list shows it, for example "group staff (every member)".
+    /// </summary>
+    public string Text => IsGroup ? "group " + Name + " (every member)" : Name;
 
     /// <summary>
     /// Gets the most the friend may do, as letters.
     /// </summary>
     public string Rights { get; }
+}
+
+/// <summary>
+/// A user or a group to pick for a grant or a friend line.
+/// </summary>
+public class WhoChoice
+{
+    /// <summary>
+    /// Creates the choice.
+    /// </summary>
+    /// <param name="kind">
+    /// user or group, as the server writes it.
+    /// </param>
+    /// <param name="id">
+    /// The user id or the group id.
+    /// </param>
+    /// <param name="name">
+    /// The user name or the group name.
+    /// </param>
+    public WhoChoice(string kind, string id, string name)
+    {
+        Kind = kind;
+        Id = id;
+        Name = name;
+    }
+
+    /// <summary>
+    /// Gets user or group.
+    /// </summary>
+    public string Kind { get; }
+
+    /// <summary>
+    /// Gets the user id or the group id.
+    /// </summary>
+    public string Id { get; }
+
+    /// <summary>
+    /// Gets the user name or the group name.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// Gets the choice as the list shows it, for example "group staff".
+    /// </summary>
+    public string Text => Kind + " " + Name;
+}
+
+/// <summary>
+/// One grant line: a user or a group, and five tick boxes for its letters.
+/// </summary>
+public class GrantRow : RightsLevelRow
+{
+    /// <summary>
+    /// Creates the line from what the server sent.
+    /// </summary>
+    /// <param name="grant">
+    /// The grant.
+    /// </param>
+    public GrantRow(RightsGrantDto grant)
+        : base(grant.Kind + " " + grant.Name)
+    {
+        Kind = grant.Kind;
+        Name = grant.Name;
+        FromLetters(grant.Rights);
+    }
+
+    /// <summary>
+    /// Gets user or group.
+    /// </summary>
+    public string Kind { get; }
+
+    /// <summary>
+    /// Gets the user name or the group name.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// The line as the server reads it.
+    /// </summary>
+    /// <returns>
+    /// The grant with the ticked letters.
+    /// </returns>
+    public RightsGrantDto ToDto() => new RightsGrantDto { Kind = Kind, Name = Name, Rights = ToLetters() };
 }

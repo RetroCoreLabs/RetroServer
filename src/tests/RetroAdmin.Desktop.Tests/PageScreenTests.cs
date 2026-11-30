@@ -151,11 +151,44 @@ public class PageScreenTests
         page.Locked = true;
         page.SourceText = FileRightsViewModel.DescribeSource("acorn");
         page.Friends.Add(new FriendRow(new FriendDto { UserId = "u2", Username = "ALICE", Rights = "RWA" }));
-        page.Friends.Add(new FriendRow(new FriendDto { UserId = "u3", Username = "CARL", Rights = "R" }));
+        page.Friends.Add(new FriendRow(new FriendDto { Kind = "group", GroupId = "g1", GroupName = "staff", Rights = "R" }));
+        page.Model = RightsModelNames.OwnerOtherGrants;
+        page.Grants.Add(new GrantRow(new RightsGrantDto { Kind = "user", Name = "CARL", Rights = "RW" }));
+        page.Grants.Add(new GrantRow(new RightsGrantDto { Kind = "group", Name = "games-club", Rights = "R" }));
         page.Message = string.Empty;
         page.FriendsMessage = string.Empty;
 
         Draw(page, typeof(FileRightsView), "2-files-and-rights");
+    }
+
+    /// <summary>
+    /// The Files and Rights page on a Norsk Data pack: one level each, no grants card.
+    /// </summary>
+    [AvaloniaTest]
+    public void FilesAndRights_NorskData_Draws()
+    {
+        FileRightsViewModel page = new FileRightsViewModel(Offline());
+        StorageFolderStorageDto pack = new StorageFolderStorageDto { Id = "cosmos", Name = "COSMOS pack PACK-ONE", Backend = "SINTRAN image" };
+        page.Storages.Add(pack);
+        page.SelectedStorage = pack;
+        page.CurrentPath = "BOB";
+        page.CheckingRights = true;
+        page.CheckingText = "The servers check these rights on this storage.";
+        page.Users.Add(new UserDto { UserId = "u1", Username = "BOB" });
+        page.Entries.Add(Entry("DATA:SYMB", "BOB/DATA:SYMB", false, "BOB", "RWACD/RWA/R"));
+        page.Entries.Add(Entry("GAME:PROG", "BOB/GAME:PROG", false, "BOB", "RWACD/R/-"));
+        page.SelectedEntry = page.Entries[0];
+        page.Owner = "BOB";
+        page.Levels[0].FromLetters("RWACD");
+        page.Levels[1].FromLetters("RWA");
+        page.Levels[2].FromLetters("R");
+        page.SourceText = FileRightsViewModel.DescribeSource("sintran");
+        page.Model = RightsModelNames.NorskData;
+        page.Friends.Add(new FriendRow(new FriendDto { UserId = "u2", Username = "ALICE", Rights = "RWA" }));
+        page.Message = string.Empty;
+        page.FriendsMessage = string.Empty;
+
+        Draw(page, typeof(FileRightsView), "2b-files-and-rights-norsk-data");
     }
 
     /// <summary>

@@ -117,6 +117,20 @@ letters say.
 In short form the rights are written owner / friends / everybody else, with `L` at the end when locked:
 `RWACD/RWA/R L`. A dash is a level with no rights.
 
+### Two ways rights work
+
+Which way a file uses depends on where it is. The Files and Rights page says which one, in blue under the file name.
+
+- **Norsk Data** (a file on a SINTRAN disk image or a COSMOS pack): a user is the owner, a friend of the owner, or
+  everybody else, and gets that **one** level only, as SINTRAN does. There are no extra grants here.
+- **Owner, everybody else and grants** (every other storage: Econet, TNFS and the rest): the file also has any
+  number of **grants**, each giving one user or one group some letters. A user gets the owner letters if they own
+  the file, the letters of every grant naming them or one of their groups, and the everybody-else letters, **all
+  added together**. Friends of the owner still get the friend letters.
+
+Example: a file on Econet is RWACD/-/R with a grant group games-club: RW. CARL, in games-club, may read and
+write; ALICE, in no group, may only read.
+
 ### Where the rights come from
 
 - **Set here:** rights an administrator has set on that file or folder.
@@ -139,11 +153,13 @@ settings, and at the top of the Files and Rights browser. A change is used by th
 
 ### Friends
 
-A user has up to **eight friends**, and a friend is always a user, never a group. Each friend has their own
-letters (empty means `RWA`). In a file, a friend gets the file's friend level, cut down to their own letters: if
-the file's friend level is `RWA` and BOB has given ALICE only `R`, ALICE may only read.
+A user has up to **eight friends**. A friend is a user or a **group**: a group makes every member a friend and
+takes one of the eight places. Each friend has their own letters (empty means `RWA`). In a file, a friend gets
+the file's friend level, cut down to their own letters: if the file's friend level is `RWA` and BOB has given
+ALICE only `R`, ALICE may only read.
 
-SINTRAN's own friend lists work the same way, with the same limit of eight.
+SINTRAN's own friend lists (inside a disk image) work the same way, with the same limit of eight, but hold users
+only: a group is refused there with the reason.
 
 ### Using the Files and Rights page
 
@@ -156,8 +172,11 @@ SINTRAN's own friend lists work the same way, with the same limit of eight.
 3. Pick a file or folder. The right side shows where its rights come from, its owner, a row of tick boxes for each
    level, and the lock.
 4. Change them and press **Save rights**. **Undo changes** reads them back.
-5. When the owner is a user on this server, their friends are listed under the rights. Pick a user, type the
-   letters (or leave `RWA`), and press **Add**. **Remove** takes a friend off. A ninth friend is refused.
+5. On a storage that is not Norsk Data, the card **Rights for named users and groups** lists the grants. Pick a
+   user or a group and press **Add**, tick its letters, and press **Save rights**; **Remove** takes a grant away
+   (also kept by **Save rights**). On a Norsk Data file the card is not shown.
+6. When the owner is a user on this server, their friends are listed under the rights. Pick a user or a group,
+   type the letters (or leave `RWA`), and press **Add**. **Remove** takes a friend off. A ninth friend is refused.
 
 ## Norsk Data disk packs
 
@@ -227,11 +246,11 @@ These calls need an administrator login. The full data shapes are in RetroIO's m
 
 | Call | What it does |
 |---|---|
-| `GET api/v1/rights/{storageId}?path=folder` | Lists a folder's files and folders with owner and short rights, and whether rights are checked. Empty path: the top. |
-| `GET api/v1/rights/{storageId}/entry?path=entry` | Reads one entry's owner, three levels, lock, and where they come from. |
-| `PUT api/v1/rights/{storageId}/entry?path=entry` | Saves them. 400 for bad letters or an unknown owner, 404 for an unknown storage or entry, 409 for an owner a SINTRAN disk image cannot hold. |
+| `GET api/v1/rights/{storageId}?path=folder` | Lists a folder's files and folders with owner and short rights, whether rights are checked, and which way rights work there (Model). Empty path: the top. |
+| `GET api/v1/rights/{storageId}/entry?path=entry` | Reads one entry's owner, three levels, lock, where they come from, which way rights work (Model), and its grants. |
+| `PUT api/v1/rights/{storageId}/entry?path=entry` | Saves them. Grants left out keep the stored ones, an empty list removes them all. 400 for bad letters, an unknown owner or a bad grant, 404 for an unknown storage or entry, 409 for an owner a SINTRAN disk image cannot hold or grants on a Norsk Data file. |
 | `GET api/v1/users/{userId}/friends` | Lists a user's friends with their letters. |
-| `PUT api/v1/users/{userId}/friends/{friendId}` | Adds a friend or changes their letters. 400 for a ninth friend, or a friend who is not a user or is the user. |
+| `PUT api/v1/users/{userId}/friends/{friendId}` | Adds a friend (a user id or a group id) or changes their letters. 400 for a ninth friend, or a friend who is neither a user nor a group, or is the user. |
 | `DELETE api/v1/users/{userId}/friends/{friendId}` | Takes a friend off. |
 | `GET api/v1/cosmos-packs` | Lists the packs, default first. 404 when the Norsk Data file server is off. |
 | `POST api/v1/cosmos-packs` | Adds a folder, a disk image or an archive floppy. 409 name taken, 404 unknown archive checksum, 400 cannot open. |
