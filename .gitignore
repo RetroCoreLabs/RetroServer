@@ -21,3 +21,9 @@ publish/
 
 # Scaffold written by repo-standards\tools\apply-standards.ps1. Copy from it, then delete it.
 README.template.md
+
+## Documentation site build output (eng/gen_docs_site.py)
+src/docs-site/build-site/
+
+## Local assistant notes, never committed
+CLAUDE.md
