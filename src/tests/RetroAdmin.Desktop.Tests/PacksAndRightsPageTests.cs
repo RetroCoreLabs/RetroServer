@@ -110,7 +110,7 @@ public class PacksAndRightsPageTests
     [Test]
     public void DescribeSource_IsPlain()
     {
-        Assert.That(FileRightsViewModel.DescribeSource("sintran"), Does.Contain("cannot be changed"));
+        Assert.That(FileRightsViewModel.DescribeSource("sintran"), Does.Contain("writes them into the image"));
         Assert.That(FileRightsViewModel.DescribeSource("default"), Does.Contain("Nothing set yet"));
         Assert.That(FileRightsViewModel.DescribeSource("stored"), Is.EqualTo("Set on this file or folder."));
     }

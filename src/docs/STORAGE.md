@@ -123,7 +123,8 @@ In short form the rights are written owner / friends / everybody else, with `L` 
 - **Acorn (Econet):** an Econet file's own owner and public access is shown as owner and everybody-else rights.
   Its L flag is the lock.
 - **SINTRAN disk image:** a file on a Norsk Data disk image keeps its rights in the image (own, friend and public).
-  They are shown, but cannot be changed from RetroAdmin; the server says so if you try.
+  A save writes them into the image. The image has no place for the lock, so it is not kept, and the owner is always
+  the user whose folder holds the file: naming another owner is refused with the reason.
 - **Nothing set:** the SINTRAN defaults for a new file are shown, `RWACD/RWA/R`.
 
 ### Are the rights checked?
@@ -228,7 +229,7 @@ These calls need an administrator login. The full data shapes are in RetroIO's m
 |---|---|
 | `GET api/v1/rights/{storageId}?path=folder` | Lists a folder's files and folders with owner and short rights, and whether rights are checked. Empty path: the top. |
 | `GET api/v1/rights/{storageId}/entry?path=entry` | Reads one entry's owner, three levels, lock, and where they come from. |
-| `PUT api/v1/rights/{storageId}/entry?path=entry` | Saves them. 400 for bad letters or an unknown owner, 404 for an unknown storage or entry, 409 for a file on a SINTRAN disk image. |
+| `PUT api/v1/rights/{storageId}/entry?path=entry` | Saves them. 400 for bad letters or an unknown owner, 404 for an unknown storage or entry, 409 for an owner a SINTRAN disk image cannot hold. |
 | `GET api/v1/users/{userId}/friends` | Lists a user's friends with their letters. |
 | `PUT api/v1/users/{userId}/friends/{friendId}` | Adds a friend or changes their letters. 400 for a ninth friend, or a friend who is not a user or is the user. |
 | `DELETE api/v1/users/{userId}/friends/{friendId}` | Takes a friend off. |

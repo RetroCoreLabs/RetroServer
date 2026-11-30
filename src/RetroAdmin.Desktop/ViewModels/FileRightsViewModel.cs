@@ -254,7 +254,7 @@ public partial class FileRightsViewModel : ViewModelBase
             case "acorn":
                 return "From the Acorn (Econet) access of the file.";
             case "sintran":
-                return "From the SINTRAN disk image. These cannot be changed here.";
+                return "From the SINTRAN disk image. A save writes them into the image; the lock is not kept there, and the owner is always the user whose folder holds the file.";
             case "default":
                 return "Nothing set yet, so the SINTRAN defaults for a new file are shown.";
             default:
