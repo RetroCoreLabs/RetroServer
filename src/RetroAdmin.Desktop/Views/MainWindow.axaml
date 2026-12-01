@@ -36,16 +36,12 @@
                     <TextBlock Text="{Binding McpStatus}" FontSize="12" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
                                Foreground="{DynamicResource UiTextSecondaryBrush}" ToolTip.Tip="{Binding McpStatus}"/>
                     <TextBlock Text="Status:" Foreground="{DynamicResource UiTextSecondaryBrush}" VerticalAlignment="Center"/>
-                    <Border Background="{Binding ServerStatusBackground}"
-                            CornerRadius="10" Padding="8,4">
-                        <TextBlock Text="{Binding ServerStatus}"
-                                   Foreground="{DynamicResource UiTextBrush}"
-                                   FontWeight="Bold"/>
-                    </Border>
+                    <!-- Running or stopped as a status light: theme colours, and the state in words (section 2). -->
+                    <TextBlock x:Name="ServerLight" Text="{Binding ServerStatus}" Classes="status-light" FontSize="13"
+                               Classes.on="{Binding IsServerRunning}" Classes.fault="{Binding IsStopped}"
+                               VerticalAlignment="Center" ToolTip.Tip="{Binding ServerStatus}"/>
                     <Button Content="{Binding ServerButtonText}"
                             Command="{Binding ToggleServerCommand}"
-                            Background="{Binding ServerButtonBackground}"
-                            Foreground="{DynamicResource UiTextBrush}"
                             Padding="15,5"/>
                 </StackPanel>
             </Grid>
@@ -189,10 +185,21 @@
         </Grid>
 
         <!-- Bottom row (style guide section 2): normal status only, never errors. -->
-        <Border Grid.Row="2" Height="30" Background="{DynamicResource UiPanelBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="0,1,0,0" Padding="12,0">
-            <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                       Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <Border Grid.Row="2" Classes="bottom-row">
+            <Grid ColumnDefinitions="Auto,*">
+                <!-- The theme picker: applies at once and saves itself (style guide sections 4 and 9). -->
+                <ComboBox x:Name="ThemePicker" ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding SelectedTheme}"
+                          MinWidth="170" Height="24" Padding="8,0" FontSize="11" VerticalAlignment="Center"
+                          ToolTip.Tip="Theme" AutomationProperties.Name="Theme">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ThemeChoice">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Column="1" x:Name="StatusText" Text="{Binding StatusMessage}" Margin="12,0,0,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
         </Border>
     </Grid>
 </Window>

@@ -7,7 +7,6 @@
 
 using System;
 using System.Threading.Tasks;
-using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -33,14 +32,29 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private string _serverStatus = "Disconnected";
 
+    // Running or not, for the status light in the title row. The colour comes from the theme (on = accent, off =
+    // fault), never a fixed green or red (style guide section 9).
     [ObservableProperty]
-    private IBrush _serverStatusBackground = new SolidColorBrush(Color.Parse("#FF4444"));
+    [NotifyPropertyChangedFor(nameof(IsStopped))]
+    private bool _isServerRunning;
 
     [ObservableProperty]
     private string _serverButtonText = "Start Server";
 
+    /// <summary>
+    /// Gets a value indicating whether the server is stopped, for the status light's fault colour.
+    /// </summary>
+    public bool IsStopped => !IsServerRunning;
+
+    /// <summary>
+    /// Gets the theme picker in the bottom row: Follow Windows, then every theme. Picking one applies it at once.
+    /// </summary>
+    public ThemeChoice[] ThemeChoices { get; } = ThemeChoice.All();
+
+    // The choice the picker shows; setting it applies the theme and saves it (style guide section 4: theme applies
+    // at once and saves itself, outside any Save/Cancel).
     [ObservableProperty]
-    private IBrush _serverButtonBackground = new SolidColorBrush(Color.Parse("#00FF00"));
+    private ThemeChoice? _selectedTheme;
 
     // Normal news for the bottom row ("Signed in as ADMIN", "Server started"). Never an error (style guide section 7).
     [ObservableProperty]
@@ -92,6 +106,13 @@ public partial class MainWindowViewModel : ViewModelBase
         _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
 
         CurrentView = new DashboardViewModel(_connection);
+        _selectedTheme = ThemeChoice.Find(ThemeChoices, RetroFrame.Avalonia.Themes.ThemeManager.Instance.CurrentId);
+    }
+
+    partial void OnSelectedThemeChanged(ThemeChoice? value)
+    {
+        if (value != null)
+            RetroFrame.Avalonia.Themes.ThemeManager.Instance.Apply(value.Id);
     }
 
     /// <summary>Applies a status push from the server.</summary>
@@ -107,20 +128,17 @@ public partial class MainWindowViewModel : ViewModelBase
     private void ApplyRunState(bool running, string uptime = "")
     {
         _isRunning = running;
+        IsServerRunning = running;
 
         if (running)
         {
             ServerStatus = string.IsNullOrEmpty(uptime) ? "Running" : $"Running - {uptime}";
-            ServerStatusBackground = new SolidColorBrush(Color.Parse("#00FF00"));
             ServerButtonText = "Stop Server";
-            ServerButtonBackground = new SolidColorBrush(Color.Parse("#FF4444"));
         }
         else
         {
             ServerStatus = "Stopped";
-            ServerStatusBackground = new SolidColorBrush(Color.Parse("#FF4444"));
             ServerButtonText = "Start Server";
-            ServerButtonBackground = new SolidColorBrush(Color.Parse("#00FF00"));
         }
     }
 
