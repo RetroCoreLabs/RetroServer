@@ -74,6 +74,11 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public string McpStatus => App.McpStatus;
 
+    /// <summary>
+    /// The window title: the app name, then the server being managed (style guide section 12).
+    /// </summary>
+    public string WindowTitle => "RetroAdmin - " + ConnectionDescription;
+
     /// <summary>Description of what is being managed, for the status bar.</summary>
     public string ConnectionDescription => _connection.Lifecycle.Description;
 

@@ -7,7 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
         x:Class="RetroAdmin.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="RetroAdmin"
+        Title="{Binding WindowTitle}"
         Icon="/Assets/RetroAdmin-icon.png"
         Width="1400" Height="900"
         Background="{DynamicResource RetroFSBackgroundBrush}">
@@ -24,12 +24,10 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <!-- Logo and Title -->
                 <StackPanel Orientation="Horizontal" Grid.Column="0" Spacing="10">
-                    <TextBlock Text="🖥️" FontSize="24" VerticalAlignment="Center"/>
-                    <TextBlock VerticalAlignment="Center" FontSize="18" FontWeight="Bold">
-                        <Run Text="Retro" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                        <Run Text="FS" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
-                        <Run Text=" Server" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                    </TextBlock>
+                    <!-- The app's own icon and name; the window title uses the same name (style guide section 12). -->
+                    <Image Source="/Assets/RetroAdmin-icon.png" Width="20" Height="20" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="AppName" Text="RetroAdmin" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                 </StackPanel>
 
                 <!-- Server Status -->
