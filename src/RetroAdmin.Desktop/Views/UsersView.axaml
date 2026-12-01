@@ -146,12 +146,26 @@
                         <DataGridTextColumn Header="Groups" Binding="{Binding GroupsText}" Width="*"/>
                         <DataGridTemplateColumn Header="Actions" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="Delete"
-                                            Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteUserCommand}"
-                                            CommandParameter="{Binding UserId}"
-                                            Background="{DynamicResource RetroFSErrorBrush}"
-                                            Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                <DataTemplate x:DataType="services:UserInfo">
+                                    <Panel>
+                                        <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
+                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteUserCommand}"
+                                                CommandParameter="{Binding}"
+                                                Background="{DynamicResource RetroFSErrorBrush}"
+                                                Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                        <!-- The question before every delete (style guide section 7). -->
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+                                            <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <Button Content="Delete" MinWidth="80"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteUserCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Background="{DynamicResource RetroFSErrorBrush}"
+                                                    Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <Button Content="Keep" MinWidth="80"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Panel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
@@ -313,12 +327,26 @@
                         <DataGridTextColumn Header="Members" Binding="{Binding MemberCount}" Width="100"/>
                         <DataGridTemplateColumn Header="Actions" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="Delete"
-                                            Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteGroupCommand}"
-                                            CommandParameter="{Binding GroupId}"
-                                            Background="{DynamicResource RetroFSErrorBrush}"
-                                            Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                <DataTemplate x:DataType="services:GroupInfo">
+                                    <Panel>
+                                        <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
+                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteGroupCommand}"
+                                                CommandParameter="{Binding}"
+                                                Background="{DynamicResource RetroFSErrorBrush}"
+                                                Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                        <!-- The question before every delete (style guide section 7). -->
+                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+                                            <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <Button Content="Delete" MinWidth="80"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteGroupCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Background="{DynamicResource RetroFSErrorBrush}"
+                                                    Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <Button Content="Keep" MinWidth="80"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </Panel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

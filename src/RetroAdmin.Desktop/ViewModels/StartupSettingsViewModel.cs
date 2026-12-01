@@ -91,14 +91,14 @@ public partial class StartupSettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
         ApiResponse<StartupSettingsDto>? response = await _connection.Api.GetStartupSettingsAsync();
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not read the start-up settings from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the start-up settings from the server.");
             return;
         }
 
@@ -114,7 +114,7 @@ public partial class StartupSettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -130,7 +130,7 @@ public partial class StartupSettingsViewModel : ViewModelBase
         string? problem = SettingsLines.ParseLogLevels(LogLevels, levels);
         if (problem != null)
         {
-            SettingsMessage = problem;
+            _connection.RaiseError(problem);
             return;
         }
 
@@ -149,7 +149,7 @@ public partial class StartupSettingsViewModel : ViewModelBase
 
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not save the start-up settings.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not save the start-up settings.");
             return;
         }
 

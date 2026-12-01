@@ -50,7 +50,7 @@ public partial class VolumesViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            Status = "Not connected.";
+            _connection.RaiseError("Not signed in to a server, so the volumes cannot be read. Sign in again.");
             return;
         }
 
@@ -58,7 +58,7 @@ public partial class VolumesViewModel : ViewModelBase
 
         if (response is not { Success: true, Data: not null })
         {
-            Status = response?.Error?.Message ?? "Could not read volumes from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the volumes from the server.");
             return;
         }
 

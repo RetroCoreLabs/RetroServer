@@ -32,7 +32,7 @@ namespace RetroAdmin.Desktop.Services;
 
 
 
-public class UserInfo
+public class UserInfo : ConfirmableRow
 
 {
 
@@ -142,7 +142,7 @@ public class UserInfo
 
 
 
-public class GroupInfo
+public class GroupInfo : ConfirmableRow
 
 {
 

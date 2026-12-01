@@ -355,14 +355,14 @@ public partial class StorageFoldersViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
         ApiResponse<List<StorageFolderStorageDto>>? response = await _connection.Api.GetStorageFolderStoragesAsync();
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not read the list of storages from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the list of storages from the server.");
             return;
         }
 
@@ -381,7 +381,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         HasStorage = pick != null;
         if (pick == null)
         {
-            SettingsMessage = "The server has no storage with these settings.";
+            _connection.RaiseError("The server has no storage with these settings.");
             return;
         }
 
@@ -413,7 +413,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         ApiResponse<StorageFolderSettingsDto>? response = await _connection.Api.GetStorageFolderSettingsAsync(storage.Id);
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not read the folder settings of " + storage.Name + ".";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the folder settings of " + storage.Name + ".");
             return;
         }
 
@@ -433,7 +433,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         StorageFolderStorageDto? storage = SelectedStorage;
         if (storage == null || !_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -444,7 +444,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         ApiResponse<StorageFolderSettingsDto>? response = await _connection.Api.UpdateStorageFolderSettingsAsync(storage.Id, settings);
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = "Not saved: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not saved: " + (response?.Error?.Message ?? "the server did not answer."));
             return;
         }
 
@@ -475,7 +475,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     {
         if (!CanApplyMove)
         {
-            LayoutMessage = "Make a dry run for this root first.";
+            _connection.RaiseError("Make a dry run for this root first.");
             return;
         }
 
@@ -578,13 +578,13 @@ public partial class StorageFoldersViewModel : ViewModelBase
         string root = Root.Trim();
         if (root.Length == 0)
         {
-            LayoutMessage = "Type the root folder first.";
+            _connection.RaiseError("Type the root folder first.");
             return;
         }
 
         if (!_connection.IsAuthenticated)
         {
-            LayoutMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -592,7 +592,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         LayoutMoves.Clear();
         if (answer is not { Success: true, Data: not null })
         {
-            LayoutMessage = "Not done: " + (answer?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not done: " + (answer?.Error?.Message ?? "the server did not answer."));
             PreviewedMoves = 0;
             return;
         }

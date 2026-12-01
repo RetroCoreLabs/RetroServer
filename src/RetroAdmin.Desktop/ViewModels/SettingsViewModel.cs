@@ -137,7 +137,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            StatusMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -160,7 +160,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
         else
         {
-            StatusMessage = tnfs?.Error?.Message ?? "Could not read TNFS settings.";
+            _connection.RaiseError(tnfs?.Error?.Message ?? "Could not read TNFS settings.");
         }
 
         ApiResponse<EconetSettingsDto>? econet = await _connection.Api.GetEconetSettingsAsync();
@@ -183,7 +183,7 @@ public partial class SettingsViewModel : ViewModelBase
         }
         else
         {
-            StatusMessage = econet?.Error?.Message ?? "Could not read Econet settings.";
+            _connection.RaiseError(econet?.Error?.Message ?? "Could not read Econet settings.");
         }
     }
 
@@ -194,7 +194,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            StatusMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -204,7 +204,7 @@ public partial class SettingsViewModel : ViewModelBase
         string? problem = SettingsLines.ParseOverrides(EconetWireOverrides, overrides) ?? SettingsLines.ParseDiscs(EconetDiscs, discs);
         if (problem != null)
         {
-            StatusMessage = problem;
+            _connection.RaiseError(problem);
             return;
         }
 
@@ -227,7 +227,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         if (tnfs is not { Success: true })
         {
-            StatusMessage = tnfs?.Error?.Message ?? "Could not save TNFS settings.";
+            _connection.RaiseError(tnfs?.Error?.Message ?? "Could not save TNFS settings.");
             return;
         }
 
@@ -252,7 +252,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         if (econet is not { Success: true })
         {
-            StatusMessage = econet?.Error?.Message ?? "Could not save Econet settings.";
+            _connection.RaiseError(econet?.Error?.Message ?? "Could not save Econet settings.");
             return;
         }
 
@@ -270,7 +270,7 @@ public partial class SettingsViewModel : ViewModelBase
         {
             // A remote server is not ours to restart. The button should already be disabled;
             // this is the guard behind it.
-            StatusMessage = _connection.Lifecycle.Description + " cannot be restarted from here.";
+            _connection.RaiseError(_connection.Lifecycle.Description + " cannot be restarted from here.");
             return;
         }
 
@@ -280,13 +280,16 @@ public partial class SettingsViewModel : ViewModelBase
 
         if (!stop.Succeeded)
         {
-            StatusMessage = stop.Message;
+            _connection.RaiseError(stop.Message);
             return;
         }
 
         StatusMessage = "Starting server...";
 
         ServerControlResult start = await _connection.Lifecycle.StartAsync();
-        StatusMessage = start.Message;
+        if (start.Succeeded)
+            StatusMessage = start.Message;
+        else
+            _connection.RaiseError(start.Message);
     }
 }

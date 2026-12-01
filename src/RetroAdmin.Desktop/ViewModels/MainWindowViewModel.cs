@@ -42,8 +42,20 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private IBrush _serverButtonBackground = new SolidColorBrush(Color.Parse("#00FF00"));
 
+    // Normal news for the bottom row ("Signed in as ADMIN", "Server started"). Never an error (style guide section 7).
     [ObservableProperty]
     private string _statusMessage = string.Empty;
+
+    // The error shown in the red strip at the top of the page; empty hides the strip. It stays until the user
+    // dismisses it or moves to another page.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPageError))]
+    private string _pageError = string.Empty;
+
+    /// <summary>
+    /// Whether the red error strip is shown.
+    /// </summary>
+    public bool HasPageError => PageError.Length != 0;
 
     /// <summary>True while the server is believed to be running.</summary>
     private bool _isRunning;
@@ -71,6 +83,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _connection = connection;
         _connection.StatusChanged += message => Dispatcher.UIThread.Post(() => StatusMessage = message);
+        _connection.ErrorRaised += message => Dispatcher.UIThread.Post(() => PageError = message);
         _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
 
         CurrentView = new DashboardViewModel(_connection);
@@ -113,7 +126,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (!CanControlServer)
         {
-            StatusMessage = $"{ConnectionDescription} cannot be started or stopped from here.";
+            PageError = $"{ConnectionDescription} cannot be started or stopped from here.";
             return;
         }
 
@@ -121,16 +134,30 @@ public partial class MainWindowViewModel : ViewModelBase
             ? await _connection.Lifecycle.StopAsync()
             : await _connection.Lifecycle.StartAsync();
 
-        StatusMessage = result.Message;
-
-        if (result.Succeeded) ApplyRunState(!_isRunning);
+        if (result.Succeeded)
+        {
+            StatusMessage = result.Message;
+            ApplyRunState(!_isRunning);
+        }
+        else
+        {
+            PageError = result.Message;
+        }
     }
+
+    /// <summary>
+    /// Hides the red error strip.
+    /// </summary>
+    [RelayCommand]
+    private void DismissError() => PageError = string.Empty;
 
     /// <summary>Switches the main pane.</summary>
     /// <param name="destination">Name of the view to show.</param>
     [RelayCommand]
     private void Navigate(string destination)
     {
+        // An error belongs to the page it happened on.
+        PageError = string.Empty;
         CurrentView = destination switch
         {
             "Dashboard" => new DashboardViewModel(_connection),

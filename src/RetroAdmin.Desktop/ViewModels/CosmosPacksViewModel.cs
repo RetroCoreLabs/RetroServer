@@ -263,7 +263,7 @@ public partial class CosmosPacksViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            Message = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -272,8 +272,8 @@ public partial class CosmosPacksViewModel : ViewModelBase
         {
             // The server answers 404 when the COSMOS file server is switched off.
             FileServerOn = false;
-            Message = response?.Error?.Message
-                ?? "Could not read the packs. Is the Norsk Data file server switched on (XMSG Node page)?";
+            _connection.RaiseError(response?.Error?.Message
+                ?? "Could not read the packs. Is the Norsk Data file server switched on (XMSG Node page)?");
             return;
         }
 
@@ -413,7 +413,7 @@ public partial class CosmosPacksViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SearchMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -422,7 +422,7 @@ public partial class CosmosPacksViewModel : ViewModelBase
         SearchResults.Clear();
         if (response is not { Success: true, Data: not null })
         {
-            SearchMessage = response?.Error?.Message ?? "Could not read the Norsk Data archive.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the Norsk Data archive.");
             return;
         }
 
@@ -446,7 +446,7 @@ public partial class CosmosPacksViewModel : ViewModelBase
         ArchiveRow? image = SelectedImage;
         if (image == null)
         {
-            SearchMessage = "Pick an image in the list first.";
+            _connection.RaiseError("Pick an image in the list first.");
             return;
         }
 
@@ -487,16 +487,16 @@ public partial class CosmosPacksViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            Message = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return false;
         }
 
         ApiResponse<List<CosmosPackDto>>? response = await call;
         if (response is not { Success: true, Data: not null })
         {
-            Message = "Not done: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not done: " + (response?.Error?.Message ?? "the server did not answer."));
             await LoadPacksAsync();
-            Message = "Not done: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not done: " + (response?.Error?.Message ?? "the server did not answer."));
             return false;
         }
 

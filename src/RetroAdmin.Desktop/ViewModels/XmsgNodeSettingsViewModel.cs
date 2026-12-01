@@ -177,14 +177,14 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
         ApiResponse<XmsgNodeSettingsDto>? response = await _connection.Api.GetXmsgNodeSettingsAsync();
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not read the XMSG node settings from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the XMSG node settings from the server.");
             return;
         }
 
@@ -199,7 +199,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -238,7 +238,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
 
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not save the XMSG node settings.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not save the XMSG node settings.");
             return;
         }
 

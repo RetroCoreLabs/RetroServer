@@ -125,6 +125,31 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// </remarks>
     public void RaiseStatus(string message) => StatusChanged?.Invoke(message);
 
+    /// <summary>
+    /// Called with the text of an error that the user must see.
+    /// </summary>
+    /// <param name="message">
+    /// What failed and, where known, what to do about it.
+    /// </param>
+    public delegate void ErrorMessage(string message);
+
+    /// <summary>
+    /// Raised when something failed: a call to the server, live updates, or a page's own work.
+    /// </summary>
+    /// <remarks>
+    /// The main window shows these in the red strip at the top of the page (UI style guide section 7). Normal news
+    /// goes through <see cref="StatusChanged"/> to the bottom row instead; an error is never sent only there.
+    /// </remarks>
+    public event ErrorMessage? ErrorRaised;
+
+    /// <summary>
+    /// Shows an error in the red strip at the top of the page.
+    /// </summary>
+    /// <param name="message">
+    /// What failed and, where known, what to do about it.
+    /// </param>
+    public void RaiseError(string message) => ErrorRaised?.Invoke(message);
+
     /// <summary>Builds a connection from settings, without contacting anything yet.</summary>
     /// <param name="settings">Connection settings, or null for the persisted ones.</param>
     public ManagementConnection(ServerConnectionSettings? settings = null)
@@ -156,9 +181,15 @@ public sealed class ManagementConnection : IAsyncDisposable
 
         IServerLifecycleController lifecycle = ServerLifecycleControllerFactory.Create(settings);
 
-        api.RequestFailed += (operation, ex) => StatusChanged?.Invoke($"{operation} failed: {ex.Message}");
+        api.RequestFailed += (operation, ex) => ErrorRaised?.Invoke($"{operation} failed: {ex.Message}");
         hub.ConnectionStateChanged += (state, ex) =>
-            StatusChanged?.Invoke(ex == null ? $"Live updates {state}." : $"Live updates {state}: {ex.Message}");
+        {
+            // A state change with a fault is an error the user must see; a plain change is normal news.
+            if (ex == null)
+                StatusChanged?.Invoke($"Live updates {state}.");
+            else
+                ErrorRaised?.Invoke($"Live updates {state}: {ex.Message}");
+        };
         return (api, hub, lifecycle);
     }
 
@@ -320,7 +351,7 @@ public sealed class ManagementConnection : IAsyncDisposable
         {
             // Live updates are a convenience: without them the UI polls instead. Refusing the
             // whole connection over it would be worse than saying so and carrying on.
-            StatusChanged?.Invoke($"Live updates unavailable: {ex.Message}");
+            ErrorRaised?.Invoke($"Live updates unavailable: {ex.Message}. The pages still work; they ask the server for changes instead.");
         }
 
         return new ConnectionResult(ConnectionOutcome.Connected, $"Connected to {_settings.Address}.");

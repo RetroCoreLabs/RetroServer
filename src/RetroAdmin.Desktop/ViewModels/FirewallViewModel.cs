@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RetroIO.Management.Contracts;
+using RetroAdmin.Desktop.Services;
 using RetroAdmin.Desktop.Services.ServerControl;
 
 namespace RetroAdmin.Desktop.ViewModels;
@@ -93,7 +94,7 @@ public partial class FirewallViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            Status = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -102,7 +103,7 @@ public partial class FirewallViewModel : ViewModelBase
 
         if (response is not { Success: true, Data: not null })
         {
-            Status = response?.Error?.Message ?? "Could not read the firewall settings from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the firewall settings from the server.");
             return;
         }
 
@@ -146,7 +147,7 @@ public partial class FirewallViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(NewIpAddress) || string.IsNullOrWhiteSpace(NewRuleName))
         {
-            Status = "A rule needs both a name and an address.";
+            _connection.RaiseError("A rule needs both a name and an address.");
             return;
         }
 
@@ -163,7 +164,7 @@ public partial class FirewallViewModel : ViewModelBase
 
         if (response is not { Success: true })
         {
-            Status = response?.Error?.Message ?? "Could not create the rule.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not create the rule.");
             return;
         }
 
@@ -180,7 +181,7 @@ public partial class FirewallViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            Status = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -199,7 +200,7 @@ public partial class FirewallViewModel : ViewModelBase
 
         if (response is not { Success: true })
         {
-            Status = response?.Error?.Message ?? "Could not save the firewall settings.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not save the firewall settings.");
             return;
         }
 
@@ -226,19 +227,34 @@ public partial class FirewallViewModel : ViewModelBase
         return entries;
     }
 
-    /// <summary>Deletes a rule.</summary>
-    /// <param name="ruleId">Identifier of the rule to delete.</param>
-    /// <returns>A task that completes when the rule has been deleted and the list refreshed.</returns>
+    // Delete in a rule's row: the row asks "Delete this rule? [Delete] [Keep]" first (style guide section 7).
     [RelayCommand]
-    private async Task DeleteRule(string ruleId)
-    {
-        if (string.IsNullOrWhiteSpace(ruleId)) return;
+    private void AskDeleteRule(FirewallRuleInfo row) => ConfirmableRow.AskOnly(Rules, row);
 
-        ApiResponse<object>? response = await _connection.Api.DeleteFirewallRuleAsync(ruleId);
+    // Keep in the row's question: nothing is deleted.
+    [RelayCommand]
+    private void KeepRule(FirewallRuleInfo row) => row.IsConfirmingDelete = false;
+
+    /// <summary>
+    /// Deletes a rule whose row is asking for confirmation.
+    /// </summary>
+    /// <param name="row">
+    /// The rule's row; a row that is not asking is refused, so the question cannot be skipped.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the rule has been deleted and the list refreshed.
+    /// </returns>
+    [RelayCommand]
+    private async Task DeleteRule(FirewallRuleInfo row)
+    {
+        if (!row.IsConfirmingDelete || string.IsNullOrWhiteSpace(row.RuleId)) return;
+
+        row.IsConfirmingDelete = false;
+        ApiResponse<object>? response = await _connection.Api.DeleteFirewallRuleAsync(row.RuleId);
 
         if (response is not { Success: true })
         {
-            Status = response?.Error?.Message ?? "Could not delete the rule.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not delete the rule.");
             return;
         }
 
@@ -247,7 +263,7 @@ public partial class FirewallViewModel : ViewModelBase
 }
 
 /// <summary>One row in the firewall rule list.</summary>
-public class FirewallRuleInfo
+public class FirewallRuleInfo : ConfirmableRow
 {
     /// <summary>Rule identifier.</summary>
     public string RuleId { get; set; } = string.Empty;

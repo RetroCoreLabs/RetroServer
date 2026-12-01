@@ -257,9 +257,10 @@ public partial class EconetMonitorViewModel : ViewModelBase
         }
 
         ApiResponse<EconetLogOffResponse>? answer = await _connection.Api.LogOffEconetAsync(new EconetLogOffRequest { Station = session.Station });
-        LogOffMessage = answer is { Success: true, Data: not null }
-            ? "Station " + session.Station + ": " + answer.Data.LoggedOff + " session(s) logged off."
-            : "Not logged off: " + (answer?.Error?.Message ?? "the server did not answer.");
+        if (answer is { Success: true, Data: not null })
+            LogOffMessage = "Station " + session.Station + ": " + answer.Data.LoggedOff + " session(s) logged off.";
+        else
+            _connection.RaiseError("Not logged off: " + (answer?.Error?.Message ?? "the server did not answer."));
         await UpdateStatisticsAsync();
     }
 

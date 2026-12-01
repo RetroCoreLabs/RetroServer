@@ -16,7 +16,7 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*,Auto">
         <!-- Top Menu Bar -->
         <Border Grid.Row="0" Background="{DynamicResource RetroFSBackgroundAltBrush}"
                 BorderBrush="{DynamicResource RetroFSBorderBrush}" BorderThickness="0,0,0,1"
@@ -169,12 +169,32 @@
                 </StackPanel>
             </Border>
 
-            <!-- Content Area -->
-            <ContentControl Grid.Column="1"
-                            Content="{Binding CurrentView}"
-                            Margin="20"
-                            VerticalAlignment="Stretch"
-                            HorizontalAlignment="Stretch"/>
+            <!-- Content Area: the red error strip on top (style guide section 7), then the page. -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                <Border x:Name="ErrorStrip" Grid.Row="0" IsVisible="{Binding HasPageError}"
+                        Background="{DynamicResource FluentErrorBackgroundBrush}"
+                        BorderBrush="{DynamicResource FluentErrorBorderBrush}" BorderThickness="0,0,0,1"
+                        Padding="12,8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <SelectableTextBlock Text="{Binding PageError}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource FluentErrorTextBrush}"/>
+                        <Button Grid.Column="1" Content="Dismiss" Margin="12,0,0,0" MinWidth="80"
+                                Command="{Binding DismissErrorCommand}"/>
+                    </Grid>
+                </Border>
+                <ContentControl Grid.Row="1"
+                                Content="{Binding CurrentView}"
+                                Margin="20"
+                                VerticalAlignment="Stretch"
+                                HorizontalAlignment="Stretch"/>
+            </Grid>
         </Grid>
+
+        <!-- Bottom row (style guide section 2): normal status only, never errors. -->
+        <Border Grid.Row="2" Height="30" Background="{DynamicResource RetroFSBackgroundAltBrush}"
+                BorderBrush="{DynamicResource RetroFSBorderBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+            <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+        </Border>
     </Grid>
 </Window>

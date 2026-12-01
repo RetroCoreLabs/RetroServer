@@ -362,14 +362,14 @@ public partial class FileRightsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            Message = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
         ApiResponse<List<StorageFolderStorageDto>>? response = await _connection.Api.GetStorageFolderStoragesAsync();
         if (response is not { Success: true, Data: not null })
         {
-            Message = response?.Error?.Message ?? "Could not read the list of storages from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the list of storages from the server.");
             return;
         }
 
@@ -429,7 +429,7 @@ public partial class FileRightsViewModel : ViewModelBase
         SelectedEntry = null;
         if (response is not { Success: true, Data: not null })
         {
-            Message = response?.Error?.Message ?? "Could not list this folder.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not list this folder.");
             return;
         }
 
@@ -461,7 +461,7 @@ public partial class FileRightsViewModel : ViewModelBase
         StorageFolderStorageDto? storage = SelectedStorage;
         if (storage == null || !_connection.IsAuthenticated)
         {
-            Message = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -469,7 +469,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<StorageFolderSettingsDto>? current = await _connection.Api.GetStorageFolderSettingsAsync(storage.Id);
         if (current is not { Success: true, Data: not null })
         {
-            Message = "Not changed: " + (current?.Error?.Message ?? "could not read the storage's settings.");
+            _connection.RaiseError("Not changed: " + (current?.Error?.Message ?? "could not read the storage's settings."));
             await LoadFolderAsync();
             return;
         }
@@ -478,7 +478,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<StorageFolderSettingsDto>? saved = await _connection.Api.UpdateStorageFolderSettingsAsync(storage.Id, current.Data);
         if (saved is not { Success: true, Data: not null })
         {
-            Message = "Not changed: " + (saved?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not changed: " + (saved?.Error?.Message ?? "the server did not answer."));
             await LoadFolderAsync();
             return;
         }
@@ -557,7 +557,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<FileRightsDto>? response = await _connection.Api.UpdateRightsAsync(storage.Id, entry.Path, rights);
         if (response is not { Success: true, Data: not null })
         {
-            Message = "Not saved: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not saved: " + (response?.Error?.Message ?? "the server did not answer."));
             return;
         }
 
@@ -587,7 +587,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<FileRightsDto>? response = await _connection.Api.GetRightsAsync(storage.Id, entry.Path);
         if (response is not { Success: true, Data: not null })
         {
-            Message = response?.Error?.Message ?? "Could not read the rights of " + entry.Name + ".";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the rights of " + entry.Name + ".");
             return;
         }
 
@@ -603,7 +603,7 @@ public partial class FileRightsViewModel : ViewModelBase
         WhoChoice? who = GrantToAdd;
         if (who == null)
         {
-            Message = "Pick a user or a group to give rights to.";
+            _connection.RaiseError("Pick a user or a group to give rights to.");
             return;
         }
 
@@ -611,7 +611,7 @@ public partial class FileRightsViewModel : ViewModelBase
         {
             if (Grants[i].Kind == who.Kind && string.Equals(Grants[i].Name, who.Name, StringComparison.OrdinalIgnoreCase))
             {
-                Message = who.Text + " already has a grant here.";
+                _connection.RaiseError(who.Text + " already has a grant here.");
                 return;
             }
         }
@@ -649,7 +649,7 @@ public partial class FileRightsViewModel : ViewModelBase
         WhoChoice? friend = FriendWhoToAdd;
         if (owner == null || friend == null || !_connection.IsAuthenticated)
         {
-            FriendsMessage = "Pick a user or a group to add.";
+            _connection.RaiseError("Pick a user or a group to add.");
             return;
         }
 
@@ -657,7 +657,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<FriendDto>? response = await _connection.Api.SetFriendAsync(owner.UserId, friend.Id, (FriendToAddRights ?? string.Empty).Trim().ToUpperInvariant());
         if (response is not { Success: true })
         {
-            FriendsMessage = "Not added: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not added: " + (response?.Error?.Message ?? "the server did not answer."));
             return;
         }
 
@@ -686,7 +686,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<object>? response = await _connection.Api.RemoveFriendAsync(owner.UserId, friend.Id);
         if (response is not { Success: true })
         {
-            FriendsMessage = "Not removed: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not removed: " + (response?.Error?.Message ?? "the server did not answer."));
             return;
         }
 
@@ -775,7 +775,7 @@ public partial class FileRightsViewModel : ViewModelBase
         ApiResponse<List<FriendDto>>? response = await _connection.Api.GetFriendsAsync(owner.UserId);
         if (response is not { Success: true, Data: not null })
         {
-            FriendsMessage = response?.Error?.Message ?? "Could not read the friends of " + owner.Username + ".";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the friends of " + owner.Username + ".");
             return;
         }
 

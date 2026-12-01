@@ -252,7 +252,7 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
             }
             else
             {
-                SettingsMessage = response?.Error?.Message ?? "The server did not save the settings.";
+                _connection.RaiseError(response?.Error?.Message ?? "The server did not save the settings.");
             }
         });
     }
@@ -445,7 +445,7 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
             return true;
         }
 
-        SettingsMessage = $"{label} must be a whole number.";
+        _connection.RaiseError($"{label} must be a whole number.");
         return false;
     }
 

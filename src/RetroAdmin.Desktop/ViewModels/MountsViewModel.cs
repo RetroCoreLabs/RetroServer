@@ -44,14 +44,14 @@ public partial class MountsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
         ApiResponse<List<MountDto>>? response = await _connection.Api.GetMountsAsync();
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not read the mounted volumes from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the mounted volumes from the server.");
             return;
         }
 
@@ -66,7 +66,7 @@ public partial class MountsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -74,14 +74,14 @@ public partial class MountsViewModel : ViewModelBase
         string? problem = SettingsLines.ParseMounts(Mounts, mounts);
         if (problem != null)
         {
-            SettingsMessage = problem;
+            _connection.RaiseError(problem);
             return;
         }
 
         ApiResponse<List<MountDto>>? response = await _connection.Api.UpdateMountsAsync(mounts);
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not save the mounted volumes.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not save the mounted volumes.");
             return;
         }
 

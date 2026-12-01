@@ -75,14 +75,14 @@ public partial class SecuritySettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
         ApiResponse<SecuritySettingsDto>? response = await _connection.Api.GetSecuritySettingsAsync();
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not read the limit and audit settings from the server.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not read the limit and audit settings from the server.");
             return;
         }
 
@@ -97,7 +97,7 @@ public partial class SecuritySettingsViewModel : ViewModelBase
     {
         if (!_connection.IsAuthenticated)
         {
-            SettingsMessage = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -114,7 +114,7 @@ public partial class SecuritySettingsViewModel : ViewModelBase
             || !TryLimit(PerIpRequestsPerSecond, out int? c) || !TryLimit(PerIpMegabytesPerHour, out int? d)
             || !TryLimit(ServerRequestsPerSecond, out int? e) || !TryLimit(ServerMegabytesPerHour, out int? f))
         {
-            SettingsMessage = "A limit is a whole number, or empty for no limit.";
+            _connection.RaiseError("A limit is a whole number, or empty for no limit.");
             return;
         }
 
@@ -128,7 +128,7 @@ public partial class SecuritySettingsViewModel : ViewModelBase
         ApiResponse<SecuritySettingsDto>? response = await _connection.Api.UpdateSecuritySettingsAsync(settings);
         if (response is not { Success: true, Data: not null })
         {
-            SettingsMessage = response?.Error?.Message ?? "Could not save the limit and audit settings.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not save the limit and audit settings.");
             return;
         }
 

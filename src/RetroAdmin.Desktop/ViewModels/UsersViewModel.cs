@@ -544,7 +544,7 @@ public partial class UsersViewModel : ViewModelBase
         string newName = EditNewName.Trim();
         if (newName.Length == 0)
         {
-            RenameMessage = "Type the new name first.";
+            _connection.RaiseError("Type the new name first.");
             return;
         }
 
@@ -553,7 +553,7 @@ public partial class UsersViewModel : ViewModelBase
             ApiResponse<RenameUserResultDto>? answer = await _connection.Api.RenameUserAsync(SelectedUser.UserId, newName);
             if (answer is not { Success: true } || answer.Data == null)
             {
-                RenameMessage = answer?.Error?.Message ?? "Could not rename the user.";
+                _connection.RaiseError(answer?.Error?.Message ?? "Could not rename the user.");
                 return;
             }
 
@@ -572,7 +572,7 @@ public partial class UsersViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            RenameMessage = "Error renaming the user: " + ex.Message;
+            _connection.RaiseError("Error renaming the user: " + ex.Message);
         }
     }
 
@@ -599,12 +599,29 @@ public partial class UsersViewModel : ViewModelBase
         }
     }
 
+    // Delete in a user's row: the row asks "Delete this user? [Delete] [Keep]" first (style guide section 7).
     [RelayCommand]
-    private async Task DeleteUserAsync(string userId)
+    private void AskDeleteUser(UserInfo row) => ConfirmableRow.AskOnly(Users, row);
+
+    // Delete in a group's row: the row asks first.
+    [RelayCommand]
+    private void AskDeleteGroup(GroupInfo row) => ConfirmableRow.AskOnly(Groups, row);
+
+    // Keep in the row's question: nothing is deleted.
+    [RelayCommand]
+    private void KeepRow(ConfirmableRow row) => row.IsConfirmingDelete = false;
+
+    // Delete in the row's question. A row that is not asking is refused, so the question cannot be skipped.
+    [RelayCommand]
+    private async Task DeleteUserAsync(UserInfo row)
     {
+        if (!row.IsConfirmingDelete)
+            return;
+
+        row.IsConfirmingDelete = false;
         try
         {
-            await _connection.Api.DeleteUserAsync(userId);
+            await _connection.Api.DeleteUserAsync(row.UserId);
             LogUi("Info", "User deleted.");
             await LoadUsersAsync();
         }
@@ -615,11 +632,15 @@ public partial class UsersViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task DeleteGroupAsync(string groupId)
+    private async Task DeleteGroupAsync(GroupInfo row)
     {
+        if (!row.IsConfirmingDelete)
+            return;
+
+        row.IsConfirmingDelete = false;
         try
         {
-            await _connection.Api.DeleteGroupAsync(groupId);
+            await _connection.Api.DeleteGroupAsync(row.GroupId);
             LogUi("Info", "Group deleted.");
             await LoadUsersAsync();
         }
@@ -673,8 +694,14 @@ public partial class UsersViewModel : ViewModelBase
     /// hosted in this process, and the REST one wrote to a console a windowed application does
     /// not have.
     /// </remarks>
-    private void LogUi(string level, string message) =>
-        _connection.RaiseStatus(level == "Info" ? message : $"{level}: {message}");
+    // Normal news goes to the bottom row; a warning or an error goes to the red strip at the top of the page.
+    private void LogUi(string level, string message)
+    {
+        if (level == "Info")
+            _connection.RaiseStatus(message);
+        else
+            _connection.RaiseError(message);
+    }
 
 
     /// <summary>Turns a user DTO into the row shape the grid binds to.</summary>

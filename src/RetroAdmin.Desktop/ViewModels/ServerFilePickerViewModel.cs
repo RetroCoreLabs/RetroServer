@@ -197,7 +197,7 @@ public partial class ServerFilePickerViewModel : ObservableObject
     {
         if (!_connection.IsAuthenticated)
         {
-            Message = "Not connected.";
+            _connection.RaiseError("Not connected.");
             return;
         }
 
@@ -217,7 +217,7 @@ public partial class ServerFilePickerViewModel : ObservableObject
         SelectedEntry = null;
         if (response is not { Success: true, Data: not null })
         {
-            Message = response?.Error?.Message ?? "Could not list this folder.";
+            _connection.RaiseError(response?.Error?.Message ?? "Could not list this folder.");
             return;
         }
 
@@ -329,14 +329,14 @@ public partial class ServerFilePickerViewModel : ObservableObject
         string path = (NewRoot ?? string.Empty).Trim();
         if (path.Length == 0 || !_connection.IsAuthenticated)
         {
-            Message = "Type the full path of a folder on the server computer, for example D:\\nd.";
+            _connection.RaiseError("Type the full path of a folder on the server computer, for example D:\\nd.");
             return;
         }
 
         ApiResponse<List<HostFolderRootDto>>? response = await _connection.Api.AddHostFolderRootAsync(path);
         if (response is not { Success: true })
         {
-            Message = "Not added: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not added: " + (response?.Error?.Message ?? "the server did not answer."));
             return;
         }
 
@@ -366,7 +366,7 @@ public partial class ServerFilePickerViewModel : ObservableObject
         ApiResponse<List<HostFolderRootDto>>? response = await _connection.Api.RemoveHostFolderRootAsync(root.Path);
         if (response is not { Success: true })
         {
-            Message = "Not removed: " + (response?.Error?.Message ?? "the server did not answer.");
+            _connection.RaiseError("Not removed: " + (response?.Error?.Message ?? "the server did not answer."));
             return;
         }
 
