@@ -13,55 +13,55 @@
             <TextBlock Text="Econet File Server Monitor"
                        FontSize="24"
                        FontWeight="Bold"
-                       Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                       Foreground="{DynamicResource UiSuccessBrush}"/>
 
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="15">
                 <Border Grid.Column="0"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                        BorderBrush="{DynamicResource RetroFSBorderBrush}"
+                        Background="{DynamicResource UiRaisedBrush}"
+                        BorderBrush="{DynamicResource UiLineBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="15">
                     <StackPanel>
                         <TextBlock Text="Active Sessions"
-                                   Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                                   Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="12"/>
                         <TextBlock Text="{Binding ActiveSessions}"
-                                   Foreground="{DynamicResource RetroFSGreenBrush}"
+                                   Foreground="{DynamicResource UiSuccessBrush}"
                                    FontSize="32"
                                    FontWeight="Bold"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="1"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                        BorderBrush="{DynamicResource RetroFSBorderBrush}"
+                        Background="{DynamicResource UiRaisedBrush}"
+                        BorderBrush="{DynamicResource UiLineBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="15">
                     <StackPanel>
                         <TextBlock Text="Total Requests"
-                                   Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                                   Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="12"/>
                         <TextBlock Text="{Binding TotalRequests}"
-                                   Foreground="{DynamicResource RetroFSOrangeBrush}"
+                                   Foreground="{DynamicResource UiWarningBrush}"
                                    FontSize="32"
                                    FontWeight="Bold"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="2"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                        BorderBrush="{DynamicResource RetroFSBorderBrush}"
+                        Background="{DynamicResource UiRaisedBrush}"
+                        BorderBrush="{DynamicResource UiLineBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="15">
                     <StackPanel>
                         <TextBlock Text="Bytes Transferred"
-                                   Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                                   Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="12"/>
                         <TextBlock Text="{Binding BytesTransferred}"
-                                   Foreground="{DynamicResource RetroFSInfoBrush}"
+                                   Foreground="{DynamicResource UiAccentBrush}"
                                    FontSize="32"
                                    FontWeight="Bold"/>
                     </StackPanel>
@@ -70,34 +70,34 @@
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
                 <Border Grid.Column="0"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                        BorderBrush="{DynamicResource RetroFSBorderBrush}"
+                        Background="{DynamicResource UiRaisedBrush}"
+                        BorderBrush="{DynamicResource UiLineBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="15">
                     <StackPanel>
                         <TextBlock Text="Server Station"
-                                   Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                                   Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="12"/>
                         <TextBlock Text="{Binding ServerAddress}"
-                                   Foreground="{DynamicResource RetroFSOrangeBrush}"
+                                   Foreground="{DynamicResource UiWarningBrush}"
                                    FontSize="32"
                                    FontWeight="Bold"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="1"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                        BorderBrush="{DynamicResource RetroFSBorderBrush}"
+                        Background="{DynamicResource UiRaisedBrush}"
+                        BorderBrush="{DynamicResource UiLineBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="15">
                     <StackPanel>
                         <TextBlock Text="AUN UDP Port"
-                                   Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                                   Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="12"/>
                         <TextBlock Text="{Binding UdpPort}"
-                                   Foreground="{DynamicResource RetroFSInfoBrush}"
+                                   Foreground="{DynamicResource UiAccentBrush}"
                                    FontSize="32"
                                    FontWeight="Bold"/>
                     </StackPanel>
@@ -106,74 +106,74 @@
 
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <TextBlock Text="Time Range:"
-                           Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                           Foreground="{DynamicResource UiTextSecondaryBrush}"
                            VerticalAlignment="Center"/>
                 <ComboBox SelectedItem="{Binding SelectedTimeRange}"
                           Width="150"
-                          Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                          Foreground="{DynamicResource RetroFSWhiteBrush}">
+                          Background="{DynamicResource UiRaisedBrush}"
+                          Foreground="{DynamicResource UiTextBrush}">
                     <ComboBoxItem Content="Last 12 Hours"/>
                     <ComboBoxItem Content="Last 1 Week"/>
                     <ComboBoxItem Content="Last 1 Month"/>
                 </ComboBox>
             </StackPanel>
 
-            <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}"
+            <Border Background="{DynamicResource UiRaisedBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="15">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Requests Over Time"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"
+                               Foreground="{DynamicResource UiTextBrush}"
                                FontSize="16"
                                FontWeight="Bold"/>
                     <lvc:CartesianChart Series="{Binding RequestsSeries}"
                                         Height="200"
-                                        Background="{DynamicResource RetroFSBackgroundBrush}"/>
+                                        Background="{DynamicResource UiWindowBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}"
+            <Border Background="{DynamicResource UiRaisedBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="15">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Data Transfer (MB)"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"
+                               Foreground="{DynamicResource UiTextBrush}"
                                FontSize="16"
                                FontWeight="Bold"/>
                     <lvc:CartesianChart Series="{Binding BytesSeries}"
                                         Height="200"
-                                        Background="{DynamicResource RetroFSBackgroundBrush}"/>
+                                        Background="{DynamicResource UiWindowBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}"
+            <Border Background="{DynamicResource UiRaisedBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="15">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Files Transferred"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"
+                               Foreground="{DynamicResource UiTextBrush}"
                                FontSize="16"
                                FontWeight="Bold"/>
                     <lvc:CartesianChart Series="{Binding FilesSeries}"
                                         Height="200"
-                                        Background="{DynamicResource RetroFSBackgroundBrush}"/>
+                                        Background="{DynamicResource UiWindowBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}"
+            <Border Background="{DynamicResource UiRaisedBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="15">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Logged-In Stations"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"
+                               Foreground="{DynamicResource UiTextBrush}"
                                FontSize="16"
                                FontWeight="Bold"/>
 
@@ -182,8 +182,8 @@
                               AutoGenerateColumns="False"
                               CanUserResizeColumns="True"
                               CanUserReorderColumns="True"
-                              Background="{DynamicResource RetroFSBackgroundBrush}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"
+                              Background="{DynamicResource UiWindowBrush}"
+                              Foreground="{DynamicResource UiTextBrush}"
                               GridLinesVisibility="Horizontal"
                               MinHeight="200">
                         <DataGrid.Columns>
@@ -198,28 +198,28 @@
                                                 Command="{Binding $parent[UserControl].((vm:EconetMonitorViewModel)DataContext).LogOffCommand}"
                                                 CommandParameter="{Binding}"
                                                 ToolTip.Tip="Log this station off the Econet file server."
-                                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Text="{Binding LogOffMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                    <TextBlock Text="{Binding LogOffMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}"
+            <Border Background="{DynamicResource UiRaisedBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="15">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Recent Commands (last 30)"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"
+                               Foreground="{DynamicResource UiTextBrush}"
                                FontSize="16"
                                FontWeight="Bold"/>
                     <TextBlock Text="Request received shows bytes from the client. Server reply shows what we sent back."
-                               Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                               Foreground="{DynamicResource UiTextSecondaryBrush}"
                                FontSize="11"
                                TextWrapping="Wrap"/>
 
@@ -228,8 +228,8 @@
                               AutoGenerateColumns="False"
                               CanUserResizeColumns="True"
                               CanUserReorderColumns="True"
-                              Background="{DynamicResource RetroFSBackgroundBrush}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"
+                              Background="{DynamicResource UiWindowBrush}"
+                              Foreground="{DynamicResource UiTextBrush}"
                               GridLinesVisibility="Horizontal"
                               MinHeight="180">
                         <DataGrid.Columns>
@@ -260,14 +260,14 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}"
+            <Border Background="{DynamicResource UiRaisedBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="15">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Recent File Transfers (last 10)"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"
+                               Foreground="{DynamicResource UiTextBrush}"
                                FontSize="16"
                                FontWeight="Bold"/>
 
@@ -276,8 +276,8 @@
                               AutoGenerateColumns="False"
                               CanUserResizeColumns="True"
                               CanUserReorderColumns="True"
-                              Background="{DynamicResource RetroFSBackgroundBrush}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"
+                              Background="{DynamicResource UiWindowBrush}"
+                              Foreground="{DynamicResource UiTextBrush}"
                               GridLinesVisibility="Horizontal"
                               MinHeight="180">
                         <DataGrid.Columns>

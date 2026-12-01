@@ -12,25 +12,25 @@
     <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="220,*">
 
         <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Telemetry" FontSize="24" FontWeight="Bold"
-                   Foreground="{DynamicResource RetroFSGreenBrush}" Margin="0,0,0,10"/>
+                   Foreground="{DynamicResource UiSuccessBrush}" Margin="0,0,0,10"/>
 
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,0,0,6"
-                   Foreground="{DynamicResource RetroFSOrangeBrush}"
+                   Foreground="{DynamicResource UiWarningBrush}"
                    IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-        <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource RetroFSBackgroundAltBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}" BorderThickness="1"
+        <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource UiPanelBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="6" Margin="0,0,10,0">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Parts" FontWeight="Bold" Margin="4,0,0,6"
-                           Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                           Foreground="{DynamicResource UiWarningBrush}"/>
                 <ListBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"/>
             </DockPanel>
         </Border>
 
         <Grid Grid.Row="2" Grid.Column="1" RowDefinitions="Auto,*,Auto,2*">
             <TextBlock Grid.Row="0" Text="Metrics" FontWeight="Bold" Margin="0,0,0,6"
-                       Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                       Foreground="{DynamicResource UiWarningBrush}"/>
             <DataGrid Grid.Row="1" ItemsSource="{Binding Metrics}" AutoGenerateColumns="False" IsReadOnly="True"
                       GridLinesVisibility="Horizontal">
                 <DataGrid.Columns>
@@ -44,7 +44,7 @@
             </DataGrid>
 
             <TextBlock Grid.Row="2" Text="Log" FontWeight="Bold" Margin="0,10,0,6"
-                       Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                       Foreground="{DynamicResource UiWarningBrush}"/>
             <DataGrid Grid.Row="3" ItemsSource="{Binding LogRows}" AutoGenerateColumns="False" IsReadOnly="True"
                       GridLinesVisibility="Horizontal">
                 <DataGrid.Columns>

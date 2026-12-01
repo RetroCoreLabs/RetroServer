@@ -12,10 +12,10 @@
         <TextBlock Text="Users &amp; Groups"
                    FontSize="24"
                    FontWeight="Bold"
-                   Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                   Foreground="{DynamicResource UiSuccessBrush}"/>
 
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -23,30 +23,30 @@
                 <TextBlock Text="Create New User"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Username"
                          Text="{Binding NewUsername}"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Password"
                          Text="{Binding NewPassword}"
                          PasswordChar="*"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Display name (empty = the username)"
                          Text="{Binding NewDisplayName}"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="E-mail (optional)"
                          Text="{Binding NewEmail}"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
-                <TextBlock Text="Groups" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <ItemsControl ItemsSource="{Binding NewUserGroups}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -56,7 +56,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="services:GroupChoice">
                             <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -64,13 +64,13 @@
                 <StackPanel Orientation="Horizontal" Spacing="20">
                     <CheckBox Content="Allow TNFS"
                               IsChecked="{Binding NewAllowTnfs}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                              Foreground="{DynamicResource UiTextBrush}"/>
                     <CheckBox Content="Allow Econet"
                               IsChecked="{Binding NewAllowEconet}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                              Foreground="{DynamicResource UiTextBrush}"/>
                     <CheckBox Content="Allow dial-up"
                               IsChecked="{Binding NewAllowDialUp}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                              Foreground="{DynamicResource UiTextBrush}"/>
                 </StackPanel>
 
                 <!-- Econet file server limits (RetroIO c4144cd). -->
@@ -80,10 +80,10 @@
                              ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
                     <CheckBox Content="Econet low privilege" IsChecked="{Binding NewEconetLowPrivilege}"
                               ToolTip.Tip="May log in, but may not change the password or the boot option."
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                              Foreground="{DynamicResource UiTextBrush}"/>
                     <CheckBox Content="Econet locked" IsChecked="{Binding NewEconetLocked}"
                               ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                              Foreground="{DynamicResource UiTextBrush}"/>
                 </StackPanel>
                 <!-- Econet folders and discs (RetroIO de4f1fa). -->
                 <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding NewAllowEconet}">
@@ -104,18 +104,18 @@
 
                 <TextBox Watermark="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
                          Text="{Binding NewDialUpAddress}"
-                         Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiRaisedBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <Button Content="Create User"
                         Command="{Binding CreateUserCommand}"
-                        Background="{DynamicResource RetroFSGreenBrush}"
-                        Foreground="{DynamicResource RetroFSBackgroundBrush}"/>
+                        Background="{DynamicResource UiSuccessBrush}"
+                        Foreground="{DynamicResource UiWindowBrush}"/>
             </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -123,13 +123,13 @@
                 <TextBlock Text="Users"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <DataGrid ItemsSource="{Binding Users}"
                           SelectedItem="{Binding SelectedUser}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
-                          Background="{DynamicResource RetroFSBackgroundBrush}"
+                          Background="{DynamicResource UiWindowBrush}"
                           GridLinesVisibility="None"
                           Height="220">
                     <DataGrid.Columns>
@@ -151,16 +151,16 @@
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
                                                 Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteUserCommand}"
                                                 CommandParameter="{Binding}"
-                                                Background="{DynamicResource RetroFSErrorBrush}"
-                                                Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                Background="{DynamicResource UiFaultBrush}"
+                                                Foreground="{DynamicResource UiTextBrush}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                            <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteUserCommand}"
                                                     CommandParameter="{Binding}"
-                                                    Background="{DynamicResource RetroFSErrorBrush}"
-                                                    Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                    Background="{DynamicResource UiFaultBrush}"
+                                                    Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Keep" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
                                                     CommandParameter="{Binding}"/>
@@ -173,8 +173,8 @@
                 </DataGrid>
 
                 <Border IsVisible="{Binding HasSelectedUser}"
-                        Background="{DynamicResource RetroFSBackgroundBrush}"
-                        BorderBrush="{DynamicResource RetroFSBorderBrush}"
+                        Background="{DynamicResource UiWindowBrush}"
+                        BorderBrush="{DynamicResource UiLineBrush}"
                         BorderThickness="1"
                         CornerRadius="6"
                         Padding="16"
@@ -182,33 +182,33 @@
                     <StackPanel Spacing="10">
                         <TextBlock Text="Edit selected user"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                   Foreground="{DynamicResource UiTextBrush}"/>
 
                         <!-- Rename (RetroIO 9ca571b): moves users/OLD to users/NEW and rewrites file owners on every storage. -->
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBox Text="{Binding EditNewName}" Watermark="New user name (a name already taken is refused)"/>
                             <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
                                     ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."
-                                    Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                    Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                         </Grid>
                         <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                                   Foreground="{DynamicResource UiWarningBrush}"/>
 
                         <TextBox Watermark="Display name"
                                  Text="{Binding EditDisplayName}"
-                                 Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                                 Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiRaisedBrush}"
+                                 Foreground="{DynamicResource UiTextBrush}"/>
 
                         <TextBox Watermark="E-mail"
                                  Text="{Binding EditEmail}"
-                                 Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                                 Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiRaisedBrush}"
+                                 Foreground="{DynamicResource UiTextBrush}"/>
 
                         <CheckBox Content="Active (a user who is not active cannot log in)"
                                   IsChecked="{Binding EditIsActive}"
-                                  Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                  Foreground="{DynamicResource UiTextBrush}"/>
 
-                        <TextBlock Text="Groups" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                        <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <ItemsControl ItemsSource="{Binding EditUserGroups}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -218,7 +218,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="services:GroupChoice">
                                     <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
-                                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                              Foreground="{DynamicResource UiTextBrush}"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -226,13 +226,13 @@
                         <StackPanel Orientation="Horizontal" Spacing="20">
                             <CheckBox Content="Allow TNFS"
                                       IsChecked="{Binding EditAllowTnfs}"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                             <CheckBox Content="Allow Econet"
                                       IsChecked="{Binding EditAllowEconet}"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                             <CheckBox Content="Allow dial-up"
                                       IsChecked="{Binding EditAllowDialUp}"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                         </StackPanel>
 
                         <!-- Econet file server limits (RetroIO c4144cd). -->
@@ -242,10 +242,10 @@
                                      ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
                             <CheckBox Content="Econet low privilege" IsChecked="{Binding EditEconetLowPrivilege}"
                                       ToolTip.Tip="May log in, but may not change the password or the boot option."
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                             <CheckBox Content="Econet locked" IsChecked="{Binding EditEconetLocked}"
                                       ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                         </StackPanel>
                         <!-- Econet folders and discs (RetroIO de4f1fa). -->
                         <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding EditAllowEconet}">
@@ -258,39 +258,39 @@
                         </Grid>
                         <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password; it is never read back. -->
                         <StackPanel Spacing="6" IsVisible="{Binding EditAllowTnfs}">
-                            <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                            <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                             <TextBox Text="{Binding EditTnfsPassword}" PasswordChar="*"
                                      Watermark="New TNFS password (empty: keep the one set)"/>
                             <CheckBox Content="Remove the TNFS password" IsChecked="{Binding EditClearTnfsPassword}"
                                       ToolTip.Tip="The user can then no longer log in over TNFS by name. Ignored when a new TNFS password is typed."
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBox Text="{Binding EditTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
                                      Watermark="Addresses this user may use TNFS from, one range per line (empty: every address)"/>
                         </StackPanel>
 
                         <TextBox Watermark="Fixed dial-up address (empty: one from the pool)"
                                  Text="{Binding EditDialUpAddress}"
-                                 Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                                 Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiRaisedBrush}"
+                                 Foreground="{DynamicResource UiTextBrush}"/>
 
                         <TextBox Watermark="New password (leave blank to keep current)"
                                  Text="{Binding EditPassword}"
                                  PasswordChar="*"
-                                 Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                                 Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiRaisedBrush}"
+                                 Foreground="{DynamicResource UiTextBrush}"/>
 
                         <Button Content="Save changes"
                                 Command="{Binding SaveUserCommand}"
-                                Background="{DynamicResource RetroFSGreenBrush}"
-                                Foreground="{DynamicResource RetroFSBackgroundBrush}"
+                                Background="{DynamicResource UiSuccessBrush}"
+                                Foreground="{DynamicResource UiWindowBrush}"
                                 HorizontalAlignment="Left"/>
                     </StackPanel>
                 </Border>
             </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -298,28 +298,28 @@
                 <TextBlock Text="Create New Group"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Group Name"
                          Text="{Binding NewGroupName}"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <Button Content="Create Group"
                         Command="{Binding CreateGroupCommand}"
-                        Background="{DynamicResource RetroFSGreenBrush}"
-                        Foreground="{DynamicResource RetroFSBackgroundBrush}"/>
+                        Background="{DynamicResource UiSuccessBrush}"
+                        Foreground="{DynamicResource UiWindowBrush}"/>
 
                 <TextBlock Text="Groups"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"
+                           Foreground="{DynamicResource UiTextBrush}"
                            Margin="0,10,0,0"/>
 
                 <DataGrid ItemsSource="{Binding Groups}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
-                          Background="{DynamicResource RetroFSBackgroundBrush}"
+                          Background="{DynamicResource UiWindowBrush}"
                           GridLinesVisibility="None"
                           Height="150">
                     <DataGrid.Columns>
@@ -332,16 +332,16 @@
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
                                                 Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteGroupCommand}"
                                                 CommandParameter="{Binding}"
-                                                Background="{DynamicResource RetroFSErrorBrush}"
-                                                Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                Background="{DynamicResource UiFaultBrush}"
+                                                Foreground="{DynamicResource UiTextBrush}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                            <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteGroupCommand}"
                                                     CommandParameter="{Binding}"
-                                                    Background="{DynamicResource RetroFSErrorBrush}"
-                                                    Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                    Background="{DynamicResource UiFaultBrush}"
+                                                    Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Keep" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
                                                     CommandParameter="{Binding}"/>

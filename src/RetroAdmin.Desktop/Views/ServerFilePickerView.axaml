@@ -7,17 +7,17 @@
 
     <!-- Explorer-style picker for a folder or a disk image on the SERVER computer, limited to the allowed top
          folders (RetroIO api/v1/host-folders). Double-click opens a folder or takes a file. -->
-    <Border Background="{DynamicResource RetroFSBackgroundAltBrush}" BorderBrush="{DynamicResource RetroFSAccentBrush}"
+    <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiAccentBrush}"
             BorderThickness="2" CornerRadius="6" Padding="16">
         <StackPanel Spacing="8">
-            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource UiWarningBrush}"/>
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <Button Content="⬆ Up" Command="{Binding UpCommand}"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                 <TextBlock Grid.Column="1" Text="{Binding PathText}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"
-                           FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
                 <Button Grid.Column="2" Content="Reload" Command="{Binding LoadCommand}"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
             </Grid>
             <ListBox x:Name="EntryList" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" MinHeight="220" MaxHeight="360"
                      DoubleTapped="OnEntryDoubleTapped">
@@ -25,40 +25,40 @@
                     <DataTemplate x:DataType="vm:PickerEntryRow">
                         <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
                             <TextBlock Text="{Binding Icon}" Margin="0,0,8,0"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBlock Grid.Column="2" Text="{Binding Details}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"
-                                       Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                                       Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="Open" Command="{Binding OpenEntryCommand}" CommandParameter="{Binding SelectedEntry}"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                 <Button Content="Use this folder" Command="{Binding PickThisFolderCommand}" IsVisible="{Binding PickFolder}"
                         IsEnabled="{Binding CanPickFolder}" Classes="accent" FontWeight="SemiBold"/>
                 <Button Content="Use this file" Command="{Binding PickSelectedFileCommand}" IsVisible="{Binding !PickFolder}"
                         IsEnabled="{Binding CanPickFile}" Classes="accent" FontWeight="SemiBold"/>
                 <Button Content="Cancel" Command="{Binding CancelCommand}"
-                        Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
             </StackPanel>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
 
             <!-- The allowed top folders: nothing outside them can be browsed. -->
             <Expander Header="Allowed top folders" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="6">
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"
                                Text="The picker only shows what is under these folders on the server computer, so an administrator login cannot list every file there."/>
                     <ItemsControl ItemsSource="{Binding Roots}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="c:HostFolderRootDto">
                                 <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                                     <TextBlock Text="{Binding Path}" VerticalAlignment="Center" FontFamily="Consolas,Menlo,monospace"
-                                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                               Foreground="{DynamicResource UiTextBrush}"/>
                                     <Button Grid.Column="1" Content="Remove"
                                             Command="{Binding $parent[UserControl].((vm:ServerFilePickerViewModel)DataContext).RemoveRootCommand}"
                                             CommandParameter="{Binding}"
-                                            Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -66,7 +66,7 @@
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Text="{Binding NewRoot}" Watermark="full path of a folder on the server computer, for example D:\nd"/>
                         <Button Grid.Column="1" Content="Allow" Margin="8,0,0,0" Command="{Binding AddRootCommand}"
-                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                     </Grid>
                 </StackPanel>
             </Expander>

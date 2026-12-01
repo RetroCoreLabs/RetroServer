@@ -2,8 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="RetroAdmin.Desktop.App"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
-             xmlns:views="using:RetroAdmin.Desktop.Views"
-             RequestedThemeVariant="Dark">
+             xmlns:views="using:RetroAdmin.Desktop.Views">
 
     <Application.DataTemplates>
         <DataTemplate DataType="vm:DashboardViewModel">
@@ -66,10 +65,10 @@
   
     <Application.Styles>
         <FluentTheme />
-        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
-        <!-- The shared RetroFS look (tokens + fluent-* control vocabulary), then this app's
-             own NavButton and DataGrid styles on top. Order matters: the later include wins. -->
-        <StyleInclude Source="/Styles/FluentTheme.axaml"/>
+        <!-- The shared look of every Retro app (RetroFrame: theme colours, text sizes, buttons, cards, data grid),
+             then this app's own NavButton styles on top. Order matters: the later include wins. The theme itself
+             is chosen by RetroFrame's ThemeManager (App.axaml.cs); nothing forces dark here any more. -->
+        <StyleInclude Source="avares://RetroFrame.Avalonia/Styles/RetroFrame.axaml"/>
         <StyleInclude Source="/Styles/ColorScheme.axaml"/>
     </Application.Styles>
 </Application>

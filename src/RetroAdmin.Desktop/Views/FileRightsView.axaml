@@ -9,8 +9,8 @@
          and the owner's friend list (api/v1/users/{id}/friends). The grey help text is the server's own description. -->
     <UserControl.Styles>
         <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundAltBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="16"/>
@@ -18,21 +18,21 @@
         <Style Selector="TextBlock.CardTitle">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSOrangeBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
         </Style>
         <Style Selector="TextBlock.Help">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSLightGrayBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
         </Style>
         <Style Selector="TextBlock.Head">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
         </Style>
         <Style Selector="Button.Plain">
-            <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
         </Style>
         <!-- The main action. Fluent's accent button keeps its text readable in every theme; a theme colour as background did not (Retro Green: green on green). -->
         <Style Selector="Button.Main">
@@ -43,9 +43,9 @@
 
     <ScrollViewer>
         <StackPanel Spacing="14">
-            <TextBlock Text="Files and Rights" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+            <TextBlock Text="Files and Rights" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
             <TextBlock Classes="Help" FontSize="13" Text="{Binding LettersHelp}" MaxWidth="1000" HorizontalAlignment="Left"/>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiWarningBrush}"/>
 
             <Grid ColumnDefinitions="*,16,*">
                 <!-- Browser -->
@@ -59,12 +59,12 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <CheckBox Content="Check rights on this storage" IsChecked="{Binding CheckingRights}"
-                                  Command="{Binding SetCheckRightsCommand}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                  Command="{Binding SetCheckRightsCommand}" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBlock Classes="Help" Text="{Binding CheckingText}"/>
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <Button Classes="Plain" Content="⬆ Up" Command="{Binding UpCommand}"/>
                             <TextBlock Grid.Column="1" Text="{Binding PathText}" VerticalAlignment="Center" Margin="10,0"
-                                       FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource RetroFSWhiteBrush}" TextTrimming="CharacterEllipsis"/>
+                                       FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}" TextTrimming="CharacterEllipsis"/>
                             <Button Grid.Column="2" Classes="Plain" Content="Reload" Command="{Binding LoadFolderCommand}"/>
                         </Grid>
                         <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" MinHeight="320" MaxHeight="560">
@@ -72,11 +72,11 @@
                                 <DataTemplate x:DataType="vm:RightsEntryRow">
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" Background="Transparent">
                                         <TextBlock Text="{Binding Icon}" Margin="0,0,8,0"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource RetroFSWhiteBrush}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource UiTextBrush}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Grid.Column="2" Text="{Binding OwnerText}" FontSize="12" Margin="10,0" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                                                   Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                                         <TextBlock Grid.Column="3" Text="{Binding Summary}" FontSize="12" VerticalAlignment="Center"
-                                                   FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                   FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -95,11 +95,11 @@
                             <TextBlock Classes="CardTitle" Text="{Binding SelectedEntry.Name, FallbackValue=''}"/>
                             <TextBlock Classes="Help" Text="{Binding SourceText}"/>
                             <!-- How rights work here: Norsk Data (one level) or owner, everybody else and grants (added up). -->
-                            <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"
+                            <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"
                                        ToolTip.Tip="{Binding ModelHelp}"/>
 
                             <Grid ColumnDefinitions="Auto,200">
-                                <TextBlock Text="Owner" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                <TextBlock Text="Owner" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource UiTextBrush}"/>
                                 <TextBox Grid.Column="1" Text="{Binding Owner}" Watermark="no owner"/>
                             </Grid>
                             <TextBlock Classes="Help" Text="{Binding OwnerHelp}"/>
@@ -115,7 +115,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:RightsLevelRow">
                                         <Grid ColumnDefinitions="140,70,70,70,70,70" Margin="0,2">
-                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <CheckBox Grid.Column="1" IsChecked="{Binding Read}" HorizontalAlignment="Center" ToolTip.Tip="R: read"/>
                                             <CheckBox Grid.Column="2" IsChecked="{Binding Write}" HorizontalAlignment="Center" ToolTip.Tip="W: change and overwrite"/>
                                             <CheckBox Grid.Column="3" IsChecked="{Binding Append}" HorizontalAlignment="Center" ToolTip.Tip="A: add to the end only"/>
@@ -127,7 +127,7 @@
                             </ItemsControl>
                             <TextBlock Classes="Help" Text="{Binding FriendLevelHelp}"/>
 
-                            <CheckBox Content="Locked" IsChecked="{Binding Locked}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <CheckBox Content="Locked" IsChecked="{Binding Locked}" Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBlock Classes="Help" Text="{Binding LockedHelp}"/>
 
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -153,7 +153,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:GrantRow">
                                         <Grid ColumnDefinitions="140,70,70,70,70,70,Auto" Margin="0,2">
-                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource UiTextBrush}"/>
                                             <CheckBox Grid.Column="1" IsChecked="{Binding Read}" HorizontalAlignment="Center" ToolTip.Tip="R: read"/>
                                             <CheckBox Grid.Column="2" IsChecked="{Binding Write}" HorizontalAlignment="Center" ToolTip.Tip="W: change and overwrite"/>
                                             <CheckBox Grid.Column="3" IsChecked="{Binding Append}" HorizontalAlignment="Center" ToolTip.Tip="A: add to the end only"/>
@@ -190,9 +190,9 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:FriendRow">
                                         <Grid ColumnDefinitions="*,80,Auto" Margin="0,2">
-                                            <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Rights}" VerticalAlignment="Center"
-                                                       FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                       FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Grid.Column="2" Classes="Plain" Content="Remove"
                                                     Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext).RemoveFriendCommand}"
                                                     CommandParameter="{Binding}"/>
@@ -213,7 +213,7 @@
                                          ToolTip.Tip="The letters this friend may have: R W A C D. Empty means RWA."/>
                                 <Button Grid.Column="2" Classes="Plain" Content="Add" Command="{Binding AddFriendCommand}"/>
                             </Grid>
-                            <TextBlock Text="{Binding FriendsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                            <TextBlock Text="{Binding FriendsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

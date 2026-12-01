@@ -11,10 +11,10 @@
         <TextBlock Text="Dashboard"
                    FontSize="24"
                    FontWeight="Bold"
-                   Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                   Foreground="{DynamicResource UiSuccessBrush}"/>
 
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -22,9 +22,9 @@
                 <TextBlock Text="Server Information"
                            FontSize="18"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
                 <TextBlock Text="{Binding ServerInfo}"
-                           Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                           Foreground="{DynamicResource UiTextSecondaryBrush}"/>
             </StackPanel>
         </Border>
     </StackPanel>

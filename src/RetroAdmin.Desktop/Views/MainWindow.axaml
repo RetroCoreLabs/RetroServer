@@ -10,7 +10,7 @@
         Title="{Binding WindowTitle}"
         Icon="/Assets/RetroAdmin-icon.png"
         Width="1400" Height="900"
-        Background="{DynamicResource RetroFSBackgroundBrush}">
+        Background="{DynamicResource UiWindowBrush}">
 
     <Design.DataContext>
         <vm:MainWindowViewModel/>
@@ -18,8 +18,8 @@
 
     <Grid RowDefinitions="Auto,*,Auto">
         <!-- Top Menu Bar -->
-        <Border Grid.Row="0" Background="{DynamicResource RetroFSBackgroundAltBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}" BorderThickness="0,0,0,1"
+        <Border Grid.Row="0" Background="{DynamicResource UiPanelBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="0,0,0,1"
                 Padding="10">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <!-- Logo and Title -->
@@ -27,25 +27,25 @@
                     <!-- The app's own icon and name; the window title uses the same name (style guide section 12). -->
                     <Image Source="/Assets/RetroAdmin-icon.png" Width="20" Height="20" VerticalAlignment="Center"/>
                     <TextBlock x:Name="AppName" Text="RetroAdmin" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                               Foreground="{DynamicResource UiTextBrush}"/>
                 </StackPanel>
 
                 <!-- Server Status -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
                     <!-- The MCP server inside RetroAdmin: its address, or why it is off. -->
                     <TextBlock Text="{Binding McpStatus}" FontSize="12" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource RetroFSLightGrayBrush}" ToolTip.Tip="{Binding McpStatus}"/>
-                    <TextBlock Text="Status:" Foreground="{DynamicResource RetroFSLightGrayBrush}" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource UiTextSecondaryBrush}" ToolTip.Tip="{Binding McpStatus}"/>
+                    <TextBlock Text="Status:" Foreground="{DynamicResource UiTextSecondaryBrush}" VerticalAlignment="Center"/>
                     <Border Background="{Binding ServerStatusBackground}"
                             CornerRadius="10" Padding="8,4">
                         <TextBlock Text="{Binding ServerStatus}"
-                                   Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                   Foreground="{DynamicResource UiTextBrush}"
                                    FontWeight="Bold"/>
                     </Border>
                     <Button Content="{Binding ServerButtonText}"
                             Command="{Binding ToggleServerCommand}"
                             Background="{Binding ServerButtonBackground}"
-                            Foreground="{DynamicResource RetroFSWhiteBrush}"
+                            Foreground="{DynamicResource UiTextBrush}"
                             Padding="15,5"/>
                 </StackPanel>
             </Grid>
@@ -54,8 +54,8 @@
         <!-- Main Content Area -->
         <Grid Grid.Row="1" ColumnDefinitions="200,*">
             <!-- Side Navigation -->
-            <Border Grid.Column="0" Background="{DynamicResource RetroFSBackgroundAltBrush}"
-                    BorderBrush="{DynamicResource RetroFSBorderBrush}" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource UiPanelBrush}"
+                    BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="0,0,1,0">
                 <StackPanel Margin="10">
                     <Button Classes="NavButton"
                             Content="Dashboard"
@@ -170,12 +170,12 @@
             <!-- Content Area: the red error strip on top (style guide section 7), then the page. -->
             <Grid Grid.Column="1" RowDefinitions="Auto,*">
                 <Border x:Name="ErrorStrip" Grid.Row="0" IsVisible="{Binding HasPageError}"
-                        Background="{DynamicResource FluentErrorBackgroundBrush}"
-                        BorderBrush="{DynamicResource FluentErrorBorderBrush}" BorderThickness="0,0,0,1"
+                        Background="{DynamicResource UiFaultBackgroundBrush}"
+                        BorderBrush="{DynamicResource UiFaultBrush}" BorderThickness="0,0,0,1"
                         Padding="12,8">
                     <Grid ColumnDefinitions="*,Auto">
                         <SelectableTextBlock Text="{Binding PageError}" TextWrapping="Wrap" VerticalAlignment="Center"
-                                             Foreground="{DynamicResource FluentErrorTextBrush}"/>
+                                             Foreground="{DynamicResource UiFaultTextBrush}"/>
                         <Button Grid.Column="1" Content="Dismiss" Margin="12,0,0,0" MinWidth="80"
                                 Command="{Binding DismissErrorCommand}"/>
                     </Grid>
@@ -189,10 +189,10 @@
         </Grid>
 
         <!-- Bottom row (style guide section 2): normal status only, never errors. -->
-        <Border Grid.Row="2" Height="30" Background="{DynamicResource RetroFSBackgroundAltBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+        <Border Grid.Row="2" Height="30" Background="{DynamicResource UiPanelBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="0,1,0,0" Padding="12,0">
             <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                       Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                       Foreground="{DynamicResource UiTextSecondaryBrush}"/>
         </Border>
     </Grid>
 </Window>

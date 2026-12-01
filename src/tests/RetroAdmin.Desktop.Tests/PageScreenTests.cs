@@ -20,7 +20,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using RetroAdmin.Desktop.Services;
 using RetroAdmin.Desktop.Services.ServerControl;
-using RetroAdmin.Desktop.Themes;
+using RetroFrame.Avalonia.Themes;
 using RetroAdmin.Desktop.ViewModels;
 using RetroAdmin.Desktop.Views;
 using RetroIO.Management.Contracts;
@@ -328,7 +328,7 @@ public class PageScreenTests
     private static void Draw(ViewModelBase page, Type expectedView, string name)
     {
         ThemeManager themes = ThemeManager.Instance;
-        string before = themes.Current.Id;
+        string before = themes.CurrentId;
         try
         {
             IReadOnlyList<ThemeDefinition> all = themes.Themes;
@@ -379,7 +379,7 @@ public class PageScreenTests
             Height = height,
             Content = new ContentControl { Content = page, Margin = new Thickness(20) },
         };
-        if (Application.Current!.TryGetResource("RetroFSBackgroundBrush", Application.Current.ActualThemeVariant, out object? brush) && brush is IBrush background)
+        if (Application.Current!.TryGetResource("UiWindowBrush", Application.Current.ActualThemeVariant, out object? brush) && brush is IBrush background)
         {
             window.Background = background;
         }

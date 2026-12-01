@@ -11,13 +11,13 @@
         <TextBlock Text="Firewall Configuration"
                    FontSize="24"
                    FontWeight="Bold"
-                   Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                   Foreground="{DynamicResource UiSuccessBrush}"/>
 
-        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource UiTextBrush}"/>
 
         <!-- Settings: every field of firewall-config.json except the rules -->
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -25,62 +25,62 @@
                 <TextBlock Text="Settings"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <CheckBox IsChecked="{Binding FirewallEnabled}"
                           Content="Firewall on (off: every address is let in)"
-                          Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                          Foreground="{DynamicResource UiTextBrush}"/>
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="An address no rule names is:" VerticalAlignment="Center"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding DefaultPolicy}" Width="110"
-                              Background="{DynamicResource RetroFSBackgroundBrush}"
-                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                              Background="{DynamicResource UiWindowBrush}"
+                              Foreground="{DynamicResource UiTextBrush}"/>
                 </StackPanel>
 
                 <CheckBox IsChecked="{Binding AllowLocalhost}"
                           Content="Always let in this computer (127.0.0.1, ::1)"
-                          Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                          Foreground="{DynamicResource UiTextBrush}"/>
                 <CheckBox IsChecked="{Binding AllowPrivateNetworks}"
                           Content="Always let in private networks (10.x, 172.16-31.x, 192.168.x)"
-                          Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                          Foreground="{DynamicResource UiTextBrush}"/>
 
                 <Grid ColumnDefinitions="*,10,*,10,*">
                     <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock Text="Always let in (one address per line)" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <TextBlock Text="Always let in (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBox Text="{Binding AllowedAddresses}" AcceptsReturn="True" Height="90"
-                                 Background="{DynamicResource RetroFSBackgroundBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock Text="Always refuse (one address per line)" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <TextBlock Text="Always refuse (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBox Text="{Binding BlockedAddresses}" AcceptsReturn="True" Height="90"
-                                 Background="{DynamicResource RetroFSBackgroundBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="4" Spacing="4">
-                        <TextBlock Text="Networks always let in (e.g. 192.168.1.0/24)" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <TextBlock Text="Networks always let in (e.g. 192.168.1.0/24)" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBox Text="{Binding AllowedNetworks}" AcceptsReturn="True" Height="90"
-                                 Background="{DynamicResource RetroFSBackgroundBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                 Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                     </StackPanel>
                 </Grid>
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="Remember a decision for (seconds):" VerticalAlignment="Center"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <NumericUpDown Value="{Binding CacheTtlSeconds}" Minimum="0" Maximum="86400" Increment="10" Width="140"
                                    FormatString="0"/>
                 </StackPanel>
 
                 <Button Content="Save settings"
                         Command="{Binding SaveSettingsCommand}"
-                        Background="{DynamicResource RetroFSGreenBrush}"
-                        Foreground="{DynamicResource RetroFSBackgroundBrush}"/>
+                        Background="{DynamicResource UiSuccessBrush}"
+                        Foreground="{DynamicResource UiWindowBrush}"/>
             </StackPanel>
         </Border>
 
         <!-- Add Rule -->
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -88,41 +88,41 @@
                 <TextBlock Text="Add Firewall Rule"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Rule Name"
                          Text="{Binding NewRuleName}"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="IP Pattern (e.g., 192.168.1.0/24)"
                          Text="{Binding NewIpAddress}"
-                         Background="{DynamicResource RetroFSBackgroundBrush}"
-                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                         Background="{DynamicResource UiWindowBrush}"
+                         Foreground="{DynamicResource UiTextBrush}"/>
 
                 <!-- ItemsSource of plain strings: SelectedItem then IS the text sent. With
                      ComboBoxItem children it was the item object, so the choice never reached
                      SelectedAction (2026-11-10). -->
                 <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedAction}"
-                          Background="{DynamicResource RetroFSBackgroundBrush}"
-                          Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                          Background="{DynamicResource UiWindowBrush}"
+                          Foreground="{DynamicResource UiTextBrush}"/>
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="Priority (lower is tried first):" VerticalAlignment="Center"
-                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <NumericUpDown Value="{Binding NewRulePriority}" Minimum="0" Maximum="100000" Width="140" FormatString="0"/>
                 </StackPanel>
 
                 <Button Content="Add Rule"
                         Command="{Binding AddRuleCommand}"
-                        Background="{DynamicResource RetroFSGreenBrush}"
-                        Foreground="{DynamicResource RetroFSBackgroundBrush}"/>
+                        Background="{DynamicResource UiSuccessBrush}"
+                        Foreground="{DynamicResource UiWindowBrush}"/>
             </StackPanel>
         </Border>
 
         <!-- Rules List -->
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="20">
@@ -130,12 +130,12 @@
                 <TextBlock Text="Firewall Rules"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <DataGrid ItemsSource="{Binding Rules}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
-                          Background="{DynamicResource RetroFSBackgroundBrush}"
+                          Background="{DynamicResource UiWindowBrush}"
                           GridLinesVisibility="None"
                           Height="300">
                     <DataGrid.Columns>
@@ -151,16 +151,16 @@
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
                                                 Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext).AskDeleteRuleCommand}"
                                                 CommandParameter="{Binding}"
-                                                Background="{DynamicResource RetroFSErrorBrush}"
-                                                Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                Background="{DynamicResource UiFaultBrush}"
+                                                Foreground="{DynamicResource UiTextBrush}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                            <TextBlock Text="Delete this rule?" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                            <TextBlock Text="Delete this rule?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext).DeleteRuleCommand}"
                                                     CommandParameter="{Binding}"
-                                                    Background="{DynamicResource RetroFSErrorBrush}"
-                                                    Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                    Background="{DynamicResource UiFaultBrush}"
+                                                    Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Keep" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext).KeepRuleCommand}"
                                                     CommandParameter="{Binding}"/>

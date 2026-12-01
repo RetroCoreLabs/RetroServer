@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>RetroAdmin</AssemblyName>
     <RootNamespace>RetroAdmin.Desktop</RootNamespace>
@@ -51,6 +51,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Theme, shared styles and window frame (UI style guide section 14). -->
+    <PackageReference Include="RetroFrame.Avalonia" />
     <PackageReference Include="RetroIO.Management.Contracts" />
     <PackageReference Include="RetroIO.Management.Client" />
   </ItemGroup>

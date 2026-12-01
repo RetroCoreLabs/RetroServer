@@ -45,12 +45,20 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
     }
 
+    // Keeps the theme the user picked for the next start.
+    private static void SaveTheme(string themeId)
+    {
+        Themes.UiSettings.Instance.Theme = themeId;
+        Themes.UiSettings.Instance.Save();
+    }
+
     /// <inheritdoc/>
     public override void OnFrameworkInitializationCompleted()
     {
         // Register every theme's brush dictionary and apply the saved choice. This must run
         // BEFORE the first window is shown, or the window paints once with no brushes at all.
-        Themes.ThemeManager.Instance.Initialize(this);
+        // RetroFrame's theme manager, with this app's saved choice (ui-settings.json). The first run follows Windows.
+        RetroFrame.Avalonia.Themes.ThemeManager.Instance.Initialize(this, Themes.UiSettings.Instance.Theme, SaveTheme);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

@@ -6,71 +6,71 @@
 
     <!-- Every key of xmsgnode-config.json: RetroServer as an XMSG machine of its own. Read at start. -->
     <StackPanel Spacing="10">
-        <TextBlock Text="XMSG Node" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+        <TextBlock Text="XMSG Node" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
 
-        <Border Background="{DynamicResource RetroFSBackgroundAltBrush}" BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1" CornerRadius="4" Padding="12">
             <StackPanel Spacing="6">
-                <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
-                <CheckBox Content="Run the node" IsChecked="{Binding Enabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
+                <CheckBox Content="Run the node" IsChecked="{Binding Enabled}" Foreground="{DynamicResource UiTextBrush}"/>
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
-                    <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PeerSystemNumber}" Margin="0,2" ToolTip.Tip="The one ND machine the node talks to."/>
                     <!-- How the node reaches the ND machine: any number of the three at once, all to the same ND (RetroIO 442fe64). -->
-                    <TextBlock Grid.Row="2" Text="Connections to the ND" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="2" Text="Connections to the ND" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,2">
-                        <CheckBox Content="Ethernet hub" IsChecked="{Binding EthernetEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <CheckBox Content="Ethernet hub" IsChecked="{Binding EthernetEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBox Text="{Binding Ethernet}" Watermark="tcp:127.0.0.1:5010" IsVisible="{Binding EthernetEnabled}" Margin="24,0,0,0" ToolTip.Tip="The hub to join."/>
-                        <CheckBox Content="HDLC line over TCP" IsChecked="{Binding HdlcTcpEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <CheckBox Content="HDLC line over TCP" IsChecked="{Binding HdlcTcpEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcTcpEnabled}">
                             <ComboBox ItemsSource="{Binding HdlcTcpModes}" SelectedItem="{Binding HdlcTcpMode}"
                                       ToolTip.Tip="tcp_client: RetroServer connects to the emulator. tcp_server: RetroServer waits on 127.0.0.1 for it."/>
                             <TextBox Text="{Binding HdlcHost}" Watermark="127.0.0.1" IsVisible="{Binding ShowsHdlcHost}" ToolTip.Tip="The host to connect to."/>
                             <TextBox Text="{Binding HdlcPort}" Watermark="10362" ToolTip.Tip="The TCP port of the HDLC line."/>
                         </StackPanel>
-                        <CheckBox Content="HDLC line on a serial port" IsChecked="{Binding HdlcSerialEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <CheckBox Content="HDLC line on a serial port" IsChecked="{Binding HdlcSerialEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcSerialEnabled}">
                             <TextBox Text="{Binding SerialPort}" Watermark="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
                             <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" ToolTip.Tip="Bits per second."/>
                         </StackPanel>
-                        <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                        <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     </StackPanel>
-                    <TextBlock Grid.Row="3" Text="Program listen address" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="3" Text="Program listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ProgramBindAddress}" Margin="0,2" ToolTip.Tip="Where XMSG programs (chat and others) connect. 127.0.0.1 = this computer only."/>
-                    <TextBlock Grid.Row="4" Text="Program port" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="4" Text="Program port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ProgramPort}" Margin="0,2"/>
-                    <TextBlock Grid.Row="5" Text="Program token" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
-                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TokenState}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                    <TextBlock Grid.Row="6" Text="New token" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="5" Text="Program token" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TokenState}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"/>
+                    <TextBlock Grid.Row="6" Text="New token" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding NewToken}" PasswordChar="*" Watermark="leave empty to keep the one set" Margin="0,2"/>
-                    <CheckBox Grid.Row="7" Grid.Column="1" Content="Remove the token" IsChecked="{Binding RemoveToken}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                    <TextBlock Grid.Row="8" Text="Program log level" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <CheckBox Grid.Row="7" Grid.Column="1" Content="Remove the token" IsChecked="{Binding RemoveToken}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <TextBlock Grid.Row="8" Text="Program log level" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding LogLevels}" SelectedItem="{Binding ProgramLogMinimum}" Margin="0,2"
                               ToolTip.Tip="Log lines sent by programs below this level are dropped."/>
-                    <TextBlock Grid.Row="9" Text="Login banner line" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="9" Text="Login banner line" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Motd}" Watermark="empty = the built-in one" Margin="0,2"
                              ToolTip.Tip="The middle line of the banner a SINTRAN user sees on CONNECT-TO this node."/>
-                    <TextBlock Grid.Row="10" Text="File server" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
-                    <CheckBox Grid.Row="10" Grid.Column="1" Content="Serve files as *FA-SERVER" IsChecked="{Binding FileServerEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                    <TextBlock Grid.Row="10" Text="File server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <CheckBox Grid.Row="10" Grid.Column="1" Content="Serve files as *FA-SERVER" IsChecked="{Binding FileServerEnabled}" Foreground="{DynamicResource UiTextBrush}"
                               ToolTip.Tip="The COSMOS file server SINTRAN's @LIST-FILES and @COPY-FILE talk to."/>
-                    <TextBlock Grid.Row="11" Text="File storage kind" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="11" Text="File storage kind" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <ComboBox Grid.Row="11" Grid.Column="1" ItemsSource="{Binding FileServerProviders}" SelectedItem="{Binding FileServerProvider}" Margin="0,2"
                               ToolTip.Tip="native: a folder on the server machine. tnfs: a TNFS server."/>
-                    <TextBlock Grid.Row="12" Text="Files are at" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="12" Text="Files are at" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="12" Grid.Column="1" Text="{Binding FileServerUri}" Watermark="a folder, or tnfs://host:16384/path" Margin="0,2"
                              ToolTip.Tip="Where the served files are. Leave empty when a mount is named below."/>
-                    <TextBlock Grid.Row="13" Text="Or a mount" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="13" Text="Or a mount" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="13" Grid.Column="1" Text="{Binding FileServerMountRef}" Watermark="volume id from mounts.json" Margin="0,2"
                              ToolTip.Tip="Serve a volume from the Mounts page instead. Filled in, the kind and place above are not used."/>
-                    <TextBlock Grid.Row="14" Text="Image unpack folder" VerticalAlignment="Center" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="14" Text="Image unpack folder" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="14" Grid.Column="1" Text="{Binding ImageCacheFolder}" Watermark="empty = a folder inside the XMSG data folder" Margin="0,2"
                              ToolTip.Tip="Where packed disk images (.img.gz) and images from the Norsk Data archive are unpacked once and kept."/>
                     <!-- Frame log: every frame on every link, one line each (RetroIO 7c07514). -->
-                    <TextBlock Grid.Row="15" Text="Frame log" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                    <TextBlock Grid.Row="15" Text="Frame log" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="15" Grid.Column="1" Spacing="4" Margin="0,2">
-                        <CheckBox Content="Write every frame to a log file" IsChecked="{Binding FrameLogEnabled}" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                        <CheckBox Content="Write every frame to a log file" IsChecked="{Binding FrameLogEnabled}" Foreground="{DynamicResource UiTextBrush}"
                                   ToolTip.Tip="One line per frame: time (UTC), link, sent or received, length, bytes in hex. If the file cannot be opened, the node does not start."/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding FrameLogEnabled}">
                             <TextBox Text="{Binding FrameLogPath}" Watermark="empty = xmsg-frames.log in the node's state folder"/>
@@ -81,11 +81,11 @@
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Save" Command="{Binding SaveSettingsCommand}"
-                            Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                     <Button Content="Reload" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                 </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
             </StackPanel>
         </Border>
     </StackPanel>

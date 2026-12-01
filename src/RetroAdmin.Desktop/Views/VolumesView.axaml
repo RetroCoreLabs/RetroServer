@@ -11,31 +11,31 @@
         <TextBlock Text="Volumes &amp; Files"
                    FontSize="24"
                    FontWeight="Bold"
-                   Foreground="{DynamicResource RetroFSGreenBrush}"/>
+                   Foreground="{DynamicResource UiSuccessBrush}"/>
 
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="15"
                 Margin="0,0,0,10">
             <StackPanel Spacing="10">
                 <TextBlock Text="TNFS Root Directory:"
-                           Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                           Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <TextBlock Text="{Binding TnfsRootPath}"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"
+                           Foreground="{DynamicResource UiTextBrush}"
                            FontFamily="Consolas"/>
                 <Button Content="Refresh"
                         Command="{Binding LoadVolumesCommand}"
-                        Background="{DynamicResource RetroFSGreenBrush}"
-                        Foreground="{DynamicResource RetroFSBackgroundBrush}"
+                        Background="{DynamicResource UiSuccessBrush}"
+                        Foreground="{DynamicResource UiWindowBrush}"
                         HorizontalAlignment="Left"
                         Padding="15,5"/>
             </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource RetroFSBackgroundLightBrush}"
-                BorderBrush="{DynamicResource RetroFSBorderBrush}"
+        <Border Background="{DynamicResource UiRaisedBrush}"
+                BorderBrush="{DynamicResource UiLineBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="15">
@@ -43,13 +43,13 @@
                 <TextBlock Text="Available Volumes &amp; Files"
                            FontSize="16"
                            FontWeight="Bold"
-                           Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                           Foreground="{DynamicResource UiTextBrush}"/>
 
                 <DataGrid ItemsSource="{Binding Volumes}"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
-                          Background="{DynamicResource RetroFSBackgroundBrush}"
-                          Foreground="{DynamicResource RetroFSWhiteBrush}"
+                          Background="{DynamicResource UiWindowBrush}"
+                          Foreground="{DynamicResource UiTextBrush}"
                           GridLinesVisibility="Horizontal"
                           Height="400">
                     <DataGrid.Columns>
@@ -58,7 +58,7 @@
                         <DataGridTextColumn Header="Path" Binding="{Binding Path}" Width="2*"/>
                     </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
             </StackPanel>
         </Border>
     </StackPanel>

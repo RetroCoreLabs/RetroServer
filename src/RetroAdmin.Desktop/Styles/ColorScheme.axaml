@@ -62,8 +62,8 @@
 
     <!-- Navigation Button Style - Text color changes on hover, background stays same -->
     <Style Selector="Button.NavButton">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="10,8"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -71,72 +71,72 @@
     </Style>
 
     <Style Selector="Button.NavButton:pointerover">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSOrangeBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
     </Style>
 
     <Style Selector="Button.NavButton:pressed">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSSecondaryPressedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
     </Style>
 
     <Style Selector="Button.NavButton /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
     </Style>
 
     <Style Selector="Button.NavButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
     </Style>
 
     <Style Selector="Button.NavButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
     </Style>
 
     <!-- DataGrid: dark theme with readable text -->
     <Style Selector="DataGrid">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
-        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
-        <Setter Property="RowBackground" Value="{DynamicResource RetroFSBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiWindowBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource UiLineBrush}"/>
+        <Setter Property="RowBackground" Value="{DynamicResource UiWindowBrush}"/>
     </Style>
 
     <Style Selector="DataGridColumnHeader">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
     <Style Selector="DataGridColumnHeader TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
     </Style>
 
     <Style Selector="DataGridCell">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
     </Style>
 
     <Style Selector="DataGridCell TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
     </Style>
 
     <Style Selector="DataGridRow">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiWindowBrush}"/>
     </Style>
 
     <Style Selector="DataGridRow:pointerover">
-        <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
     </Style>
 
     <Style Selector="DataGridRow:selected">
-        <Setter Property="Background" Value="{DynamicResource RetroFSNavyBlueBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
     </Style>
 
     <Style Selector="DataGridRow:selected TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
     </Style>
 
     <Style Selector="DataGrid TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
     </Style>
 </Styles>

@@ -9,8 +9,8 @@
          Every change applies at once. The grey help text is the server's own description of each setting. -->
     <UserControl.Styles>
         <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundAltBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="16"/>
@@ -18,16 +18,16 @@
         <Style Selector="TextBlock.CardTitle">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSOrangeBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
         </Style>
         <Style Selector="TextBlock.Help">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSLightGrayBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
         </Style>
         <Style Selector="Button.Plain">
-            <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundLightBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSWhiteBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
         </Style>
         <!-- The main action. Fluent's accent button keeps its text readable in every theme; a theme colour as background did not (Retro Green: green on green). -->
         <Style Selector="Button.Main">
@@ -38,10 +38,10 @@
 
     <ScrollViewer>
         <StackPanel Spacing="14" MaxWidth="1000" HorizontalAlignment="Left">
-            <TextBlock Text="Norsk Data Disk Packs" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+            <TextBlock Text="Norsk Data Disk Packs" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
             <TextBlock Classes="Help" FontSize="13"
                        Text="The disk packs the Norsk Data file server offers. A machine names a pack before the user, as in (PACK-TWO:BOB)FILE:SYMB; with no pack name it gets the default pack, the first in the list. Every change here applies at once."/>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiWarningBrush}"/>
 
             <StackPanel Spacing="14" IsVisible="{Binding FileServerOn}">
                 <!-- The packs -->
@@ -53,9 +53,9 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:PackRow">
                                         <StackPanel Spacing="2" Margin="0,4">
-                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                                            <TextBlock Text="{Binding KindText}" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
-                                            <TextBlock Text="{Binding Badges}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource UiTextBrush}"/>
+                                            <TextBlock Text="{Binding KindText}" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                            <TextBlock Text="{Binding Badges}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -66,34 +66,34 @@
                         <!-- The chosen pack -->
                         <StackPanel Grid.Column="1" Margin="20,0,0,0" Spacing="10" DataContext="{Binding SelectedPack}" x:DataType="vm:PackRow"
                                     IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                            <TextBlock Text="{Binding KindText}" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
-                            <TextBlock Text="{Binding Source}" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
-                            <TextBlock FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}">
-                                <Run Text="A machine reaches BOB's files here as "/><Run Text="{Binding Example}" FontFamily="Consolas,Menlo,monospace" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"/>
+                            <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Text="{Binding KindText}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Source}" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBlock FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}">
+                                <Run Text="A machine reaches BOB's files here as "/><Run Text="{Binding Example}" FontFamily="Consolas,Menlo,monospace" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"/>
                             </TextBlock>
 
                             <Separator/>
 
                             <CheckBox Content="Read-only" IsChecked="{Binding ReadOnly}" IsEnabled="{Binding CanChangeReadOnly}"
                                       Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).SetReadOnlyCommand}" CommandParameter="{Binding}"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBlock Classes="Help" Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).ReadOnlyHelp}"/>
-                            <TextBlock Classes="Help" IsVisible="{Binding AlwaysReadOnly}" Foreground="{DynamicResource RetroFSOrangeBrush}"
+                            <TextBlock Classes="Help" IsVisible="{Binding AlwaysReadOnly}" Foreground="{DynamicResource UiWarningBrush}"
                                        Text="This pack can only ever be read: it is a packed image or a floppy from the archive, served from a copy."/>
 
                             <CheckBox Content="Known users only" IsChecked="{Binding Security}"
                                       Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).SetSecurityCommand}" CommandParameter="{Binding}"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                      Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBlock Classes="Help" Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).SecurityHelp}"/>
 
                             <TextBlock Classes="Help" IsVisible="{Binding IsDefault}" Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).DefaultHelp}"/>
-                            <TextBlock Classes="Help" IsVisible="{Binding !Saved}" Foreground="{DynamicResource RetroFSOrangeBrush}"
+                            <TextBlock Classes="Help" IsVisible="{Binding !Saved}" Foreground="{DynamicResource UiWarningBrush}"
                                        Text="Changes to this pack last until the server stops. To keep them, change the file server's storage on the XMSG Node page."/>
 
                             <Separator/>
 
-                            <TextBlock Text="Rename" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <TextBlock Text="Rename" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBox Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).NewName}" Width="220" Watermark="P-ONE"/>
                                 <Button Classes="Plain" Content="Rename" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).RenameCommand}"/>
@@ -104,12 +104,12 @@
                                         IsVisible="{Binding !$parent[UserControl].((vm:CosmosPacksViewModel)DataContext).ConfirmingRemove}"/>
                             </StackPanel>
                             <Border IsVisible="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).ConfirmingRemove}"
-                                    BorderBrush="{DynamicResource RetroFSOrangeBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
+                                    BorderBrush="{DynamicResource UiWarningBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
                                 <StackPanel Spacing="8">
-                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"
                                                Text="Stop offering this pack? Machines can no longer reach it. Its files are not deleted, and you can add it again."/>
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Button Content="Yes, remove it" Background="{DynamicResource RetroFSOrangeBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                        <Button Content="Yes, remove it" Background="{DynamicResource UiWarningBrush}" Foreground="{DynamicResource UiTextBrush}"
                                                 Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).RemoveCommand}"/>
                                         <Button Classes="Plain" Content="Keep it" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).CancelRemoveCommand}"/>
                                     </StackPanel>
@@ -133,22 +133,22 @@
                             </TextBox>
                             <Button Grid.Column="1" Classes="Main accent" Content="Search" Margin="8,0,0,0" Command="{Binding SearchCommand}"/>
                         </Grid>
-                        <TextBlock Text="{Binding SearchMessage}" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                        <TextBlock Text="{Binding SearchMessage}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedImage}" MaxHeight="320">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ArchiveRow">
                                     <StackPanel Spacing="2" Margin="0,3">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
+                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <Grid ColumnDefinitions="Auto,220,Auto,*,Auto" IsVisible="{Binding SelectedImage, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBox Grid.Column="1" Text="{Binding MountName}" Watermark="the name in the image" ToolTip.Tip="{Binding MountNameHelp}"/>
                             <CheckBox Grid.Column="2" Content="Known users only" IsChecked="{Binding MountSecurity}" Margin="16,0,0,0"
-                                      Foreground="{DynamicResource RetroFSWhiteBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
+                                      Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
                             <Button Grid.Column="4" Classes="Main accent" Content="Mount" Command="{Binding MountCommand}"/>
                         </Grid>
                     </StackPanel>
@@ -159,25 +159,25 @@
                     <StackPanel Spacing="10">
                         <TextBlock Classes="CardTitle" Text="Add a pack from this computer"/>
                         <StackPanel Orientation="Horizontal" Spacing="16">
-                            <RadioButton Content="A disk image file" IsChecked="{Binding AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
-                            <RadioButton Content="A folder" IsChecked="{Binding !AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <RadioButton Content="A disk image file" IsChecked="{Binding AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource UiTextBrush}"/>
+                            <RadioButton Content="A folder" IsChecked="{Binding !AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource UiTextBrush}"/>
                         </StackPanel>
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBox Text="{Binding AddPath}" Watermark="{Binding AddPathWatermark}"/>
                             <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Command="{Binding BrowseCommand}"
-                                    Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                                    Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"
                                     ToolTip.Tip="Pick the folder or disk image on the server computer, like Explorer."/>
                         </Grid>
                         <views:ServerFilePickerView DataContext="{Binding Picker}" IsVisible="{Binding IsOpen}"/>
                         <TextBlock Classes="Help" Text="{Binding AddPathHelp}"/>
                         <Grid ColumnDefinitions="Auto,220,*">
-                            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBox Grid.Column="1" Text="{Binding AddName}" Watermark="PACK-TWO"/>
                         </Grid>
                         <TextBlock Classes="Help" Text="{Binding NameHelp}"/>
                         <StackPanel Orientation="Horizontal" Spacing="16">
-                            <CheckBox Content="Read-only" IsChecked="{Binding AddReadOnly}" Foreground="{DynamicResource RetroFSWhiteBrush}" ToolTip.Tip="{Binding AddReadOnlyHelp}"/>
-                            <CheckBox Content="Known users only" IsChecked="{Binding AddSecurity}" Foreground="{DynamicResource RetroFSWhiteBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
+                            <CheckBox Content="Read-only" IsChecked="{Binding AddReadOnly}" Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding AddReadOnlyHelp}"/>
+                            <CheckBox Content="Known users only" IsChecked="{Binding AddSecurity}" Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
                         </StackPanel>
                         <Button Classes="Main accent" Content="Add pack" Command="{Binding AddCommand}" HorizontalAlignment="Left"/>
                     </StackPanel>

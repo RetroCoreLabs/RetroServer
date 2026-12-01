@@ -10,8 +10,8 @@
          The grey help text under each field is the server's own description of it. -->
     <UserControl.Styles>
         <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{DynamicResource RetroFSBackgroundAltBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource RetroFSBorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="16"/>
@@ -19,18 +19,18 @@
         <Style Selector="TextBlock.CardTitle">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSOrangeBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
         </Style>
         <Style Selector="TextBlock.Help">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource RetroFSLightGrayBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
         </Style>
     </UserControl.Styles>
 
     <ScrollViewer>
         <StackPanel Spacing="14" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Who sees what" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource RetroFSGreenBrush}"/>
+            <TextBlock Text="Who sees what" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
             <TextBlock Classes="Help" FontSize="13" Text="{Binding PageHelp}"/>
 
             <!-- Which storage -->
@@ -50,7 +50,7 @@
 
             <StackPanel Spacing="14" IsVisible="{Binding HasStorage}">
                 <!-- A COSMOS pack: the file server fixes its folders; only the rights check can change (RetroIO 9833dde). -->
-                <TextBlock IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"
+                <TextBlock IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"
                            Text="This is a COSMOS file server pack. Its folders are fixed by the file server: every user's folder is the pack folder and the user name. Only Check rights can be changed here; it turns the pack's security on or off."/>
 
                 <!-- The shared storage's one root folder and the move into its layout (RetroIO bd58fbb, 0e95da6). -->
@@ -62,19 +62,19 @@
                         <TextBlock Classes="Help" Text="To bring existing files over: press Dry run to see every move, then Move files. Nothing is overwritten, disk images are not touched, and the shared Econet USER folder stays. Save, then restart the server."/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="Dry run" Command="{Binding PreviewLayoutMoveCommand}"
-                                    Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                    Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                             <Button Content="Move files" Command="{Binding ApplyLayoutMoveCommand}" IsEnabled="{Binding CanApplyMove}"
                                     Classes="accent" FontWeight="SemiBold"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding LayoutMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                        <TextBlock Text="{Binding LayoutMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
                         <ItemsControl ItemsSource="{Binding LayoutMoves}" MaxHeight="260">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="c:StorageLayoutMoveItemDto">
                                     <StackPanel Margin="0,2">
-                                        <TextBlock FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSWhiteBrush}">
+                                        <TextBlock FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}">
                                             <Run Text="{Binding Server}"/><Run Text=": "/><Run Text="{Binding From}"/><Run Text=" -> "/><Run Text="{Binding To}"/>
                                         </TextBlock>
-                                        <TextBlock Text="{Binding NotMovedBecause}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                                        <TextBlock Text="{Binding NotMovedBecause}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiWarningBrush}"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -87,7 +87,7 @@
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="CardTitle" Text="Every user's own folder"/>
                         <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
-                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSAccentBrush}"/>
+                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"/>
                         <TextBlock Classes="Help" Text="{Binding HomeFolderHelp}"/>
 
                         <Separator Margin="0,6"/>
@@ -105,9 +105,9 @@
                         <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="Help" Text="{Binding MappedFoldersHelp}"/>
                         <Grid ColumnDefinitions="*,2*,Auto" Margin="0,4,0,0">
-                            <TextBlock Grid.Column="0" Text="Name users see" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                            <TextBlock Grid.Column="0" Text="Name users see" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"
                                        ToolTip.Tip="{Binding MappedNameHelp}"/>
-                            <TextBlock Grid.Column="1" Text="Folder on the storage" FontWeight="SemiBold" Margin="8,0,0,0" Foreground="{DynamicResource RetroFSWhiteBrush}"
+                            <TextBlock Grid.Column="1" Text="Folder on the storage" FontWeight="SemiBold" Margin="8,0,0,0" Foreground="{DynamicResource UiTextBrush}"
                                        ToolTip.Tip="{Binding MappedPathHelp}"/>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding MappedFolders}">
@@ -119,13 +119,13 @@
                                         <Button Grid.Column="2" Content="Remove" Margin="8,0,0,0"
                                                 Command="{Binding $parent[UserControl].((vm:StorageFoldersViewModel)DataContext).RemoveMappedFolderCommand}"
                                                 CommandParameter="{Binding}"
-                                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <Button Content="+ Add a folder" Command="{Binding AddMappedFolderCommand}" HorizontalAlignment="Left"
-                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -134,7 +134,7 @@
                 <Border Classes="Card">
                     <StackPanel Spacing="8">
                         <TextBlock Classes="CardTitle" Text="Rights on files and folders"/>
-                        <CheckBox Content="Check rights on this storage" IsChecked="{Binding CheckRights}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <CheckBox Content="Check rights on this storage" IsChecked="{Binding CheckRights}" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBlock Classes="Help" Text="{Binding CheckRightsHelp}"/>
                         <TextBlock Classes="Help" Text="See and change the rights of each file and folder on the Files and Rights page."/>
                     </StackPanel>
@@ -146,7 +146,7 @@
                         <TextBlock Classes="CardTitle" Text="Machines that give no user name"/>
                         <TextBox Text="{Binding DefaultUser}" Watermark="guest"/>
                         <TextBlock Classes="Help" Text="{Binding DefaultUserHelp}"/>
-                        <TextBlock Text="Their groups" FontWeight="SemiBold" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        <TextBlock Text="Their groups" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
                         <ItemsControl ItemsSource="{Binding DefaultUserGroups}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -156,7 +156,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="s:GroupChoice">
                                     <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
-                                              Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                              Foreground="{DynamicResource UiTextBrush}"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -167,11 +167,11 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Save" Command="{Binding SaveSettingsCommand}" FontWeight="SemiBold" Padding="20,6" Classes="accent"/>
                     <Button Content="Undo changes" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
                 </StackPanel>
             </StackPanel>
 
-            <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+            <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
