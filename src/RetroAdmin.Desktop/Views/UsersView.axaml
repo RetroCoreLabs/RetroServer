@@ -174,7 +174,7 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBox Text="{Binding EditNewName}" Watermark="New user name (a name already taken is refused)"/>
                             <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
-                                    ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage."
+                                    ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."
                                     Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                         </Grid>
                         <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"

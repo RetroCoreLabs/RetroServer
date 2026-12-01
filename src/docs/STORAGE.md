@@ -87,7 +87,10 @@ full rule.
 ### Renaming a user
 
 On the Users page, pick the user, type the new name next to **Rename** and press it. The server renames the user,
-moves `users/OLD` to `users/NEW`, and changes the owner of the user's files on every storage. The page then says how
+moves `users/OLD` to `users/NEW`, and changes the owner of the user's files on every storage. It also moves the
+user's top folder OLD to NEW in every COSMOS pack that is a folder (a pack that is a disk image is not changed), and
+changes OLD to NEW in the user's saved Econet home and library folders, only where a part of the path is exactly the
+old name, in capitals or not (RetroIO a4826b9). The page then says how
 many folders were moved and owners changed, and lists anything it could not change, with the reason. A name another
 user already has is refused.
 
