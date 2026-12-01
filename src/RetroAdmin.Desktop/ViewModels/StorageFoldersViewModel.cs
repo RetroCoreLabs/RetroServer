@@ -36,7 +36,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     private readonly ManagementConnection _connection;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCosmosPack), nameof(CanEditFolders))]
+    [NotifyPropertyChangedFor(nameof(IsCosmosPack), nameof(CanEditFolders), nameof(IsSharedStorage))]
     private StorageFolderStorageDto? _selectedStorage;
 
     [ObservableProperty]
@@ -56,6 +56,30 @@ public partial class StorageFoldersViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _checkRights;
+
+    // The one root folder every file server uses on the shared storage; empty = each server keeps its own (used after a restart).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanApplyMove))]
+    private string _root = string.Empty;
+
+    // What the last dry run or move said.
+    [ObservableProperty]
+    private string _layoutMessage = string.Empty;
+
+    // The root the last dry run was made for; the move is only offered for that same root.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanApplyMove))]
+    private string _previewedRoot = string.Empty;
+
+    // How many moves the last dry run found.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanApplyMove))]
+    private int _previewedMoves;
+
+    /// <summary>
+    /// Gets a value indicating whether the move can be made: a dry run for the root now in the box found something to move.
+    /// </summary>
+    public bool CanApplyMove => PreviewedMoves > 0 && PreviewedRoot.Length > 0 && string.Equals(PreviewedRoot, Root.Trim(), System.StringComparison.Ordinal);
 
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
@@ -129,6 +153,21 @@ public partial class StorageFoldersViewModel : ViewModelBase
     /// Gets the server's explanation of the rights check.
     /// </summary>
     public string CheckRightsHelp { get; } = Describe(typeof(StorageFolderSettingsDto), nameof(StorageFolderSettingsDto.CheckRights));
+
+    /// <summary>
+    /// Gets the server's own words for the one root folder of the shared storage (RetroIO bd58fbb).
+    /// </summary>
+    public string RootHelp { get; } = Describe(typeof(StorageFolderSettingsDto), nameof(StorageFolderSettingsDto.Root));
+
+    /// <summary>
+    /// Gets a value indicating whether the chosen storage is the shared storage, the only one with a root folder.
+    /// </summary>
+    public bool IsSharedStorage => string.Equals(SelectedStorage?.Id, "shared", System.StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Gets the moves the last dry run or move listed: from the old folders into the users/NAME layout.
+    /// </summary>
+    public ObservableCollection<StorageLayoutMoveItemDto> LayoutMoves { get; } = new ObservableCollection<StorageLayoutMoveItemDto>();
 
     /// <summary>
     /// Gets the server's explanation of the default user's groups.
@@ -399,6 +438,9 @@ public partial class StorageFoldersViewModel : ViewModelBase
         }
 
         StorageFolderSettingsDto settings = BuildSettings(HomeFolderPattern, PublicFolder, MappedFolders, DefaultUser, DefaultUserGroups, CheckRights);
+
+        // Only the shared storage has a root folder.
+        settings.Root = IsSharedStorage ? Root.Trim() : string.Empty;
         ApiResponse<StorageFolderSettingsDto>? response = await _connection.Api.UpdateStorageFolderSettingsAsync(storage.Id, settings);
         if (response is not { Success: true, Data: not null })
         {
@@ -408,6 +450,36 @@ public partial class StorageFoldersViewModel : ViewModelBase
 
         await FillAsync(response.Data);
         SettingsMessage = "Saved. New logins and mounts use it now; machines already connected get it when they connect again.";
+    }
+
+    /// <summary>
+    /// Lists what moving the files into the users/NAME layout under the root would do, changing nothing.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
+    [RelayCommand]
+    private async Task PreviewLayoutMoveAsync()
+    {
+        await RunLayoutMoveAsync(false);
+    }
+
+    /// <summary>
+    /// Moves the files into the users/NAME layout under the root. The server never overwrites and never touches disk images.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
+    [RelayCommand]
+    private async Task ApplyLayoutMoveAsync()
+    {
+        if (!CanApplyMove)
+        {
+            LayoutMessage = "Make a dry run for this root first.";
+            return;
+        }
+
+        await RunLayoutMoveAsync(true);
     }
 
     /// <summary>
@@ -500,6 +572,67 @@ public partial class StorageFoldersViewModel : ViewModelBase
         return description?.Description ?? string.Empty;
     }
 
+    // Asks the server for a dry run or the real move, and lists what it said.
+    private async Task RunLayoutMoveAsync(bool apply)
+    {
+        string root = Root.Trim();
+        if (root.Length == 0)
+        {
+            LayoutMessage = "Type the root folder first.";
+            return;
+        }
+
+        if (!_connection.IsAuthenticated)
+        {
+            LayoutMessage = "Not connected.";
+            return;
+        }
+
+        ApiResponse<StorageLayoutMoveResultDto>? answer = await _connection.Api.MoveToStorageLayoutAsync(new StorageLayoutMoveRequest { Apply = apply, Root = root });
+        LayoutMoves.Clear();
+        if (answer is not { Success: true, Data: not null })
+        {
+            LayoutMessage = "Not done: " + (answer?.Error?.Message ?? "the server did not answer.");
+            PreviewedMoves = 0;
+            return;
+        }
+
+        List<StorageLayoutMoveItemDto> items = answer.Data.Items;
+        for (int i = 0; i < items.Count; i++)
+        {
+            LayoutMoves.Add(items[i]);
+        }
+
+        LayoutMessage = DescribeLayoutMove(apply, answer.Data.MoveCount, answer.Data.NotMovedCount);
+
+        // After a real move the dry run is used up: a new one is needed before moving again.
+        PreviewedRoot = apply ? string.Empty : root;
+        PreviewedMoves = apply ? 0 : answer.Data.MoveCount;
+    }
+
+    /// <summary>
+    /// Says in words what a dry run or a move found.
+    /// </summary>
+    /// <param name="applied">
+    /// True for the real move, false for a dry run.
+    /// </param>
+    /// <param name="moves">
+    /// How many folders or files are (or would be) moved.
+    /// </param>
+    /// <param name="notMoved">
+    /// How many are left where they are, each with its reason in the list.
+    /// </param>
+    /// <returns>
+    /// The line shown under the buttons.
+    /// </returns>
+    public static string DescribeLayoutMove(bool applied, int moves, int notMoved)
+    {
+        string head = applied
+            ? moves + " moved, " + notMoved + " left where they are. Restart the server so every file server uses the new layout."
+            : "Dry run: " + moves + " would be moved, " + notMoved + " would stay where they are. Nothing was changed.";
+        return head;
+    }
+
     private async Task FillAsync(StorageFolderSettingsDto s)
     {
         HomeFolderPattern = s.HomeFolderPattern;
@@ -507,6 +640,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
         PublicFolder = s.PublicFolder;
         DefaultUser = s.DefaultUser;
         CheckRights = s.CheckRights;
+        Root = s.Root ?? string.Empty;
 
         MappedFolders.Clear();
         for (int i = 0; i < s.MappedFolders.Count; i++)

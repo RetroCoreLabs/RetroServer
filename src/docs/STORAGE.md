@@ -46,6 +46,28 @@ FujiNet and Spectranet both move through folders, so they reach them the normal 
 A save is used **at once** by every new TNFS mount and every new Econet login, with no restart. A machine that
 is already connected keeps the folders it got until it connects again.
 
+### One root folder for every file server
+
+The shared storage can have one **root folder**, set at the top of its Storage Folders page. Under it every user has
+their own folders, and one folder is seen by everybody:
+
+- `users/NAME/econet`: Acorn files; the Econet home of that user.
+- `users/NAME/cosmos`: Norsk Data files; the COSMOS file server's first pack for that user.
+- `users/NAME/tnfs`: Atari and Spectrum files.
+- `users/NAME/shared`: seen by every protocol.
+- `public`: seen by everyone.
+
+Empty means each server keeps its own folder, as before. A server whose own folder is set on the command line or in
+appsettings.json, an Econet server with its own discs, and a COSMOS file server with its own single folder keep
+theirs. The root is used after a restart.
+
+Files already in the old folders are not moved by setting the root. Press **Dry run** to see every move the server
+would make, then **Move files**. Nothing is overwritten, disk images are not touched, and the shared Econet USER
+folder stays where it is. Restart the server afterwards.
+
+An Econet user with no home folder of their own now gets `users/NAME/econet`, made at their first login, with or
+without a root.
+
 ## Setting it up in RetroAdmin
 
 Open **Who Sees What** in the left-hand menu.
@@ -145,6 +167,9 @@ write; ALICE, in no group, may only read.
 
 Each storage has a switch, **Check rights on this storage**. It is on the Who Sees What page with the storage's other
 settings, and at the top of the Files and Rights browser. A change is used by the running servers at once.
+
+The switch is **on** unless it is set off. A storage or disc saved by an older version may still have it off;
+it stays off until it is switched on.
 
 - **Off:** the rights are kept and shown, but every user may do everything, as before rights existed.
 - **On:** the servers check them. A file with no rights of its own gets the SINTRAN defaults (everybody else read;

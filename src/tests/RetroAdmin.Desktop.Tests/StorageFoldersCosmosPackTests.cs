@@ -27,4 +27,14 @@ public class StorageFoldersCosmosPackTests
         Assert.That(StorageFoldersViewModel.IsCosmosPackId("PACK-ONE"), Is.False);
         Assert.That(StorageFoldersViewModel.IsCosmosPackId(null), Is.False);
     }
+
+    /// <summary>
+    /// The line after a dry run says nothing changed; after a move it says to restart the server.
+    /// </summary>
+    [Test]
+    public void LayoutMoveLine_IsPlain()
+    {
+        Assert.That(StorageFoldersViewModel.DescribeLayoutMove(false, 3, 1), Is.EqualTo("Dry run: 3 would be moved, 1 would stay where they are. Nothing was changed."));
+        Assert.That(StorageFoldersViewModel.DescribeLayoutMove(true, 3, 1), Does.Contain("Restart the server"));
+    }
 }

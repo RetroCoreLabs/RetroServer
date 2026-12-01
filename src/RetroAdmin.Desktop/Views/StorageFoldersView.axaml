@@ -53,6 +53,35 @@
                 <TextBlock IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"
                            Text="This is a COSMOS file server pack. Its folders are fixed by the file server: every user's folder is the pack folder and the user name. Only Check rights can be changed here; it turns the pack's security on or off."/>
 
+                <!-- The shared storage's one root folder and the move into its layout (RetroIO bd58fbb, 0e95da6). -->
+                <Border Classes="Card" IsVisible="{Binding IsSharedStorage}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="CardTitle" Text="One root folder for every file server"/>
+                        <TextBox Text="{Binding Root}" Watermark="empty = each server keeps its own folder"/>
+                        <TextBlock Classes="Help" Text="{Binding RootHelp}"/>
+                        <TextBlock Classes="Help" Text="To bring existing files over: press Dry run to see every move, then Move files. Nothing is overwritten, disk images are not touched, and the shared Econet USER folder stays. Save, then restart the server."/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Dry run" Command="{Binding PreviewLayoutMoveCommand}"
+                                    Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <Button Content="Move files" Command="{Binding ApplyLayoutMoveCommand}" IsEnabled="{Binding CanApplyMove}"
+                                    Classes="accent" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding LayoutMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                        <ItemsControl ItemsSource="{Binding LayoutMoves}" MaxHeight="260">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="c:StorageLayoutMoveItemDto">
+                                    <StackPanel Margin="0,2">
+                                        <TextBlock FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSWhiteBrush}">
+                                            <Run Text="{Binding Server}"/><Run Text=": "/><Run Text="{Binding From}"/><Run Text=" -> "/><Run Text="{Binding To}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding NotMovedBecause}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
                 <!-- Home and public -->
                 <Border Classes="Card">
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
