@@ -68,6 +68,29 @@ folder stays where it is. Restart the server afterwards.
 An Econet user with no home folder of their own now gets `users/NAME/econet`, made at their first login, with or
 without a root.
 
+How the folders show on each server (RetroIO 9ca571b):
+
+- **Econet** shows the user's `users/NAME/shared` as `$.SHARED`, when the root is on one disc. A disc that is a
+  folder (on this computer, TNFS, FTP or SFTP) gives each user `users/NAME/econet`, at login and at `*SDISC`. A disc
+  that is a Norsk Data disk image keeps the USER folder or the disc root.
+- **COSMOS** shows `users/NAME/shared` as a user called `(SHARED)`.
+- A real top folder or user called SHARED is then hidden.
+
+### File names in public and shared folders
+
+When the root is set, a file in `public` or in a `users/NAME/shared` folder must have a name every machine can use: a
+name of at most 10 characters, a type of at most 4, only A-Z, a-z, 0-9, `-` and `_`, one dot, and no two names that
+differ only in capitals. A name that breaks the rule is refused (Econet error CC, COSMOS bad name, TNFS name too long
+or not allowed). Econet shows `NAME.TYPE` as `NAME/TYPE`. RetroIO's documentation, storage/name-rules.md, has the
+full rule.
+
+### Renaming a user
+
+On the Users page, pick the user, type the new name next to **Rename** and press it. The server renames the user,
+moves `users/OLD` to `users/NEW`, and changes the owner of the user's files on every storage. The page then says how
+many folders were moved and owners changed, and lists anything it could not change, with the reason. A name another
+user already has is refused.
+
 ## Setting it up in RetroAdmin
 
 Open **Who Sees What** in the left-hand menu.
@@ -168,8 +191,9 @@ write; ALICE, in no group, may only read.
 Each storage has a switch, **Check rights on this storage**. It is on the Who Sees What page with the storage's other
 settings, and at the top of the Files and Rights browser. A change is used by the running servers at once.
 
-The switch is **on** unless it is set off. A storage or disc saved by an older version may still have it off;
-it stays off until it is switched on.
+The switch is **on** unless somebody switched it off on purpose. A storage or disc saved off by an older version is
+checked anyway: the old setting is ignored. When the switch is turned off in RetroAdmin, the server saves both that it is off and that this was chosen
+(RetroIO 9ca571b). In a settings file, rights are off only with `CheckRights` false **and** `CheckRightsChosen` true.
 
 - **Off:** the rights are kept and shown, but every user may do everything, as before rights existed.
 - **On:** the servers check them. A file with no rights of its own gets the SINTRAN defaults (everybody else read;

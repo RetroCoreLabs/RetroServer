@@ -153,6 +153,13 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private string _editTnfsPasswordState = string.Empty;
 
+    // The new name typed for the chosen user, and what the last rename did, in words (RetroIO 9ca571b).
+    [ObservableProperty]
+    private string _editNewName = string.Empty;
+
+    [ObservableProperty]
+    private string _renameMessage = string.Empty;
+
     public bool HasSelectedUser => SelectedUser != null;
 
     /// <summary>Creates the view model and starts the first load.</summary>
@@ -186,9 +193,11 @@ public partial class UsersViewModel : ViewModelBase
             EditClearTnfsPassword = false;
             EditTnfsAddresses = string.Empty;
             EditTnfsPasswordState = string.Empty;
+            EditNewName = string.Empty;
         }
         else
         {
+            EditNewName = string.Empty;
             EditAllowTnfs = value.AllowTnfs;
             EditAllowEconet = value.AllowEconet;
             EditAllowDialUp = value.AllowDialUp;
@@ -495,6 +504,75 @@ public partial class UsersViewModel : ViewModelBase
         catch (Exception ex)
         {
             LogUi("Error", $"Error saving user: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Says in plain words what a user rename changed and what it could not change.
+    /// </summary>
+    /// <param name="result">
+    /// The server's answer to the rename.
+    /// </param>
+    /// <returns>
+    /// One line for the result, then one line for each thing that was not changed.
+    /// </returns>
+    public static string DescribeRename(RenameUserResultDto result)
+    {
+        System.Text.StringBuilder text = new System.Text.StringBuilder();
+        text.Append(result.OldName).Append(" is now ").Append(result.NewName).Append(": ")
+            .Append(result.FoldersMoved.Count).Append(result.FoldersMoved.Count == 1 ? " folder moved, " : " folders moved, ")
+            .Append(result.OwnersChanged).Append(result.OwnersChanged == 1 ? " file owner changed." : " file owners changed.");
+        for (int i = 0; i < result.NotChanged.Count; i++)
+        {
+            RenameUserProblemDto problem = result.NotChanged[i];
+            text.Append('\n').Append("Not changed on ").Append(problem.Storage).Append(": ")
+                .Append(problem.Path).Append(" (").Append(problem.Reason).Append(')');
+        }
+
+        for (int i = 0; i < result.FoldersMoved.Count; i++)
+            text.Append('\n').Append("Moved: ").Append(result.FoldersMoved[i]);
+
+        return text.ToString();
+    }
+
+    // Renames the user in the store, moves users/OLD to users/NEW and rewrites file owners on every storage.
+    [RelayCommand]
+    private async Task RenameUserAsync()
+    {
+        if (SelectedUser == null)
+            return;
+        string newName = EditNewName.Trim();
+        if (newName.Length == 0)
+        {
+            RenameMessage = "Type the new name first.";
+            return;
+        }
+
+        try
+        {
+            ApiResponse<RenameUserResultDto>? answer = await _connection.Api.RenameUserAsync(SelectedUser.UserId, newName);
+            if (answer is not { Success: true } || answer.Data == null)
+            {
+                RenameMessage = answer?.Error?.Message ?? "Could not rename the user.";
+                return;
+            }
+
+            RenameMessage = DescribeRename(answer.Data);
+            LogUi("Info", RenameMessage);
+            string userId = SelectedUser.UserId;
+            await LoadUsersAsync();
+            for (int i = 0; i < Users.Count; i++)
+            {
+                if (Users[i].UserId == userId)
+                {
+                    SelectedUser = Users[i];
+                    break;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            RenameMessage = "Error renaming the user: " + ex.Message;
         }
     }
 

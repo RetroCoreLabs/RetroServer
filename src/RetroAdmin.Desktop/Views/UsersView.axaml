@@ -170,6 +170,16 @@
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource RetroFSWhiteBrush}"/>
 
+                        <!-- Rename (RetroIO 9ca571b): moves users/OLD to users/NEW and rewrites file owners on every storage. -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Text="{Binding EditNewName}" Watermark="New user name (a name already taken is refused)"/>
+                            <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
+                                    ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage."
+                                    Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   Foreground="{DynamicResource RetroFSOrangeBrush}"/>
+
                         <TextBox Watermark="Display name"
                                  Text="{Binding EditDisplayName}"
                                  Background="{DynamicResource RetroFSBackgroundLightBrush}"
