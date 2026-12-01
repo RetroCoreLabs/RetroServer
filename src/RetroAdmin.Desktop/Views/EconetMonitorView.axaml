@@ -191,8 +191,20 @@
                             <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*" MinWidth="80" CanUserResize="True"/>
                             <DataGridTextColumn Header="Disc" Binding="{Binding CurrentDisc}" Width="80" MinWidth="50" CanUserResize="True"/>
                             <DataGridTextColumn Header="Directory" Binding="{Binding CurrentDirectory}" Width="2*" MinWidth="120" CanUserResize="True"/>
+                            <DataGridTemplateColumn Header="" Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:EconetSessionInfo">
+                                        <Button Content="Log off" Margin="2"
+                                                Command="{Binding $parent[UserControl].((vm:EconetMonitorViewModel)DataContext).LogOffCommand}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip.Tip="Log this station off the Econet file server."
+                                                Background="{DynamicResource RetroFSBackgroundLightBrush}" Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <TextBlock Text="{Binding LogOffMessage}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSOrangeBrush}"/>
                 </StackPanel>
             </Border>
 

@@ -66,6 +66,26 @@ public class UserInfo
     public bool EconetLocked { get; set; }
 
     /// <summary>
+    /// Gets or sets the user's Econet home folder; empty means the default.
+    /// </summary>
+    public string EconetHome { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the user's Econet library folder; empty means the default.
+    /// </summary>
+    public string EconetLibrary { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the disc number the user's home folder is on.
+    /// </summary>
+    public byte EconetHomeDisc { get; set; }
+
+    /// <summary>
+    /// Gets or sets the Econet discs the user may see, one bit per disc (bit 0 is disc 0).
+    /// </summary>
+    public ushort EconetDiscs { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the user has a TNFS password. The password itself is never sent back.
     /// </summary>
     public bool TnfsPasswordSet { get; set; }

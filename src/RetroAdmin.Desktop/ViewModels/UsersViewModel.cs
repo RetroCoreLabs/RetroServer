@@ -106,6 +106,32 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private bool _editEconetLocked;
 
+    // Econet home and library folders (empty = the default), home disc number, and the discs the user may see as
+    // a list of disc numbers such as 0, 1, 3 (RetroIO de4f1fa).
+    [ObservableProperty]
+    private string _newEconetHome = string.Empty;
+
+    [ObservableProperty]
+    private string _newEconetLibrary = string.Empty;
+
+    [ObservableProperty]
+    private string _newEconetHomeDisc = string.Empty;
+
+    [ObservableProperty]
+    private string _newEconetDiscs = string.Empty;
+
+    [ObservableProperty]
+    private string _editEconetHome = string.Empty;
+
+    [ObservableProperty]
+    private string _editEconetLibrary = string.Empty;
+
+    [ObservableProperty]
+    private string _editEconetHomeDisc = string.Empty;
+
+    [ObservableProperty]
+    private string _editEconetDiscs = string.Empty;
+
     // TNFS logins by name check only this password, never the main one (RetroIO 84721b3).
     [ObservableProperty]
     private string _newTnfsPassword = string.Empty;
@@ -152,6 +178,10 @@ public partial class UsersViewModel : ViewModelBase
             EditEconetFreeSpace = string.Empty;
             EditEconetLowPrivilege = false;
             EditEconetLocked = false;
+            EditEconetHome = string.Empty;
+            EditEconetLibrary = string.Empty;
+            EditEconetHomeDisc = string.Empty;
+            EditEconetDiscs = string.Empty;
             EditTnfsPassword = string.Empty;
             EditClearTnfsPassword = false;
             EditTnfsAddresses = string.Empty;
@@ -170,6 +200,10 @@ public partial class UsersViewModel : ViewModelBase
             EditEconetFreeSpace = value.EconetFreeSpace.ToString(System.Globalization.CultureInfo.InvariantCulture);
             EditEconetLowPrivilege = value.EconetLowPrivilege;
             EditEconetLocked = value.EconetLocked;
+            EditEconetHome = value.EconetHome;
+            EditEconetLibrary = value.EconetLibrary;
+            EditEconetHomeDisc = value.EconetHomeDisc.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            EditEconetDiscs = FormatDiscBits(value.EconetDiscs);
             EditTnfsPassword = string.Empty;
             EditClearTnfsPassword = false;
             EditTnfsAddresses = SettingsLines.FormatAddressRanges(value.TnfsAllowedAddresses);
@@ -179,6 +213,79 @@ public partial class UsersViewModel : ViewModelBase
         TickGroups(EditUserGroups, value?.GroupIds ?? []);
 
         OnPropertyChanged(nameof(HasSelectedUser));
+    }
+
+    /// <summary>
+    /// Writes the discs a user may see as disc numbers, such as 0, 1, 3.
+    /// </summary>
+    /// <param name="bits">
+    /// One bit per disc; bit 0 is disc 0.
+    /// </param>
+    /// <returns>
+    /// The disc numbers, separated by a comma and a space; empty when there are none.
+    /// </returns>
+    public static string FormatDiscBits(ushort bits)
+    {
+        System.Text.StringBuilder text = new System.Text.StringBuilder();
+        for (int disc = 0; disc < 16; disc++)
+        {
+            if ((bits & (1 << disc)) != 0)
+            {
+                if (text.Length > 0)
+                {
+                    text.Append(", ");
+                }
+
+                text.Append(disc);
+            }
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// Reads the discs a user may see from disc numbers 0 to 15, separated by commas or spaces.
+    /// </summary>
+    /// <param name="text">
+    /// What was typed.
+    /// </param>
+    /// <returns>
+    /// One bit per disc, or null (keep the stored value) when the box is empty or holds something that is not a disc number.
+    /// </returns>
+    public static ushort? ParseDiscBits(string text)
+    {
+        string[] parts = text.Split(new[] { ',', ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0)
+        {
+            return null;
+        }
+
+        int bits = 0;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            if (!int.TryParse(parts[i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int disc) || disc > 15)
+            {
+                return null;
+            }
+
+            bits |= 1 << disc;
+        }
+
+        return (ushort)bits;
+    }
+
+    /// <summary>
+    /// Reads a disc number from 0 to 255.
+    /// </summary>
+    /// <param name="text">
+    /// What was typed.
+    /// </param>
+    /// <returns>
+    /// The disc number, or null (keep the stored value) when the box is empty or not a disc number.
+    /// </returns>
+    public static byte? ParseDiscNumber(string text)
+    {
+        return byte.TryParse(text.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out byte disc) ? disc : null;
     }
 
     /// <summary>
@@ -292,6 +399,10 @@ public partial class UsersViewModel : ViewModelBase
                 EconetFreeSpace = ParseFreeSpace(NewEconetFreeSpace),
                 EconetLowPrivilege = NewEconetLowPrivilege,
                 EconetLocked = NewEconetLocked,
+                EconetHome = NewEconetHome.Trim(),
+                EconetLibrary = NewEconetLibrary.Trim(),
+                EconetHomeDisc = ParseDiscNumber(NewEconetHomeDisc),
+                EconetDiscs = ParseDiscBits(NewEconetDiscs),
                 TnfsPassword = string.IsNullOrEmpty(NewTnfsPassword) ? null : NewTnfsPassword,
                 TnfsAllowedAddresses = SettingsLines.ParseAddressRanges(NewTnfsAddresses),
             };
@@ -315,6 +426,10 @@ public partial class UsersViewModel : ViewModelBase
             NewEconetFreeSpace = string.Empty;
             NewEconetLowPrivilege = false;
             NewEconetLocked = false;
+            NewEconetHome = string.Empty;
+            NewEconetLibrary = string.Empty;
+            NewEconetHomeDisc = string.Empty;
+            NewEconetDiscs = string.Empty;
             NewTnfsPassword = string.Empty;
             NewTnfsAddresses = string.Empty;
 
@@ -350,6 +465,11 @@ public partial class UsersViewModel : ViewModelBase
                 EconetFreeSpace = ParseFreeSpace(EditEconetFreeSpace),
                 EconetLowPrivilege = EditEconetLowPrivilege,
                 EconetLocked = EditEconetLocked,
+                // An empty folder goes back to the default.
+                EconetHome = EditEconetHome.Trim(),
+                EconetLibrary = EditEconetLibrary.Trim(),
+                EconetHomeDisc = ParseDiscNumber(EditEconetHomeDisc),
+                EconetDiscs = ParseDiscBits(EditEconetDiscs),
                 // A new TNFS password wins over clearing it; the server refuses both together.
                 NewTnfsPassword = string.IsNullOrEmpty(EditTnfsPassword) ? null : EditTnfsPassword,
                 ClearTnfsPassword = string.IsNullOrEmpty(EditTnfsPassword) && EditClearTnfsPassword ? true : null,
@@ -500,6 +620,10 @@ public partial class UsersViewModel : ViewModelBase
             EconetFreeSpace = user.EconetFreeSpace,
             EconetLowPrivilege = user.EconetLowPrivilege,
             EconetLocked = user.EconetLocked,
+            EconetHome = user.EconetHome,
+            EconetLibrary = user.EconetLibrary,
+            EconetHomeDisc = user.EconetHomeDisc,
+            EconetDiscs = user.EconetDiscs,
             TnfsPasswordSet = user.TnfsPasswordSet,
             TnfsAllowedAddresses = user.TnfsAllowedAddresses,
             AllowDialUp = user.AllowDialUp,

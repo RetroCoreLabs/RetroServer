@@ -1,4 +1,4 @@
-﻿//
+//
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen
 // RetroCore Labs — https://github.com/RetroCoreLabs
@@ -31,6 +31,10 @@ public partial class EconetMonitorViewModel : ViewModelBase
     private const int ActivityDisplayCount = 30;
 
     private readonly ManagementConnection _connection;
+
+    // What the last Log off press did.
+    [ObservableProperty]
+    private string _logOffMessage = string.Empty;
 
     /// <summary>Client-side sample history behind the chart series. See TnfsMonitorViewModel.</summary>
     private readonly EconetStatisticsService _history = new();
@@ -233,6 +237,30 @@ public partial class EconetMonitorViewModel : ViewModelBase
     partial void OnSelectedTimeRangeChanged(string value)
     {
         UpdateChartData();
+    }
+
+    /// <summary>
+    /// Logs a station's session off the Econet file server (RetroIO de4f1fa), then reads the session list again.
+    /// </summary>
+    /// <param name="session">
+    /// The session row whose Log off button was pressed.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
+    [RelayCommand]
+    private async Task LogOffAsync(EconetSessionInfo? session)
+    {
+        if (session == null || !_connection.IsAuthenticated)
+        {
+            return;
+        }
+
+        ApiResponse<EconetLogOffResponse>? answer = await _connection.Api.LogOffEconetAsync(new EconetLogOffRequest { Station = session.Station });
+        LogOffMessage = answer is { Success: true, Data: not null }
+            ? "Station " + session.Station + ": " + answer.Data.LoggedOff + " session(s) logged off."
+            : "Not logged off: " + (answer?.Error?.Message ?? "the server did not answer.");
+        await UpdateStatisticsAsync();
     }
 
     [RelayCommand]

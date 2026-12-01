@@ -85,6 +85,15 @@
                               ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                 </StackPanel>
+                <!-- Econet folders and discs (RetroIO de4f1fa). -->
+                <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding NewAllowEconet}">
+                    <TextBox Grid.Column="0" Text="{Binding NewEconetHome}" Watermark="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding NewEconetLibrary}" Watermark="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="2" Text="{Binding NewEconetHomeDisc}" Watermark="Home disc" Margin="0,0,8,0"
+                             ToolTip.Tip="The disc number the home folder is on."/>
+                    <TextBox Grid.Column="3" Text="{Binding NewEconetDiscs}" Watermark="Discs the user sees, e.g. 0, 1, 3"
+                             ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
+                </Grid>
                 <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password. -->
                 <StackPanel Spacing="6" IsVisible="{Binding NewAllowTnfs}">
                     <TextBox Text="{Binding NewTnfsPassword}" PasswordChar="*"
@@ -214,6 +223,15 @@
                                       ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                                       Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                         </StackPanel>
+                        <!-- Econet folders and discs (RetroIO de4f1fa). -->
+                        <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding EditAllowEconet}">
+                            <TextBox Grid.Column="0" Text="{Binding EditEconetHome}" Watermark="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding EditEconetLibrary}" Watermark="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="2" Text="{Binding EditEconetHomeDisc}" Watermark="Home disc" Margin="0,0,8,0"
+                                     ToolTip.Tip="The disc number the home folder is on."/>
+                            <TextBox Grid.Column="3" Text="{Binding EditEconetDiscs}" Watermark="Discs the user sees, e.g. 0, 1, 3"
+                                     ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
+                        </Grid>
                         <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password; it is never read back. -->
                         <StackPanel Spacing="6" IsVisible="{Binding EditAllowTnfs}">
                             <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
