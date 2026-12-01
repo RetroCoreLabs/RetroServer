@@ -92,6 +92,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _tnfsSessionTimeoutSeconds = 600;
 
+    /// <summary>Address ranges allowed to use TNFS, one per line; empty = every address (RetroIO 84721b3).</summary>
+    [ObservableProperty]
+    private string _tnfsAllowedAddresses = string.Empty;
+
+    /// <summary>Whether a machine may mount without a user name; such mounts are read-only.</summary>
+    [ObservableProperty]
+    private bool _tnfsAllowAnonymous = true;
+
     [ObservableProperty]
     private string _econetRootDirectory = string.Empty;
 
@@ -150,6 +158,8 @@ public partial class SettingsViewModel : ViewModelBase
             TnfsMaxSessions = tnfs.Data.MaxSessions;
             TnfsMaxSessionsPerIp = tnfs.Data.MaxSessionsPerIP;
             TnfsSessionTimeoutSeconds = tnfs.Data.SessionTimeoutSeconds;
+            TnfsAllowedAddresses = SettingsLines.FormatAddressRanges(tnfs.Data.AllowedAddresses);
+            TnfsAllowAnonymous = tnfs.Data.AllowAnonymous;
         }
         else
         {
@@ -213,7 +223,9 @@ public partial class SettingsViewModel : ViewModelBase
                 MaxConnections = TnfsMaxTcpConnections,
                 MaxSessions = TnfsMaxSessions,
                 MaxSessionsPerIP = TnfsMaxSessionsPerIp,
-                SessionTimeoutSeconds = TnfsSessionTimeoutSeconds
+                SessionTimeoutSeconds = TnfsSessionTimeoutSeconds,
+                AllowedAddresses = SettingsLines.ParseAddressRanges(TnfsAllowedAddresses),
+                AllowAnonymous = TnfsAllowAnonymous,
             });
 
         if (tnfs is not { Success: true })

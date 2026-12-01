@@ -85,6 +85,19 @@
                                Maximum="86400"
                                Background="{DynamicResource RetroFSBackgroundBrush}"
                                Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+
+                <!-- Safer TNFS logins (RetroIO 84721b3). Both are read when the TNFS server starts. -->
+                <TextBlock Text="Addresses allowed to use TNFS, one range per line, such as 192.168.1.0/24 or fd00::/8 (empty: every address). Applies when the server restarts:"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                <TextBox Text="{Binding TnfsAllowedAddresses}"
+                         AcceptsReturn="True"
+                         MinHeight="60"
+                         Background="{DynamicResource RetroFSBackgroundBrush}"
+                         Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                <CheckBox IsChecked="{Binding TnfsAllowAnonymous}"
+                          Content="Allow mounts without a user name (read-only). Applies when the server restarts"
+                          Foreground="{DynamicResource RetroFSWhiteBrush}"/>
             </StackPanel>
         </Border>
 

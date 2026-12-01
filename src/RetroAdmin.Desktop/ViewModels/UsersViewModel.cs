@@ -106,6 +106,27 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private bool _editEconetLocked;
 
+    // TNFS logins by name check only this password, never the main one (RetroIO 84721b3).
+    [ObservableProperty]
+    private string _newTnfsPassword = string.Empty;
+
+    // Address ranges this user may use TNFS from, one per line; empty = every address.
+    [ObservableProperty]
+    private string _newTnfsAddresses = string.Empty;
+
+    [ObservableProperty]
+    private string _editTnfsPassword = string.Empty;
+
+    [ObservableProperty]
+    private bool _editClearTnfsPassword;
+
+    [ObservableProperty]
+    private string _editTnfsAddresses = string.Empty;
+
+    // Whether the chosen user has a TNFS password, in words.
+    [ObservableProperty]
+    private string _editTnfsPasswordState = string.Empty;
+
     public bool HasSelectedUser => SelectedUser != null;
 
     /// <summary>Creates the view model and starts the first load.</summary>
@@ -131,6 +152,10 @@ public partial class UsersViewModel : ViewModelBase
             EditEconetFreeSpace = string.Empty;
             EditEconetLowPrivilege = false;
             EditEconetLocked = false;
+            EditTnfsPassword = string.Empty;
+            EditClearTnfsPassword = false;
+            EditTnfsAddresses = string.Empty;
+            EditTnfsPasswordState = string.Empty;
         }
         else
         {
@@ -145,11 +170,31 @@ public partial class UsersViewModel : ViewModelBase
             EditEconetFreeSpace = value.EconetFreeSpace.ToString(System.Globalization.CultureInfo.InvariantCulture);
             EditEconetLowPrivilege = value.EconetLowPrivilege;
             EditEconetLocked = value.EconetLocked;
+            EditTnfsPassword = string.Empty;
+            EditClearTnfsPassword = false;
+            EditTnfsAddresses = SettingsLines.FormatAddressRanges(value.TnfsAllowedAddresses);
+            EditTnfsPasswordState = DescribeTnfsPassword(value.TnfsPasswordSet);
         }
 
         TickGroups(EditUserGroups, value?.GroupIds ?? []);
 
         OnPropertyChanged(nameof(HasSelectedUser));
+    }
+
+    /// <summary>
+    /// Says in words whether a user has a TNFS password.
+    /// </summary>
+    /// <param name="set">
+    /// True when the server says the user has one.
+    /// </param>
+    /// <returns>
+    /// The line shown under the TNFS password box.
+    /// </returns>
+    public static string DescribeTnfsPassword(bool set)
+    {
+        return set
+            ? "This user has a TNFS password. TNFS logins by name check only it, never the main password."
+            : "No TNFS password: this user cannot log in over TNFS by name.";
     }
 
     /// <summary>
@@ -247,6 +292,8 @@ public partial class UsersViewModel : ViewModelBase
                 EconetFreeSpace = ParseFreeSpace(NewEconetFreeSpace),
                 EconetLowPrivilege = NewEconetLowPrivilege,
                 EconetLocked = NewEconetLocked,
+                TnfsPassword = string.IsNullOrEmpty(NewTnfsPassword) ? null : NewTnfsPassword,
+                TnfsAllowedAddresses = SettingsLines.ParseAddressRanges(NewTnfsAddresses),
             };
 
             ApiResponse<UserDto>? created = await _connection.Api.CreateUserAsync(request);
@@ -268,6 +315,8 @@ public partial class UsersViewModel : ViewModelBase
             NewEconetFreeSpace = string.Empty;
             NewEconetLowPrivilege = false;
             NewEconetLocked = false;
+            NewTnfsPassword = string.Empty;
+            NewTnfsAddresses = string.Empty;
 
             LogUi("Info", "User created.");
             await LoadUsersAsync();
@@ -301,6 +350,10 @@ public partial class UsersViewModel : ViewModelBase
                 EconetFreeSpace = ParseFreeSpace(EditEconetFreeSpace),
                 EconetLowPrivilege = EditEconetLowPrivilege,
                 EconetLocked = EditEconetLocked,
+                // A new TNFS password wins over clearing it; the server refuses both together.
+                NewTnfsPassword = string.IsNullOrEmpty(EditTnfsPassword) ? null : EditTnfsPassword,
+                ClearTnfsPassword = string.IsNullOrEmpty(EditTnfsPassword) && EditClearTnfsPassword ? true : null,
+                TnfsAllowedAddresses = SettingsLines.ParseAddressRanges(EditTnfsAddresses),
             };
 
             ApiResponse<UserDto>? updated = await _connection.Api.UpdateUserAsync(SelectedUser.UserId, request);
@@ -314,6 +367,8 @@ public partial class UsersViewModel : ViewModelBase
                 await _connection.Api.ChangePasswordAsync(SelectedUser.UserId, EditPassword);
 
             EditPassword = string.Empty;
+            EditTnfsPassword = string.Empty;
+            EditClearTnfsPassword = false;
             LogUi("Info", $"User '{SelectedUser.Username}' updated.");
             await LoadUsersAsync();
         }
@@ -445,6 +500,8 @@ public partial class UsersViewModel : ViewModelBase
             EconetFreeSpace = user.EconetFreeSpace,
             EconetLowPrivilege = user.EconetLowPrivilege,
             EconetLocked = user.EconetLocked,
+            TnfsPasswordSet = user.TnfsPasswordSet,
+            TnfsAllowedAddresses = user.TnfsAllowedAddresses,
             AllowDialUp = user.AllowDialUp,
             DialUpAddress = user.DialUpAddress ?? string.Empty,
             LastLoginDialUpAt = user.LastLoginDialUpAt,

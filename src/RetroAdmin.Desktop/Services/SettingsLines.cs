@@ -363,4 +363,39 @@ public static class SettingsLines
 
         return null;
     }
+
+    /// <summary>
+    /// Writes address ranges one per line, for a text box (RetroIO 84721b3).
+    /// </summary>
+    /// <param name="ranges">
+    /// The ranges, such as 192.168.1.0/24 or fd00::/8.
+    /// </param>
+    /// <returns>
+    /// One range per line; empty when there are none, which means every address.
+    /// </returns>
+    public static string FormatAddressRanges(List<string> ranges)
+    {
+        return string.Join(Environment.NewLine, ranges);
+    }
+
+    /// <summary>
+    /// Reads address ranges from a text box: one per line, or separated by commas or spaces. The server checks each one.
+    /// </summary>
+    /// <param name="text">
+    /// What was typed.
+    /// </param>
+    /// <returns>
+    /// The ranges, with blanks left out; an empty list means every address.
+    /// </returns>
+    public static List<string> ParseAddressRanges(string text)
+    {
+        string[] parts = text.Split(new[] { '\r', '\n', ',', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        List<string> ranges = new List<string>(parts.Length);
+        for (int i = 0; i < parts.Length; i++)
+        {
+            ranges.Add(parts[i]);
+        }
+
+        return ranges;
+    }
 }

@@ -65,6 +65,16 @@ public class UserInfo
     /// </summary>
     public bool EconetLocked { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the user has a TNFS password. The password itself is never sent back.
+    /// </summary>
+    public bool TnfsPasswordSet { get; set; }
+
+    /// <summary>
+    /// Gets or sets the address ranges this user may use TNFS from; empty means every address.
+    /// </summary>
+    public System.Collections.Generic.List<string> TnfsAllowedAddresses { get; set; } = new System.Collections.Generic.List<string>();
+
     /// <summary>Whether the user may dial in to the emulated ISP.</summary>
     public bool AllowDialUp { get; set; }
 

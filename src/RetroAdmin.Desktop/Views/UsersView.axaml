@@ -85,6 +85,13 @@
                               ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                               Foreground="{DynamicResource RetroFSWhiteBrush}"/>
                 </StackPanel>
+                <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password. -->
+                <StackPanel Spacing="6" IsVisible="{Binding NewAllowTnfs}">
+                    <TextBox Text="{Binding NewTnfsPassword}" PasswordChar="*"
+                             Watermark="TNFS password (empty: this user cannot log in over TNFS by name)"/>
+                    <TextBox Text="{Binding NewTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
+                             Watermark="Addresses this user may use TNFS from, one range per line, such as 192.168.1.0/24 (empty: every address)"/>
+                </StackPanel>
 
                 <TextBox Watermark="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
                          Text="{Binding NewDialUpAddress}"
@@ -206,6 +213,17 @@
                             <CheckBox Content="Econet locked" IsChecked="{Binding EditEconetLocked}"
                                       ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                                       Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                        </StackPanel>
+                        <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password; it is never read back. -->
+                        <StackPanel Spacing="6" IsVisible="{Binding EditAllowTnfs}">
+                            <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource RetroFSLightGrayBrush}"/>
+                            <TextBox Text="{Binding EditTnfsPassword}" PasswordChar="*"
+                                     Watermark="New TNFS password (empty: keep the one set)"/>
+                            <CheckBox Content="Remove the TNFS password" IsChecked="{Binding EditClearTnfsPassword}"
+                                      ToolTip.Tip="The user can then no longer log in over TNFS by name. Ignored when a new TNFS password is typed."
+                                      Foreground="{DynamicResource RetroFSWhiteBrush}"/>
+                            <TextBox Text="{Binding EditTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
+                                     Watermark="Addresses this user may use TNFS from, one range per line (empty: every address)"/>
                         </StackPanel>
 
                         <TextBox Watermark="Fixed dial-up address (empty: one from the pool)"
