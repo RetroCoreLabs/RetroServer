@@ -29,6 +29,18 @@ jobs:
         shell: pwsh
         run: ./RetroIO/src/eng/publish-local.ps1 -Feed "$env:GITHUB_WORKSPACE/../localfeed"
 
+      # RetroAdmin's window frame, tabs and window memory come from RetroFrame, also referenced as
+      # 0.1.0-local.* from the same local folder feed. RetroFrame is public too.
+      - name: Check out RetroFrame
+        uses: actions/checkout@v4
+        with:
+          repository: RetroCoreLabs/RetroFrame
+          path: RetroFrame
+
+      - name: Pack RetroFrame into the local feed
+        shell: pwsh
+        run: ./RetroFrame/src/eng/publish-local.ps1 -Feed "$env:GITHUB_WORKSPACE/../localfeed"
+
       # The same script a developer runs and the release job runs: build, the tests with the
       # CI category filter, then publish both programs as single files. One way to build, so
       # what CI checks is what gets released (2026-11-24). Warnings are errors already

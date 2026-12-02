@@ -29,6 +29,17 @@ jobs:
         shell: pwsh
         run: ./RetroIO/src/eng/publish-local.ps1 -Feed "$env:GITHUB_WORKSPACE/../localfeed"
 
+      # RetroAdmin's window frame comes from RetroFrame, also 0.1.0-local.* from the same feed.
+      - name: Check out RetroFrame
+        uses: actions/checkout@v4
+        with:
+          repository: RetroCoreLabs/RetroFrame
+          path: RetroFrame
+
+      - name: Pack RetroFrame into the local feed
+        shell: pwsh
+        run: ./RetroFrame/src/eng/publish-local.ps1 -Feed "$env:GITHUB_WORKSPACE/../localfeed"
+
       - name: Version from the tag
         shell: pwsh
         run: |

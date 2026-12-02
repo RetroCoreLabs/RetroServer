@@ -33,7 +33,9 @@ jobs:
         run: python3 src/eng/gen_docs_site.py --check
       - name: Generate the page tree and navigation
         run: python3 src/eng/gen_docs_site.py
-      - name: Build the site (strict: a warning fails the build)
+      # Quoted: the colon inside the name made the whole file invalid YAML, so GitHub never ran
+      # this workflow (30 runs in a row failed with no jobs, found 2026-12-02).
+      - name: "Build the site (strict: a warning fails the build)"
         run: mkdocs build --strict -f src/docs-site/build-site/mkdocs.yml -d "${{ runner.temp }}/site"
       - if: ${{ github.event_name != 'pull_request' }}
         uses: actions/configure-pages@v6
