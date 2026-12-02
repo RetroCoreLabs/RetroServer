@@ -31,6 +31,10 @@ public partial class MainWindowViewModel : ViewModelBase
     // that tab, and its tab shows this same page.
     private readonly ModulesViewModel _modules;
 
+    // The XMSG node's settings, one copy for the whole run: the node page and the COSMOS file server page both edit it,
+    // and its block is saved whole, so two copies would write back each other's old values.
+    private XmsgNodeSettingsViewModel? _nodeSettings;
+
     // Which modules are on, as last read or saved; a module that is off has no pages in the side panel (Ronny,
     // 2026-12-02).
     [ObservableProperty]
@@ -50,6 +54,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _dialUpOn;
+
+    [ObservableProperty]
+    private bool _cosmosOn;
 
     /// <summary>
     /// The modules switched on changed: the window closes the tabs whose page now has no place in the side panel.
@@ -225,6 +232,7 @@ public partial class MainWindowViewModel : ViewModelBase
         XmsgHubOn = Contains(on, ModulesViewModel.XmsgHub);
         XmsgNodeOn = Contains(on, ModulesViewModel.XmsgNode);
         DialUpOn = Contains(on, ModulesViewModel.DialUp);
+        CosmosOn = Contains(on, ModulesViewModel.CosmosFileServer);
 
         HashSet<string> keep = new HashSet<string>(ServerPages);
         if (TnfsOn)
@@ -240,13 +248,26 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         if (DriveWireOn)
+        {
             keep.Add("DriveWire");
+            keep.Add("DriveWireMonitor");
+        }
+
         if (XmsgHubOn)
             keep.Add("XmsgHub");
         if (XmsgNodeOn)
+        {
             keep.Add("XmsgNode");
+            keep.Add("XmsgNodeMonitor");
+        }
+
+        if (CosmosOn)
+            keep.Add("CosmosFileServer");
         if (DialUpOn)
+        {
             keep.Add("DialUp");
+            keep.Add("DialUpMonitor");
+        }
         AllowedPagesChanged?.Invoke(keep);
     }
 
@@ -350,8 +371,13 @@ public partial class MainWindowViewModel : ViewModelBase
     public void PageClosed(string key)
     {
         // Logs keep their buffer across closes; every other page is let go.
-        if (key != "Logs" && key != "Modules")
-            _openPages.Remove(key);
+        if (key == "Logs" || key == "Modules")
+            return;
+
+        // A page that polls the server (a timer) must stop when its tab closes, or it asks the server for ever.
+        if (_openPages.TryGetValue(key, out object? page) && page is IDisposable done)
+            done.Dispose();
+        _openPages.Remove(key);
     }
 
     /// <summary>
@@ -372,6 +398,10 @@ public partial class MainWindowViewModel : ViewModelBase
         "DriveWire" => "DriveWire Settings",
         "XmsgNode" => "XMSG Node Settings",
         "DialUp" => "Dial-up Settings",
+        "CosmosFileServer" => "COSMOS File Server Settings",
+        "DriveWireMonitor" => "DriveWire Monitor",
+        "XmsgNodeMonitor" => "XMSG Node Monitor",
+        "DialUpMonitor" => "Dial-up Monitor",
         "Econet" => "Econet Monitor",
         "XmsgHub" => "XMSG Hub",
         "StorageFolders" => "Who Sees What",
@@ -386,11 +416,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private object MakePage(string destination) => destination switch
     {
-        OverviewKey => new DashboardViewModel(_connection),
+        OverviewKey => new DashboardViewModel(_connection, _modules, Navigate),
         "TNFS" => new TnfsMonitorViewModel(_connection),
         "Econet" => new EconetMonitorViewModel(_connection),
         "XmsgHub" => new XmsgHubViewModel(_connection),
-        "XmsgNode" => new XmsgNodeSettingsViewModel(_connection),
+        "XmsgNode" => _nodeSettings ??= new XmsgNodeSettingsViewModel(_connection),
+        "CosmosFileServer" => new CosmosFileServerPage(_nodeSettings ??= new XmsgNodeSettingsViewModel(_connection)),
         "Telemetry" => new TelemetryViewModel(_connection),
         "DriveWire" => new DriveWireSettingsViewModel(_connection),
         "Security" => new SecuritySettingsViewModel(_connection),
@@ -409,5 +440,11 @@ public partial class MainWindowViewModel : ViewModelBase
         "EconetSettings" => new SettingsViewModel(_connection, SettingsSection.Econet),
         "Modules" => _modules,
         "DialUp" => new DialUpSettingsViewModel(_connection),
+
+        // Monitors of the modules without a page of their own: the telemetry page fixed on that module's part. The
+        // names are the TelemetryName constants of the servers in RetroIO.
+        "DriveWireMonitor" => new TelemetryViewModel(_connection, "RetroIO.DriveWire", "DriveWire Monitor"),
+        "XmsgNodeMonitor" => new TelemetryViewModel(_connection, "RetroIO.XmsgNode", "XMSG Node Monitor"),
+        "DialUpMonitor" => new TelemetryViewModel(_connection, "RetroIO.DialUp", "Dial-up Monitor"),
         _ => throw new ArgumentException("No page called " + destination, nameof(destination)),
     };}

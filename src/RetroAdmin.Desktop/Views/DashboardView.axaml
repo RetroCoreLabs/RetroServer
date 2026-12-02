@@ -7,16 +7,36 @@
              x:Class="RetroAdmin.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
 
-    <StackPanel Spacing="20">
-        <TextBlock Classes="heading" Text="Dashboard"/>
+    <!-- The all-up monitor: the server managed, then one card per module with its state and a way to its monitor. -->
+    <StackPanel Spacing="16">
+        <TextBlock Classes="heading" Text="Overview"/>
+        <TextBlock Classes="help" Text="{Binding ServerInfo}"/>
 
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Server Information"
-                           Foreground="{DynamicResource UiTextBrush}"/>
-                <TextBlock Text="{Binding ServerInfo}"
-                           Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-            </StackPanel>
-        </Border>
+        <ItemsControl ItemsSource="{Binding Cards}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel ItemWidth="300" ItemHeight="120"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OverviewCard">
+                    <Border Classes="card" Margin="0,0,12,12">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Content="Monitor"
+                                    Command="{Binding OpenMonitorCommand}" IsVisible="{Binding HasMonitor}"
+                                    IsEnabled="{Binding Module.SavedEnabled}"/>
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Classes="status-dot" Classes.on="{Binding IsReporting}"
+                                             VerticalAlignment="Center"/>
+                                    <TextBlock Classes="section" Text="{Binding Module.Name}"/>
+                                </StackPanel>
+                                <TextBlock Classes="help" Text="{Binding State}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </StackPanel>
 </UserControl>

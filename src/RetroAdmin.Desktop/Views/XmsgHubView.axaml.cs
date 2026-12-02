@@ -27,13 +27,9 @@ public partial class XmsgHubView : UserControl
         InitializeComponent();
     }
 
-    /// <inheritdoc/>
-    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
-    {
-        // Leaving the page stops its polling; the main window makes a new page each visit.
-        (DataContext as IDisposable)?.Dispose();
-        base.OnDetachedFromVisualTree(e);
-    }
+    // No stop when the page leaves the screen: with page tabs the same page comes back when its tab is picked again,
+    // so the main window stops it when its tab closes (MainWindowViewModel.PageClosed). Before tabs, leaving the page
+    // stopped it here, and every visit made a new one.
 
     /// <summary>
     /// Fetches the frames as a pcap file from the server and asks where to save it.

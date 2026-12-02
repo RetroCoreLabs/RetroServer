@@ -51,22 +51,8 @@
                     <TextBlock Grid.Row="9" Text="Login banner line" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Motd}" Watermark="empty = the built-in one" Margin="0,2"
                              ToolTip.Tip="The middle line of the banner a SINTRAN user sees on CONNECT-TO this node."/>
-                    <TextBlock Grid.Row="10" Text="File server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <!-- The COSMOS file server is its own module: switched on or off on the Modules page (Ronny, 2026-12-02). -->
-                    <TextBlock Grid.Row="10" Grid.Column="1" Classes="help" VerticalAlignment="Center" Text="Switched on or off on the Modules page (COSMOS file server)."
-                               ToolTip.Tip="The COSMOS file server SINTRAN's @LIST-FILES and @COPY-FILE talk to."/>
-                    <TextBlock Grid.Row="11" Text="File storage kind" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <ComboBox Grid.Row="11" Grid.Column="1" ItemsSource="{Binding FileServerProviders}" SelectedItem="{Binding FileServerProvider}" Margin="0,2"
-                              ToolTip.Tip="native: a folder on the server machine. tnfs: a TNFS server."/>
-                    <TextBlock Grid.Row="12" Text="Files are at" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="12" Grid.Column="1" Text="{Binding FileServerUri}" Watermark="a folder, or tnfs://host:16384/path" Margin="0,2"
-                             ToolTip.Tip="Where the served files are. Leave empty when a mount is named below."/>
-                    <TextBlock Grid.Row="13" Text="Or a mount" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="13" Grid.Column="1" Text="{Binding FileServerMountRef}" Watermark="volume id from mounts.json" Margin="0,2"
-                             ToolTip.Tip="Serve a volume from the Mounts page instead. Filled in, the kind and place above are not used."/>
-                    <TextBlock Grid.Row="14" Text="Image unpack folder" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="14" Grid.Column="1" Text="{Binding ImageCacheFolder}" Watermark="empty = a folder inside the XMSG data folder" Margin="0,2"
-                             ToolTip.Tip="Where packed disk images (.img.gz) and images from the Norsk Data archive are unpacked once and kept."/>
+                    <!-- The COSMOS file server's settings (storage kind, place, mount, image folder) are on its own page since
+                         2026-12-02 (Ronny: the file server is its own module). That page edits the same settings as this one. -->
                     <!-- Frame log: every frame on every link, one line each (RetroIO 7c07514). -->
                     <TextBlock Grid.Row="15" Text="Frame log" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="15" Grid.Column="1" Spacing="4" Margin="0,2">

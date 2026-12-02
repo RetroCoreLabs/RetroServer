@@ -61,6 +61,7 @@
                 <StackPanel IsVisible="{Binding DriveWireOn}">
                     <TextBlock Classes="nav-group" Text="DRIVEWIRE"/>
                     <rf:SideNavItem Key="DriveWire" Text="Settings" Badge="DW" Command="{Binding NavigateCommand}" CommandParameter="DriveWire"/>
+                    <rf:SideNavItem Key="DriveWireMonitor" Text="Monitor" Badge="DM" Command="{Binding NavigateCommand}" CommandParameter="DriveWireMonitor"/>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding XmsgHubOn}">
                     <TextBlock Classes="nav-group" Text="XMSG HUB"/>
@@ -68,12 +69,19 @@
                 </StackPanel>
                 <StackPanel IsVisible="{Binding XmsgNodeOn}">
                     <TextBlock Classes="nav-group" Text="XMSG NODE"/>
-                    <rf:SideNavItem Key="XmsgNode" Text="Settings" Badge="XN" Command="{Binding NavigateCommand}" CommandParameter="XmsgNode"/>
+                    <rf:SideNavItem Key="XmsgNode" Text="Settings" Badge="NS" Command="{Binding NavigateCommand}" CommandParameter="XmsgNode"/>
+                    <rf:SideNavItem Key="XmsgNodeMonitor" Text="Monitor" Badge="NM" Command="{Binding NavigateCommand}" CommandParameter="XmsgNodeMonitor"/>
                 </StackPanel>
 
+                <StackPanel IsVisible="{Binding CosmosOn}">
+                    <TextBlock Classes="nav-group" Text="COSMOS FILE SERVER"/>
+                    <!-- No monitor of its own: it runs inside the XMSG node and reports as part of it. -->
+                    <rf:SideNavItem Key="CosmosFileServer" Text="Settings" Badge="CS" Command="{Binding NavigateCommand}" CommandParameter="CosmosFileServer"/>
+                </StackPanel>
                 <StackPanel IsVisible="{Binding DialUpOn}">
                     <TextBlock Classes="nav-group" Text="DIAL-UP"/>
                     <rf:SideNavItem Key="DialUp" Text="Settings" Badge="DU" Command="{Binding NavigateCommand}" CommandParameter="DialUp"/>
+                    <rf:SideNavItem Key="DialUpMonitor" Text="Monitor" Badge="UM" Command="{Binding NavigateCommand}" CommandParameter="DialUpMonitor"/>
                 </StackPanel>
 
                 <TextBlock Classes="nav-group" Text="SERVER"/>

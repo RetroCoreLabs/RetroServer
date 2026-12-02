@@ -29,6 +29,9 @@
         <DataTemplate DataType="vm:DialUpSettingsViewModel">
             <views:DialUpSettingsView />
         </DataTemplate>
+        <DataTemplate DataType="vm:CosmosFileServerPage">
+            <views:CosmosFileServerView />
+        </DataTemplate>
         <DataTemplate DataType="vm:ModulesViewModel">
             <views:ModulesView />
         </DataTemplate>

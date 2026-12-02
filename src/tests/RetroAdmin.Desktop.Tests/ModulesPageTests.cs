@@ -78,6 +78,65 @@ public class ModulesPageTests
         }
     }
 
+    /// <summary>
+    /// Closing a monitor's tab stops the page asking the server; without it a closed tab polled for ever.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task ClosingAMonitorTab_StopsItsPolling()
+    {
+        await using ManagementConnection connection = Offline();
+        MainWindowViewModel shell = new MainWindowViewModel(connection);
+        MainWindow window = new MainWindow { DataContext = shell };
+        window.Show();
+        try
+        {
+            shell.NavigateCommand.Execute("DriveWireMonitor");
+            TelemetryViewModel monitor = (TelemetryViewModel)shell.CurrentView!;
+            Assert.That(monitor.FixedSource, Is.EqualTo("RetroIO.DriveWire"));
+            Assert.That(monitor.IsStopped, Is.False);
+            shell.NavigateCommand.Execute("Users");
+            Dispatcher.UIThread.RunJobs();
+            shell.NavigateCommand.Execute("DriveWireMonitor");
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(monitor.IsStopped, Is.False, "Picking another tab and back must not stop the page");
+
+            window.FindControl<PageTabs>("Tabs")!.Close("DriveWireMonitor");
+            Assert.That(monitor.IsStopped, Is.True, "A closed monitor tab must stop asking the server");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// The COSMOS file server page and the XMSG node page edit one copy of the node's settings, also after the node
+    /// tab was closed and opened again; two copies would save each other's old values.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task CosmosPage_SharesTheNodeSettings()
+    {
+        await using ManagementConnection connection = Offline();
+        MainWindowViewModel shell = new MainWindowViewModel(connection);
+        MainWindow window = new MainWindow { DataContext = shell };
+        window.Show();
+        try
+        {
+            shell.NavigateCommand.Execute("CosmosFileServer");
+            CosmosFileServerPage cosmos = (CosmosFileServerPage)shell.CurrentView!;
+            shell.NavigateCommand.Execute("XmsgNode");
+            Assert.That(shell.CurrentView, Is.SameAs(cosmos.Node));
+
+            window.FindControl<PageTabs>("Tabs")!.Close("XmsgNode");
+            shell.NavigateCommand.Execute("XmsgNode");
+            Assert.That(shell.CurrentView, Is.SameAs(cosmos.Node), "Reopening the node tab must not make a second copy");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static ManagementConnection Offline() => new ManagementConnection(new ServerConnectionSettings
     {
         Mode = ServerConnectionMode.Remote,

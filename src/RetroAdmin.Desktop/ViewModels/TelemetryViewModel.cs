@@ -76,6 +76,38 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
+    /// Initialises a module's monitor page: the same page fixed on that module's part, with no part picker.
+    /// </summary>
+    /// <param name="connection">The connection to the server.</param>
+    /// <param name="fixedSource">
+    /// The part's telemetry name, for example <c>RetroIO.DriveWire</c> (the TelemetryName constant of each server in
+    /// RetroIO).
+    /// </param>
+    /// <param name="heading">The page heading, for example <c>DriveWire Monitor</c>.</param>
+    public TelemetryViewModel(ManagementConnection connection, string fixedSource, string heading)
+        : this(connection)
+    {
+        FixedSource = fixedSource;
+        Heading = heading;
+        SelectedSource = fixedSource;
+    }
+
+    /// <summary>
+    /// Gets the one part this page shows, or null when the user picks the part.
+    /// </summary>
+    public string? FixedSource { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the part picker is shown.
+    /// </summary>
+    public bool ShowSourcePicker => FixedSource == null;
+
+    /// <summary>
+    /// Gets the page heading.
+    /// </summary>
+    public string Heading { get; } = "Telemetry";
+
+    /// <summary>
     /// Gets the names of the parts that report.
     /// </summary>
     public ObservableCollection<string> Sources { get; } = new ObservableCollection<string>();
@@ -90,9 +122,15 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// </summary>
     public ObservableCollection<TelemetryLogRow> LogRows { get; } = new ObservableCollection<TelemetryLogRow>();
 
+    /// <summary>
+    /// Gets a value indicating whether the page has stopped asking the server (its tab was closed).
+    /// </summary>
+    public bool IsStopped { get; private set; }
+
     /// <inheritdoc/>
     public void Dispose()
     {
+        IsStopped = true;
         _timer.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -208,6 +246,20 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <param name="sources">The parts the server lists.</param>
     private void SyncSources(List<TelemetrySourceDto> sources)
     {
+        // A module's monitor stays on its own part, even while the server does not list it (module off).
+        if (FixedSource != null)
+        {
+            Message = string.Empty;
+            for (int i = 0; i < sources.Count; i++)
+            {
+                if (sources[i].Name == FixedSource)
+                    return;
+            }
+
+            Message = "This module is not running, so it reports nothing.";
+            return;
+        }
+
         bool same = sources.Count == Sources.Count;
         for (int i = 0; same && i < sources.Count; i++)
         {
