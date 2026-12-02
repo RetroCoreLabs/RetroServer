@@ -10,7 +10,7 @@
     <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiAccentBrush}"
             BorderThickness="2" CornerRadius="6" Padding="16">
         <StackPanel Spacing="8">
-            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource UiWarningBrush}"/>
+            <TextBlock Classes="section" Text="{Binding Title}" Foreground="{DynamicResource UiWarningBrush}"/>
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <Button Content="⬆ Up" Command="{Binding UpCommand}"
                         Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
@@ -26,7 +26,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
                             <TextBlock Text="{Binding Icon}" Margin="0,0,8,0"/>
                             <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBlock Grid.Column="2" Text="{Binding Details}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"
+                            <TextBlock Grid.Column="2" Text="{Binding Details}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"
                                        Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         </Grid>
                     </DataTemplate>
@@ -47,7 +47,7 @@
             <!-- The allowed top folders: nothing outside them can be browsed. -->
             <Expander Header="Allowed top folders" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="6">
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"
                                Text="The picker only shows what is under these folders on the server computer, so an administrator login cannot list every file there."/>
                     <ItemsControl ItemsSource="{Binding Roots}">
                         <ItemsControl.ItemTemplate>

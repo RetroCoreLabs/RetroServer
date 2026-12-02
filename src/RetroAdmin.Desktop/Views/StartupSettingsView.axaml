@@ -6,10 +6,9 @@
 
     <!-- RetroServer's appsettings.json. A save keeps every key this page does not show. -->
     <StackPanel Spacing="10">
-        <TextBlock Text="Start-up File" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
+        <TextBlock Classes="heading" Text="Start-up File"/>
 
-        <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1" CornerRadius="4" Padding="12">
+        <Border Classes="card">
             <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto">
                     <TextBlock Grid.Row="0" Text="File" Foreground="{DynamicResource UiTextSecondaryBrush}"/>

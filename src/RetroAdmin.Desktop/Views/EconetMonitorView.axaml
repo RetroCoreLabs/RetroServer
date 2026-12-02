@@ -10,96 +10,58 @@
 
     <ScrollViewer>
         <StackPanel Spacing="20">
-            <TextBlock Text="Econet File Server Monitor"
-                       FontSize="24"
-                       FontWeight="Bold"
-                       Foreground="{DynamicResource UiSuccessBrush}"/>
+            <TextBlock Classes="heading" Text="Econet File Server Monitor"/>
 
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="15">
-                <Border Grid.Column="0"
-                        Background="{DynamicResource UiRaisedBrush}"
-                        BorderBrush="{DynamicResource UiLineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="15">
+                <Border Classes="card" Grid.Column="0">
                     <StackPanel>
                         <TextBlock Text="Active Sessions"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
-                                   FontSize="12"/>
-                        <TextBlock Text="{Binding ActiveSessions}"
-                                   Foreground="{DynamicResource UiSuccessBrush}"
-                                   FontSize="32"
-                                   FontWeight="Bold"/>
+                                   FontSize="13"/>
+                        <TextBlock Classes="big" Text="{Binding ActiveSessions}"
+                                   Foreground="{DynamicResource UiSuccessBrush}"/>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="1"
-                        Background="{DynamicResource UiRaisedBrush}"
-                        BorderBrush="{DynamicResource UiLineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="15">
+                <Border Classes="card" Grid.Column="1">
                     <StackPanel>
                         <TextBlock Text="Total Requests"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
-                                   FontSize="12"/>
-                        <TextBlock Text="{Binding TotalRequests}"
-                                   Foreground="{DynamicResource UiWarningBrush}"
-                                   FontSize="32"
-                                   FontWeight="Bold"/>
+                                   FontSize="13"/>
+                        <TextBlock Classes="big" Text="{Binding TotalRequests}"
+                                   Foreground="{DynamicResource UiWarningBrush}"/>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2"
-                        Background="{DynamicResource UiRaisedBrush}"
-                        BorderBrush="{DynamicResource UiLineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="15">
+                <Border Classes="card" Grid.Column="2">
                     <StackPanel>
                         <TextBlock Text="Bytes Transferred"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
-                                   FontSize="12"/>
-                        <TextBlock Text="{Binding BytesTransferred}"
-                                   Foreground="{DynamicResource UiAccentBrush}"
-                                   FontSize="32"
-                                   FontWeight="Bold"/>
+                                   FontSize="13"/>
+                        <TextBlock Classes="big" Text="{Binding BytesTransferred}"
+                                   Foreground="{DynamicResource UiAccentBrush}"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
-                <Border Grid.Column="0"
-                        Background="{DynamicResource UiRaisedBrush}"
-                        BorderBrush="{DynamicResource UiLineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="15">
+                <Border Classes="card" Grid.Column="0">
                     <StackPanel>
                         <TextBlock Text="Server Station"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
-                                   FontSize="12"/>
-                        <TextBlock Text="{Binding ServerAddress}"
-                                   Foreground="{DynamicResource UiWarningBrush}"
-                                   FontSize="32"
-                                   FontWeight="Bold"/>
+                                   FontSize="13"/>
+                        <TextBlock Classes="big" Text="{Binding ServerAddress}"
+                                   Foreground="{DynamicResource UiWarningBrush}"/>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="1"
-                        Background="{DynamicResource UiRaisedBrush}"
-                        BorderBrush="{DynamicResource UiLineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="15">
+                <Border Classes="card" Grid.Column="1">
                     <StackPanel>
                         <TextBlock Text="AUN UDP Port"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
-                                   FontSize="12"/>
-                        <TextBlock Text="{Binding UdpPort}"
-                                   Foreground="{DynamicResource UiAccentBrush}"
-                                   FontSize="32"
-                                   FontWeight="Bold"/>
+                                   FontSize="13"/>
+                        <TextBlock Classes="big" Text="{Binding UdpPort}"
+                                   Foreground="{DynamicResource UiAccentBrush}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -118,64 +80,40 @@
                 </ComboBox>
             </StackPanel>
 
-            <Border Background="{DynamicResource UiRaisedBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15">
+            <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Requests Over Time"
-                               Foreground="{DynamicResource UiTextBrush}"
-                               FontSize="16"
-                               FontWeight="Bold"/>
+                    <TextBlock Classes="section" Text="Requests Over Time"
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <lvc:CartesianChart Series="{Binding RequestsSeries}"
                                         Height="200"
                                         Background="{DynamicResource UiWindowBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource UiRaisedBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15">
+            <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Data Transfer (MB)"
-                               Foreground="{DynamicResource UiTextBrush}"
-                               FontSize="16"
-                               FontWeight="Bold"/>
+                    <TextBlock Classes="section" Text="Data Transfer (MB)"
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <lvc:CartesianChart Series="{Binding BytesSeries}"
                                         Height="200"
                                         Background="{DynamicResource UiWindowBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource UiRaisedBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15">
+            <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Files Transferred"
-                               Foreground="{DynamicResource UiTextBrush}"
-                               FontSize="16"
-                               FontWeight="Bold"/>
+                    <TextBlock Classes="section" Text="Files Transferred"
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <lvc:CartesianChart Series="{Binding FilesSeries}"
                                         Height="200"
                                         Background="{DynamicResource UiWindowBrush}"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource UiRaisedBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15">
+            <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Logged-In Stations"
-                               Foreground="{DynamicResource UiTextBrush}"
-                               FontSize="16"
-                               FontWeight="Bold"/>
+                    <TextBlock Classes="section" Text="Logged-In Stations"
+                               Foreground="{DynamicResource UiTextBrush}"/>
 
                     <DataGrid ItemsSource="{Binding Sessions}"
                               IsReadOnly="True"
@@ -208,16 +146,10 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource UiRaisedBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15">
+            <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Recent Commands (last 30)"
-                               Foreground="{DynamicResource UiTextBrush}"
-                               FontSize="16"
-                               FontWeight="Bold"/>
+                    <TextBlock Classes="section" Text="Recent Commands (last 30)"
+                               Foreground="{DynamicResource UiTextBrush}"/>
                     <TextBlock Text="Request received shows bytes from the client. Server reply shows what we sent back."
                                Foreground="{DynamicResource UiTextSecondaryBrush}"
                                FontSize="11"
@@ -260,16 +192,10 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource UiRaisedBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15">
+            <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Recent File Transfers (last 10)"
-                               Foreground="{DynamicResource UiTextBrush}"
-                               FontSize="16"
-                               FontWeight="Bold"/>
+                    <TextBlock Classes="section" Text="Recent File Transfers (last 10)"
+                               Foreground="{DynamicResource UiTextBrush}"/>
 
                     <DataGrid ItemsSource="{Binding RecentTransfers}"
                               IsReadOnly="True"

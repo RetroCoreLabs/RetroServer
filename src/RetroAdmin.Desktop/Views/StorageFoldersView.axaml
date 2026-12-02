@@ -8,35 +8,16 @@
 
     <!-- Who sees what on each storage: home, public and other folders, and the default user (RetroIO api/v1/storage-folders).
          The grey help text under each field is the server's own description of it. -->
-    <UserControl.Styles>
-        <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="16"/>
-        </Style>
-        <Style Selector="TextBlock.CardTitle">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.Help">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
-        </Style>
-    </UserControl.Styles>
 
     <ScrollViewer>
         <StackPanel Spacing="14" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Who sees what" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
-            <TextBlock Classes="Help" FontSize="13" Text="{Binding PageHelp}"/>
+            <TextBlock Classes="heading" Text="Who sees what"/>
+            <TextBlock Classes="help" FontSize="13" Text="{Binding PageHelp}"/>
 
             <!-- Which storage -->
-            <Border Classes="Card">
+            <Border Classes="card">
                 <StackPanel Spacing="8">
-                    <TextBlock Classes="CardTitle" Text="Storage"/>
+                    <TextBlock Classes="section" Text="Storage"/>
                     <ComboBox ItemsSource="{Binding Storages}" SelectedItem="{Binding SelectedStorage}" MinWidth="300">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="c:StorageFolderStorageDto">
@@ -44,7 +25,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBlock Classes="Help" Text="{Binding StorageInfo}"/>
+                    <TextBlock Classes="help" Text="{Binding StorageInfo}"/>
                 </StackPanel>
             </Border>
 
@@ -54,12 +35,12 @@
                            Text="This is a COSMOS file server pack. Its folders are fixed by the file server: every user's folder is the pack folder and the user name. Only Check rights can be changed here; it turns the pack's security on or off."/>
 
                 <!-- The shared storage's one root folder and the move into its layout (RetroIO bd58fbb, 0e95da6). -->
-                <Border Classes="Card" IsVisible="{Binding IsSharedStorage}">
+                <Border Classes="card" IsVisible="{Binding IsSharedStorage}">
                     <StackPanel Spacing="10">
-                        <TextBlock Classes="CardTitle" Text="One root folder for every file server"/>
+                        <TextBlock Classes="section" Text="One root folder for every file server"/>
                         <TextBox Text="{Binding Root}" Watermark="empty = each server keeps its own folder"/>
-                        <TextBlock Classes="Help" Text="{Binding RootHelp}"/>
-                        <TextBlock Classes="Help" Text="To bring existing files over: press Dry run to see every move, then Move files. Nothing is overwritten, disk images are not touched, and the shared Econet USER folder stays. Save, then restart the server."/>
+                        <TextBlock Classes="help" Text="{Binding RootHelp}"/>
+                        <TextBlock Classes="help" Text="To bring existing files over: press Dry run to see every move, then Move files. Nothing is overwritten, disk images are not touched, and the shared Econet USER folder stays. Save, then restart the server."/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="Dry run" Command="{Binding PreviewLayoutMoveCommand}"
                                     Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
@@ -74,7 +55,7 @@
                                         <TextBlock FontFamily="Consolas,Menlo,monospace" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}">
                                             <Run Text="{Binding Server}"/><Run Text=": "/><Run Text="{Binding From}"/><Run Text=" -> "/><Run Text="{Binding To}"/>
                                         </TextBlock>
-                                        <TextBlock Text="{Binding NotMovedBecause}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiWarningBrush}"/>
+                                        <TextBlock Text="{Binding NotMovedBecause}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiWarningBrush}"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -83,27 +64,27 @@
                 </Border>
 
                 <!-- Home and public -->
-                <Border Classes="Card">
+                <Border Classes="card">
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
-                        <TextBlock Classes="CardTitle" Text="Every user's own folder"/>
+                        <TextBlock Classes="section" Text="Every user's own folder"/>
                         <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
                         <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"/>
-                        <TextBlock Classes="Help" Text="{Binding HomeFolderHelp}"/>
+                        <TextBlock Classes="help" Text="{Binding HomeFolderHelp}"/>
 
                         <Separator Margin="0,6"/>
 
-                        <TextBlock Classes="CardTitle" Text="Folder everyone sees"/>
+                        <TextBlock Classes="section" Text="Folder everyone sees"/>
                         <TextBox Text="{Binding PublicFolder}" Watermark="public"/>
-                        <TextBlock Classes="Help" Text="{Binding PublicFolderHelp}"/>
+                        <TextBlock Classes="help" Text="{Binding PublicFolderHelp}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Other folders -->
-                <Border Classes="Card">
+                <Border Classes="card">
                     <StackPanel Spacing="10">
-                        <TextBlock Classes="CardTitle" Text="Other folders to show"/>
+                        <TextBlock Classes="section" Text="Other folders to show"/>
                         <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
-                        <TextBlock Classes="Help" Text="{Binding MappedFoldersHelp}"/>
+                        <TextBlock Classes="help" Text="{Binding MappedFoldersHelp}"/>
                         <Grid ColumnDefinitions="*,2*,Auto" Margin="0,4,0,0">
                             <TextBlock Grid.Column="0" Text="Name users see" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"
                                        ToolTip.Tip="{Binding MappedNameHelp}"/>
@@ -131,21 +112,21 @@
                 </Border>
 
                 <!-- Rights check -->
-                <Border Classes="Card">
+                <Border Classes="card">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="CardTitle" Text="Rights on files and folders"/>
+                        <TextBlock Classes="section" Text="Rights on files and folders"/>
                         <CheckBox Content="Check rights on this storage" IsChecked="{Binding CheckRights}" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBlock Classes="Help" Text="{Binding CheckRightsHelp}"/>
-                        <TextBlock Classes="Help" Text="See and change the rights of each file and folder on the Files and Rights page."/>
+                        <TextBlock Classes="help" Text="{Binding CheckRightsHelp}"/>
+                        <TextBlock Classes="help" Text="See and change the rights of each file and folder on the Files and Rights page."/>
                     </StackPanel>
                 </Border>
 
                 <!-- Default user -->
-                <Border Classes="Card">
+                <Border Classes="card">
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
-                        <TextBlock Classes="CardTitle" Text="Machines that give no user name"/>
+                        <TextBlock Classes="section" Text="Machines that give no user name"/>
                         <TextBox Text="{Binding DefaultUser}" Watermark="guest"/>
-                        <TextBlock Classes="Help" Text="{Binding DefaultUserHelp}"/>
+                        <TextBlock Classes="help" Text="{Binding DefaultUserHelp}"/>
                         <TextBlock Text="Their groups" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
                         <ItemsControl ItemsSource="{Binding DefaultUserGroups}">
                             <ItemsControl.ItemsPanel>
@@ -160,7 +141,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="Help" Text="{Binding DefaultUserGroupsHelp}"/>
+                        <TextBlock Classes="help" Text="{Binding DefaultUserGroupsHelp}"/>
                     </StackPanel>
                 </Border>
 

@@ -9,20 +9,11 @@
              x:DataType="vm:UsersViewModel">
 
     <StackPanel Spacing="20">
-        <TextBlock Text="Users &amp; Groups"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   Foreground="{DynamicResource UiSuccessBrush}"/>
+        <TextBlock Classes="heading" Text="Users &amp; Groups"/>
 
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Create New User"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Create New User"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Username"
@@ -114,15 +105,9 @@
             </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Users"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Users"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <DataGrid ItemsSource="{Binding Users}"
@@ -289,15 +274,9 @@
             </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Create New Group"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Create New Group"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Group Name"
@@ -310,9 +289,7 @@
                         Background="{DynamicResource UiSuccessBrush}"
                         Foreground="{DynamicResource UiWindowBrush}"/>
 
-                <TextBlock Text="Groups"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Groups"
                            Foreground="{DynamicResource UiTextBrush}"
                            Margin="0,10,0,0"/>
 

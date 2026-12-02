@@ -6,10 +6,9 @@
 
     <!-- Every key of security-config.json: traffic limits and the audit log. Read at start. -->
     <StackPanel Spacing="10">
-        <TextBlock Text="Limits and Audit" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
+        <TextBlock Classes="heading" Text="Limits and Audit"/>
 
-        <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1" CornerRadius="4" Padding="12">
+        <Border Classes="card">
             <StackPanel Spacing="6">
                 <TextBlock Text="Traffic limits (take effect when RetroServer restarts; an empty box means no limit)" FontWeight="Bold"
                            TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>

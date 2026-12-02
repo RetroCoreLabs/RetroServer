@@ -6,10 +6,9 @@
 
     <!-- Every key of xmsgnode-config.json: RetroServer as an XMSG machine of its own. Read at start. -->
     <StackPanel Spacing="10">
-        <TextBlock Text="XMSG Node" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
+        <TextBlock Classes="heading" Text="XMSG Node"/>
 
-        <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1" CornerRadius="4" Padding="12">
+        <Border Classes="card">
             <StackPanel Spacing="6">
                 <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
                 <CheckBox Content="Run the node" IsChecked="{Binding Enabled}" Foreground="{DynamicResource UiTextBrush}"/>
@@ -35,7 +34,7 @@
                             <TextBox Text="{Binding SerialPort}" Watermark="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
                             <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" ToolTip.Tip="Bits per second."/>
                         </StackPanel>
-                        <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     </StackPanel>
                     <TextBlock Grid.Row="3" Text="Program listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ProgramBindAddress}" Margin="0,2" ToolTip.Tip="Where XMSG programs (chat and others) connect. 127.0.0.1 = this computer only."/>

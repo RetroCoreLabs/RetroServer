@@ -8,23 +8,14 @@
              x:DataType="vm:FirewallViewModel">
 
     <StackPanel Spacing="20">
-        <TextBlock Text="Firewall Configuration"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   Foreground="{DynamicResource UiSuccessBrush}"/>
+        <TextBlock Classes="heading" Text="Firewall Configuration"/>
 
         <TextBlock Text="{Binding Status}" Foreground="{DynamicResource UiTextBrush}"/>
 
         <!-- Settings: every field of firewall-config.json except the rules -->
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Settings"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Settings"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <CheckBox IsChecked="{Binding FirewallEnabled}"
@@ -79,15 +70,9 @@
         </Border>
 
         <!-- Add Rule -->
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Add Firewall Rule"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Add Firewall Rule"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Rule Name"
@@ -121,15 +106,9 @@
         </Border>
 
         <!-- Rules List -->
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Firewall Rules"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Firewall Rules"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <DataGrid ItemsSource="{Binding Rules}"

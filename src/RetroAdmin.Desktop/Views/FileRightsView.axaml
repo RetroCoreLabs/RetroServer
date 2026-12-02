@@ -8,23 +8,6 @@
     <!-- Browse a storage and see or change the owner, the owner/friend/other rights and the lock of any entry (RetroIO api/v1/rights),
          and the owner's friend list (api/v1/users/{id}/friends). The grey help text is the server's own description. -->
     <UserControl.Styles>
-        <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="16"/>
-        </Style>
-        <Style Selector="TextBlock.CardTitle">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource UiWarningBrush}"/>
-        </Style>
-        <Style Selector="TextBlock.Help">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
-        </Style>
         <Style Selector="TextBlock.Head">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -43,13 +26,13 @@
 
     <ScrollViewer>
         <StackPanel Spacing="14">
-            <TextBlock Text="Files and Rights" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource UiSuccessBrush}"/>
-            <TextBlock Classes="Help" FontSize="13" Text="{Binding LettersHelp}" MaxWidth="1000" HorizontalAlignment="Left"/>
+            <TextBlock Classes="heading" Text="Files and Rights"/>
+            <TextBlock Classes="help" FontSize="13" Text="{Binding LettersHelp}" MaxWidth="1000" HorizontalAlignment="Left"/>
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiWarningBrush}"/>
 
             <Grid ColumnDefinitions="*,16,*">
                 <!-- Browser -->
-                <Border Classes="Card" Grid.Column="0" VerticalAlignment="Top">
+                <Border Classes="card" Grid.Column="0" VerticalAlignment="Top">
                     <StackPanel Spacing="8">
                         <ComboBox ItemsSource="{Binding Storages}" SelectedItem="{Binding SelectedStorage}" HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
@@ -60,7 +43,7 @@
                         </ComboBox>
                         <CheckBox Content="Check rights on this storage" IsChecked="{Binding CheckingRights}"
                                   Command="{Binding SetCheckRightsCommand}" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBlock Classes="Help" Text="{Binding CheckingText}"/>
+                        <TextBlock Classes="help" Text="{Binding CheckingText}"/>
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <Button Classes="Plain" Content="⬆ Up" Command="{Binding UpCommand}"/>
                             <TextBlock Grid.Column="1" Text="{Binding PathText}" VerticalAlignment="Center" Margin="10,0"
@@ -73,9 +56,9 @@
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" Background="Transparent">
                                         <TextBlock Text="{Binding Icon}" Margin="0,0,8,0"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource UiTextBrush}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding OwnerText}" FontSize="12" Margin="10,0" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="2" Text="{Binding OwnerText}" FontSize="13" Margin="10,0" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                                        <TextBlock Grid.Column="3" Text="{Binding Summary}" FontSize="12" VerticalAlignment="Center"
+                                        <TextBlock Grid.Column="3" Text="{Binding Summary}" FontSize="13" VerticalAlignment="Center"
                                                    FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
                                     </Grid>
                                 </DataTemplate>
@@ -83,17 +66,17 @@
                         </ListBox>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Classes="Plain" Content="Open folder" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedEntry}"/>
-                            <TextBlock Classes="Help" VerticalAlignment="Center" Text="Rights read owner / friends / everybody else; L means locked."/>
+                            <TextBlock Classes="help" VerticalAlignment="Center" Text="Rights read owner / friends / everybody else; L means locked."/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Rights of the chosen entry -->
                 <StackPanel Grid.Column="2" Spacing="14" IsVisible="{Binding HasEntry}">
-                    <Border Classes="Card">
+                    <Border Classes="card">
                         <StackPanel Spacing="10">
-                            <TextBlock Classes="CardTitle" Text="{Binding SelectedEntry.Name, FallbackValue=''}"/>
-                            <TextBlock Classes="Help" Text="{Binding SourceText}"/>
+                            <TextBlock Classes="section" Text="{Binding SelectedEntry.Name, FallbackValue=''}"/>
+                            <TextBlock Classes="help" Text="{Binding SourceText}"/>
                             <!-- How rights work here: Norsk Data (one level) or owner, everybody else and grants (added up). -->
                             <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"
                                        ToolTip.Tip="{Binding ModelHelp}"/>
@@ -102,7 +85,7 @@
                                 <TextBlock Text="Owner" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource UiTextBrush}"/>
                                 <TextBox Grid.Column="1" Text="{Binding Owner}" Watermark="no owner"/>
                             </Grid>
-                            <TextBlock Classes="Help" Text="{Binding OwnerHelp}"/>
+                            <TextBlock Classes="help" Text="{Binding OwnerHelp}"/>
 
                             <Grid ColumnDefinitions="140,70,70,70,70,70" Margin="0,6,0,0">
                                 <TextBlock Grid.Column="1" Classes="Head" Text="Read"/>
@@ -125,10 +108,10 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Classes="Help" Text="{Binding FriendLevelHelp}"/>
+                            <TextBlock Classes="help" Text="{Binding FriendLevelHelp}"/>
 
                             <CheckBox Content="Locked" IsChecked="{Binding Locked}" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBlock Classes="Help" Text="{Binding LockedHelp}"/>
+                            <TextBlock Classes="help" Text="{Binding LockedHelp}"/>
 
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Classes="Main accent" Content="Save rights" Command="{Binding SaveRightsCommand}"/>
@@ -138,10 +121,10 @@
                     </Border>
 
                     <!-- Extra grants: only where the storage is not Norsk Data. Saved with "Save rights". -->
-                    <Border Classes="Card" IsVisible="{Binding HasGrants}">
+                    <Border Classes="card" IsVisible="{Binding HasGrants}">
                         <StackPanel Spacing="8">
-                            <TextBlock Classes="CardTitle" Text="Rights for named users and groups"/>
-                            <TextBlock Classes="Help" Text="{Binding GrantsHelp}"/>
+                            <TextBlock Classes="section" Text="Rights for named users and groups"/>
+                            <TextBlock Classes="help" Text="{Binding GrantsHelp}"/>
                             <Grid ColumnDefinitions="140,70,70,70,70,70,Auto">
                                 <TextBlock Grid.Column="1" Classes="Head" Text="Read"/>
                                 <TextBlock Grid.Column="2" Classes="Head" Text="Write"/>
@@ -177,15 +160,15 @@
                                 </ComboBox>
                                 <Button Grid.Column="1" Classes="Plain" Content="Add" Margin="8,0,0,0" Command="{Binding AddGrantCommand}"/>
                             </Grid>
-                            <TextBlock Classes="Help" Text="Press Save rights above to keep the grants."/>
+                            <TextBlock Classes="help" Text="Press Save rights above to keep the grants."/>
                         </StackPanel>
                     </Border>
 
                     <!-- The owner's friends -->
-                    <Border Classes="Card" IsVisible="{Binding HasOwnerUser}">
+                    <Border Classes="card" IsVisible="{Binding HasOwnerUser}">
                         <StackPanel Spacing="8">
-                            <TextBlock Classes="CardTitle" Text="{Binding OwnerFriendsTitle}"/>
-                            <TextBlock Classes="Help" Text="{Binding FriendsHelp}"/>
+                            <TextBlock Classes="section" Text="{Binding OwnerFriendsTitle}"/>
+                            <TextBlock Classes="help" Text="{Binding FriendsHelp}"/>
                             <ItemsControl ItemsSource="{Binding Friends}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:FriendRow">

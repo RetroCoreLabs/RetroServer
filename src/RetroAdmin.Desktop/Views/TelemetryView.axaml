@@ -11,16 +11,13 @@
          Left: the parts that report. Right, top: the chosen part's metrics. Right, bottom: its log. -->
     <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="220,*">
 
-        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Telemetry" FontSize="24" FontWeight="Bold"
-                   Foreground="{DynamicResource UiSuccessBrush}" Margin="0,0,0,10"/>
+        <TextBlock Classes="heading" Grid.Row="0" Grid.ColumnSpan="2" Text="Telemetry" Margin="0,0,0,10"/>
 
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,0,0,6"
                    Foreground="{DynamicResource UiWarningBrush}"
                    IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-        <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource UiPanelBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="1"
-                CornerRadius="4" Padding="6" Margin="0,0,10,0">
+        <Border Classes="card" Grid.Row="2" Grid.Column="0" Margin="0,0,10,0">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Parts" FontWeight="Bold" Margin="4,0,0,6"
                            Foreground="{DynamicResource UiWarningBrush}"/>

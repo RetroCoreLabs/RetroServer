@@ -8,20 +8,11 @@
              x:DataType="vm:SettingsViewModel">
 
     <StackPanel Spacing="20">
-        <TextBlock Text="Server Settings"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   Foreground="{DynamicResource UiSuccessBrush}"/>
+        <TextBlock Classes="heading" Text="Server Settings"/>
 
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="TNFS Configuration"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="TNFS Configuration"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBlock Text="Root Directory:"
@@ -101,15 +92,9 @@
             </StackPanel>
         </Border>
 
-        <Border Background="{DynamicResource UiRaisedBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="20">
+        <Border Classes="card">
             <StackPanel Spacing="10">
-                <TextBlock Text="Econet Configuration"
-                           FontSize="16"
-                           FontWeight="Bold"
+                <TextBlock Classes="section" Text="Econet Configuration"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBlock Text="Root Directory:"

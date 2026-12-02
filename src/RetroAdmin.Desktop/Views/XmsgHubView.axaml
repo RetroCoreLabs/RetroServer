@@ -11,14 +11,11 @@
          Top: state and settings. Middle: members and the hub's own log. Bottom: the frames it carried. -->
     <Grid RowDefinitions="Auto,Auto,Auto,*" VerticalAlignment="Stretch">
 
-        <TextBlock Grid.Row="0" Text="XMSG Ethernet Hub" FontSize="24" FontWeight="Bold"
-                   Foreground="{DynamicResource UiSuccessBrush}" Margin="0,0,0,10"/>
+        <TextBlock Classes="heading" Grid.Row="0" Text="XMSG Ethernet Hub" Margin="0,0,0,10"/>
 
         <!-- State and settings -->
         <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,0,0,10">
-            <Border Grid.Column="0" Background="{DynamicResource UiPanelBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="1"
-                    CornerRadius="4" Padding="12" Margin="0,0,10,0">
+            <Border Classes="card" Grid.Column="0" Margin="0,0,10,0">
                 <StackPanel Spacing="6">
                     <TextBlock Text="State" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
                     <TextBlock Foreground="{DynamicResource UiTextBrush}">
@@ -36,9 +33,7 @@
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="1" Background="{DynamicResource UiPanelBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="1"
-                    CornerRadius="4" Padding="12">
+            <Border Classes="card" Grid.Column="1">
                 <StackPanel Spacing="6">
                     <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold"
                                Foreground="{DynamicResource UiWarningBrush}"/>
@@ -124,8 +119,7 @@
                 </DataGrid.Columns>
             </DataGrid>
 
-            <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource UiPanelBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="1" CornerRadius="4" Padding="8">
+            <Border Classes="card" Grid.Row="1" Grid.Column="1">
                 <ScrollViewer>
                     <SelectableTextBlock Text="{Binding SelectedFrame.HexDump, FallbackValue='Select a frame to see its bytes.'}"
                                          FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
