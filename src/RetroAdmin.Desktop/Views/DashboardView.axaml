@@ -3,40 +3,51 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:rf="using:RetroFrame.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="RetroAdmin.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
 
-    <!-- The all-up monitor: the server managed, then one card per module with its state and a way to its monitor. -->
-    <StackPanel Spacing="16">
-        <TextBlock Classes="heading" Text="Overview"/>
-        <TextBlock Classes="help" Text="{Binding ServerInfo}"/>
+    <!-- The all-up monitor: the server managed, then one card per module with its icon, state, one live figure and
+         a way to its monitor and settings. A module that is off has one button, to the page that turns it on. -->
+    <ScrollViewer>
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="heading" Text="Overview"/>
+                <TextBlock Classes="help" Text="{Binding ServerInfo}"/>
+                <TextBlock Classes="help" x:Name="RunningSummary" Text="{Binding Summary}"/>
+            </StackPanel>
 
-        <ItemsControl ItemsSource="{Binding Cards}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel ItemWidth="300" ItemHeight="120"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:OverviewCard">
-                    <Border Classes="card" Margin="0,0,12,12">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Content="Monitor"
-                                    Command="{Binding OpenMonitorCommand}" IsVisible="{Binding HasMonitor}"
-                                    IsEnabled="{Binding Module.SavedEnabled}"/>
-                            <StackPanel Spacing="4">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Classes="status-dot" Classes.on="{Binding IsReporting}"
-                                             VerticalAlignment="Center"/>
-                                    <TextBlock Classes="section" Text="{Binding Module.Name}"/>
+            <ItemsControl ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel ItemWidth="340" ItemHeight="156"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OverviewCard">
+                        <Border Classes="card" Margin="0,0,12,12">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Monitor" Command="{Binding OpenMonitorCommand}" IsVisible="{Binding ShowMonitor}"/>
+                                    <Button Content="Settings" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding ShowSettings}"/>
+                                    <Button Content="Turn on..." Command="{Binding TurnOnCommand}" IsVisible="{Binding IsOff}"/>
                                 </StackPanel>
-                                <TextBlock Classes="help" Text="{Binding State}"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <rf:ItemTile Kind="{Binding Kind}"/>
+                                        <TextBlock Grid.Column="1" Classes="section" Text="{Binding Module.Name}" VerticalAlignment="Center"/>
+                                        <Ellipse Grid.Column="2" Classes="status-dot" Classes.on="{Binding IsOn}" Classes.warning="{Binding IsWarning}"/>
+                                    </Grid>
+                                    <TextBlock Classes="help" Text="{Binding State}"/>
+                                    <TextBlock Text="{Binding Figure}" IsVisible="{Binding HasFigure}" FontFamily="{DynamicResource UiMonoFont}" FontSize="11"
+                                               Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

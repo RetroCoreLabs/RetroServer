@@ -26,7 +26,7 @@ using SkiaSharp;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
-public partial class EconetMonitorViewModel : ViewModelBase
+public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
 {
     private const int ActivityDisplayCount = 30;
 
@@ -141,6 +141,17 @@ public partial class EconetMonitorViewModel : ViewModelBase
             ServerAddress = $"{settings.Data.Net}.{settings.Data.Station}";
             UdpPort = settings.Data.UdpPort;
         });
+    }
+
+    /// <summary>
+    /// Stops asking the server: the module's tab closed.
+    /// </summary>
+    public void Dispose()
+    {
+        _updateTimer.Dispose();
+        _history.StatisticsUpdated -= OnStatisticsUpdated;
+        _history.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>Polls the server for counters, sessions and recent activity.</summary>

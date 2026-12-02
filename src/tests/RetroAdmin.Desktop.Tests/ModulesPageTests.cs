@@ -58,8 +58,8 @@ public class ModulesPageTests
         {
             shell.OnModulesSaved(new[] { ModulesViewModel.Tnfs });
             Dispatcher.UIThread.RunJobs();
-            Assert.That(IsShown(window, "TnfsSettings"), Is.True, "TNFS is on: its entries show");
-            Assert.That(IsShown(window, "EconetSettings"), Is.False, "Econet is off: no entries");
+            Assert.That(IsShown(window, "Module.TNFS"), Is.True, "TNFS is on: its entries show");
+            Assert.That(IsShown(window, "Module.Econet"), Is.False, "Econet is off: no entries");
             Assert.That(IsShown(window, "Users"), Is.True, "Server pages always show");
 
             PageTabs tabs = window.FindControl<PageTabs>("Tabs")!;
@@ -69,7 +69,7 @@ public class ModulesPageTests
 
             shell.OnModulesSaved(new string[0]);
             Dispatcher.UIThread.RunJobs();
-            Assert.That(IsShown(window, "TnfsSettings"), Is.False, "TNFS switched off: its entries go");
+            Assert.That(IsShown(window, "Module.TNFS"), Is.False, "TNFS switched off: its entries go");
             Assert.That(tabs.Count, Is.EqualTo(2), "TNFS switched off: its tab closes, Overview and Users stay");
         }
         finally
@@ -100,7 +100,7 @@ public class ModulesPageTests
             Dispatcher.UIThread.RunJobs();
             Assert.That(monitor.IsStopped, Is.False, "Picking another tab and back must not stop the page");
 
-            window.FindControl<PageTabs>("Tabs")!.Close("DriveWireMonitor");
+            window.FindControl<PageTabs>("Tabs")!.Close("Module.DriveWire");
             Assert.That(monitor.IsStopped, Is.True, "A closed monitor tab must stop asking the server");
         }
         finally
@@ -127,7 +127,7 @@ public class ModulesPageTests
             shell.NavigateCommand.Execute("XmsgNode");
             Assert.That(shell.CurrentView, Is.SameAs(cosmos.Node));
 
-            window.FindControl<PageTabs>("Tabs")!.Close("XmsgNode");
+            window.FindControl<PageTabs>("Tabs")!.Close("Module.XmsgNode");
             shell.NavigateCommand.Execute("XmsgNode");
             Assert.That(shell.CurrentView, Is.SameAs(cosmos.Node), "Reopening the node tab must not make a second copy");
         }

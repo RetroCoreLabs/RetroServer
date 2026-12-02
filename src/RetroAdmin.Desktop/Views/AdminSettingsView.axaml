@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:rf="using:RetroFrame.Avalonia.Controls"
              xmlns:th="using:RetroFrame.Avalonia.Themes"
              x:Class="RetroAdmin.Desktop.Views.AdminSettingsView"
              x:DataType="vm:AdminSettingsViewModel">
@@ -25,7 +26,7 @@
         </Border>
 
         <Border Classes="card">
-            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
                 <TextBlock Grid.Row="0" Text="Theme" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="220">
                     <ComboBox.ItemTemplate>
@@ -34,7 +35,8 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Grid.Row="1" Grid.Column="1" Classes="help" Text="Applies at once and is remembered."/>
+                <rf:ColouredIconsCheckBox Grid.Row="1" Grid.Column="1"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Classes="help" Text="Both apply at once and are remembered."/>
             </Grid>
         </Border>
 

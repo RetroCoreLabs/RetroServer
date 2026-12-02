@@ -50,6 +50,12 @@ public class EveryPagePictureTests
         });
         MainWindowViewModel shell = new MainWindowViewModel(connection);
         MainWindow window = new MainWindow { DataContext = shell, Width = 1400, Height = 900 };
+
+        // Every module but one on, so the side panel and Overview show rows, states and an off card.
+        shell.OnModulesSaved(new[] { ModulesViewModel.Tnfs, ModulesViewModel.Econet, ModulesViewModel.XmsgHub, ModulesViewModel.XmsgNode, ModulesViewModel.CosmosFileServer, ModulesViewModel.DialUp });
+        for (int i = 0; i < shell.Overview.Cards.Count; i++)
+            shell.Overview.Cards[i].Module.Read(shell.Overview.Cards[i].Module.Key != ModulesViewModel.DriveWire);
+        shell.TnfsCard.Mark(new List<RetroIO.Management.Contracts.TelemetrySourceDto> { new() { Name = "RetroIO.Tnfs" } }, new List<RetroIO.Management.Contracts.MetricDto> { new() { Name = "retroio.tnfs.requests", Value = 1234 } });
         window.Show();
         string folder = Path.Combine(TestContext.CurrentContext.WorkDirectory, "all-pages");
         Directory.CreateDirectory(folder);

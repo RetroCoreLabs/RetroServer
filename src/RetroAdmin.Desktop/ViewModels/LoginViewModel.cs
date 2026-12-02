@@ -29,6 +29,9 @@ public partial class LoginViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
+    // False only while switching server, until the first Connect: no server was looked for, so none is missing.
+    private bool _asked = true;
+
     /// <summary>Address being connected to.</summary>
     [ObservableProperty]
     private string _address = string.Empty;
@@ -53,7 +56,7 @@ public partial class LoginViewModel : ViewModelBase
     /// stop following whichever is live.
     /// </remarks>
     public bool IsProblem => IsSignInRefused
-                             || State is Reachability.NoServer
+                             || _asked && State is Reachability.NoServer
                                    or Reachability.NotRetroFs
                                    or Reachability.CertificateRejected;
 
@@ -61,7 +64,7 @@ public partial class LoginViewModel : ViewModelBase
     public bool IsFound => !IsSignInRefused && (State is Reachability.NeedsCredentials or Reachability.Ready);
 
     /// <summary>One-line headline for the status strip.</summary>
-    public string StateHeadline => IsSignInRefused ? "Sign-in refused" : State switch
+    public string StateHeadline => !_asked ? "Choose a server" : IsSignInRefused ? "Sign-in refused" : State switch
     {
         Reachability.NoServer => "No server found",
         Reachability.NotRetroFs => "Not a RetroServer",
@@ -127,11 +130,22 @@ public partial class LoginViewModel : ViewModelBase
 
     /// <summary>Creates the view model and probes straight away.</summary>
     /// <param name="connection">Connection to use.</param>
-    public LoginViewModel(ManagementConnection connection)
+    /// <param name="switching">
+    /// True when the user came here to manage another server: nothing is asked until they press Connect, since the
+    /// token still held for the old server would open it again at once.
+    /// </param>
+    public LoginViewModel(ManagementConnection connection, bool switching = false)
     {
         _connection = connection;
         Address = connection.Settings.Address;
         ConnectionDescription = connection.Lifecycle.Description;
+
+        if (switching)
+        {
+            _asked = false;
+            StatusMessage = "Type the address of the server, then press Connect (or Enter).";
+            return;
+        }
 
         // Probe on open, so the window arrives already knowing whether there is a server. The
         // user should not have to press anything to be told the obvious.
@@ -146,6 +160,9 @@ public partial class LoginViewModel : ViewModelBase
         if (IsBusy) return;   // the button already reads "Connecting..."; nothing to add
 
         IsBusy = true;
+        _asked = true;
+        OnPropertyChanged(nameof(StateHeadline));
+        OnPropertyChanged(nameof(IsProblem));
 
         try
         {

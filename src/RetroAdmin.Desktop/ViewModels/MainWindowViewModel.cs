@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RetroIO.Management.Client;
 using RetroIO.Management.Contracts;
 using RetroAdmin.Desktop.Services.ServerControl;
 
@@ -26,10 +27,13 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// Now it owns a ManagementConnection and asks a server, which may be a child process, a Windows
 /// service, or a machine somewhere else entirely.
 /// </remarks>
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
     private readonly ManagementConnection _connection;
     private LogsViewModel? _logsViewModel;
+
+    // The live connection this window follows; switching server replaces the connection's own.
+    private readonly ManagementHubClient _hub;
 
     // The Modules page lives for the whole run: the side panel needs to know which modules are on before anyone opens
     // that tab, and its tab shows this same page.
@@ -90,6 +94,11 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private string _currentPage = string.Empty;
 
+    // The key of the tab showing, which is also the key of its side panel row: the page's own key, or for a module's
+    // pages the module's (ModuleTab).
+    [ObservableProperty]
+    private string _currentTab = string.Empty;
+
     [ObservableProperty]
     private string _serverStatus = "Disconnected";
 
@@ -100,7 +109,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private bool _isServerRunning;
 
     [ObservableProperty]
-    private string _serverButtonText = "Start Server";
+    private string _serverButtonText = "Start server";
 
     /// <summary>
     /// Gets a value indicating whether the server is stopped, for the status light's fault colour.
@@ -122,6 +131,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// Whether the red error strip is shown.
     /// </summary>
     public bool HasPageError => PageError.Length != 0;
+
+    // Uptime as the server last said it, empty when not known.
+    private string _uptime = string.Empty;
 
     /// <summary>True while the server is believed to be running.</summary>
     private bool _isRunning;
@@ -145,6 +157,32 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public string WindowTitle => "RetroAdmin - " + ConnectionDescription;
 
+    /// <summary>
+    /// Gets the short name of the server being managed, for the title row: the description without the program's path.
+    /// </summary>
+    public string ServerName
+    {
+        get
+        {
+            int at = ConnectionDescription.IndexOf(" (", StringComparison.Ordinal);
+            return at < 0 ? ConnectionDescription : ConnectionDescription.Substring(0, at);
+        }
+    }
+
+    /// <summary>
+    /// Gets the server's program and how long it has been up, for the title row.
+    /// </summary>
+    public string ServerDetail
+    {
+        get
+        {
+            int at = ConnectionDescription.IndexOf(" (", StringComparison.Ordinal);
+            string program = at < 0 ? string.Empty : System.IO.Path.GetFileName(ConnectionDescription.Substring(at + 2).TrimEnd(')'));
+            string state = !_isRunning ? "stopped" : _uptime.Length != 0 ? "up " + _uptime : "running";
+            return program.Length == 0 ? state : program + " - " + state;
+        }
+    }
+
     /// <summary>Description of what is being managed, for the status bar.</summary>
     public string ConnectionDescription => _connection.Lifecycle.Description;
 
@@ -163,12 +201,107 @@ public partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel(ManagementConnection connection)
     {
         _connection = connection;
-        _connection.StatusChanged += message => Dispatcher.UIThread.Post(() => StatusMessage = message);
-        _connection.ErrorRaised += message => Dispatcher.UIThread.Post(() => PageError = message);
-        _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
+        _connection.StatusChanged += OnConnectionStatus;
+        _connection.ErrorRaised += OnConnectionError;
+        _hub = _connection.Hub;
+        _hub.ServerStatusUpdated += OnServerStatusUpdate;
         _modules = new ModulesViewModel(connection);
         _modules.Saved += OnModulesSaved;
+        Overview = new DashboardViewModel(connection, _modules, Navigate);
         Commands = MakeCommands();
+    }
+
+    /// <summary>
+    /// Asks the program for the sign-in window, to manage another server.
+    /// </summary>
+    public delegate void ServerSwitching();
+
+    /// <summary>
+    /// Raised when the user wants to manage another server; the program shows the sign-in window and closes this one.
+    /// </summary>
+    public event ServerSwitching? SwitchServerRequested;
+
+    /// <summary>
+    /// Gets the Overview page. It lives for the whole run: the side panel shows the modules' states from its cards.
+    /// </summary>
+    public DashboardViewModel Overview { get; }
+
+    /// <summary>
+    /// Gets the TNFS card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard TnfsCard => Overview.Card(ModulesViewModel.Tnfs);
+
+    /// <summary>
+    /// Gets the Econet card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard EconetCard => Overview.Card(ModulesViewModel.Econet);
+
+    /// <summary>
+    /// Gets the DriveWire card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard DriveWireCard => Overview.Card(ModulesViewModel.DriveWire);
+
+    /// <summary>
+    /// Gets the XMSG hub card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard XmsgHubCard => Overview.Card(ModulesViewModel.XmsgHub);
+
+    /// <summary>
+    /// Gets the XMSG node card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard XmsgNodeCard => Overview.Card(ModulesViewModel.XmsgNode);
+
+    /// <summary>
+    /// Gets the COSMOS file server card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard CosmosCard => Overview.Card(ModulesViewModel.CosmosFileServer);
+
+    /// <summary>
+    /// Gets the dial-up card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard DialUpCard => Overview.Card(ModulesViewModel.DialUp);
+
+    /// <summary>
+    /// Stops following the server: the window closes because another server is to be managed. Every open page is let
+    /// go, so none keeps asking the old server.
+    /// </summary>
+    public void Dispose()
+    {
+        _connection.StatusChanged -= OnConnectionStatus;
+        _connection.ErrorRaised -= OnConnectionError;
+        _hub.ServerStatusUpdated -= OnServerStatusUpdate;
+        Overview.Dispose();
+        using (Dictionary<string, object>.ValueCollection.Enumerator e = _openPages.Values.GetEnumerator())
+        {
+            while (e.MoveNext())
+            {
+                if (e.Current is IDisposable done)
+                    done.Dispose();
+            }
+        }
+
+        _openPages.Clear();
+        GC.SuppressFinalize(this);
+    }
+
+    private void OnConnectionStatus(string message) => Dispatcher.UIThread.Post(() => StatusMessage = message);
+
+    private void OnConnectionError(string message) => Dispatcher.UIThread.Post(() => PageError = message);
+
+    private string SwitchServer()
+    {
+        if (SwitchServerRequested == null)
+            throw new ArgumentException("This window cannot switch server.");
+        SwitchServerRequested.Invoke();
+        return "The sign-in window is open.";
+    }
+
+    private static string SetColouredIcons(string? value)
+    {
+        if (value != "on" && value != "off")
+            throw new ArgumentException("value is on or off.");
+        ThemeManager.Instance.SetColouredIcons(value == "on");
+        return "Coloured icons are " + value + ".";
     }
 
     /// <summary>
@@ -209,7 +342,7 @@ public partial class MainWindowViewModel : ViewModelBase
         UiCommands commands = new UiCommands();
         commands.Add(new UiCommand("ui.page.list", "Lists the pages: the one on screen, the open tabs, the pages that can be opened now (only modules switched on have pages), whether the page on screen is waiting on the server, and the error shown, if any.", null, null, _ => ListPages()));
         commands.Add(new UiCommand("ui.page.open", "Opens a page as a tab, or shows its tab when it is open already, exactly as picking it in the side panel does.", "key", "the page's key from ui.page.list", OpenPage));
-        commands.Add(new UiCommand("ui.page.close", "Closes a page's tab. What was typed on it and not saved is lost, as when the tab's close button is clicked. Overview cannot be closed.", "key", "the page's key from ui.page.list", ClosePage));
+        commands.Add(new UiCommand("ui.page.close", "Closes a page's tab; a module's monitor and settings share one. What was typed on it and not saved is lost, as when the tab's close button is clicked. Overview cannot be closed.", "key", "the page's key from ui.page.list", ClosePage));
         commands.Add(new UiCommand("ui.tab.close", "Closes the tab on screen, as Ctrl+W does. Overview cannot be closed.", null, null, _ => ClosePage(CurrentPage)));
         commands.Add(new UiCommand("ui.overview.open", "Shows Overview, the all-up monitor.", null, null, _ => OpenPage(OverviewKey)));
         commands.Add(new UiCommand("ui.modules.open", "Opens the Modules page, where modules are switched on and off.", null, null, _ => OpenPage("Modules")));
@@ -218,6 +351,8 @@ public partial class MainWindowViewModel : ViewModelBase
         commands.Add(new UiCommand("ui.error.dismiss", "Hides the red error strip, as its Dismiss button does.", null, null, _ => { DismissError(); return "Done."; }));
         commands.Add(new UiCommand("ui.theme.list", "Lists the themes and says which one is in use.", null, null, _ => ListThemes()));
         commands.Add(new UiCommand("ui.theme.set", "Changes the theme at once and remembers it, as the theme picker in the bottom row does.", "id", "a theme id from ui.theme.list", SetTheme));
+        commands.Add(new UiCommand("ui.icons.coloured", "Switches coloured icons on or off at once and remembers it, as the box in RetroAdmin Settings does.", "value", "on or off", SetColouredIcons));
+        commands.Add(new UiCommand("ui.server.switch", "Closes this window and shows the sign-in window, to manage another server. What was typed on open pages and not saved is lost.", null, null, _ => SwitchServer()));
         return commands;
     }
 
@@ -227,7 +362,11 @@ public partial class MainWindowViewModel : ViewModelBase
         using (Dictionary<string, object>.KeyCollection.Enumerator e = _openPages.Keys.GetEnumerator())
         {
             while (e.MoveNext())
-                open.Add(new JsonObject { ["key"] = e.Current, ["title"] = TitleOf(e.Current) });
+            {
+                // A module's tab is listed as the view it shows, the key every other command takes.
+                string key = _openPages[e.Current] is ModulePageViewModel module ? module.CurrentKey : e.Current;
+                open.Add(new JsonObject { ["key"] = key, ["title"] = TitleOf(key) });
+            }
         }
 
         JsonArray canOpen = new JsonArray();
@@ -260,9 +399,9 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (key == OverviewKey)
             throw new ArgumentException("Overview is always there and cannot be closed.");
-        if (key == null || !_openPages.ContainsKey(key))
+        if (key == null || !_openPages.ContainsKey(TabOf(key)))
             throw new ArgumentException($"{key} is not open. ui.page.list shows the open tabs.");
-        PageCloseRequested?.Invoke(key);
+        PageCloseRequested?.Invoke(TabOf(key));
         return $"{TitleOf(key)} is closed.";
     }
 
@@ -297,16 +436,18 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _isRunning = running;
         IsServerRunning = running;
+        _uptime = uptime;
+        OnPropertyChanged(nameof(ServerDetail));
 
         if (running)
         {
             ServerStatus = string.IsNullOrEmpty(uptime) ? "Running" : $"Running - {uptime}";
-            ServerButtonText = "Stop Server";
+            ServerButtonText = "Stop server";
         }
         else
         {
             ServerStatus = "Stopped";
-            ServerButtonText = "Start Server";
+            ServerButtonText = "Start server";
         }
     }
 
@@ -394,7 +535,14 @@ public partial class MainWindowViewModel : ViewModelBase
             keep.Add("DialUpMonitor");
         }
         _allowed = keep;
-        AllowedPagesChanged?.Invoke(keep);
+        HashSet<string> tabs = new HashSet<string>();
+        using (HashSet<string>.Enumerator e = keep.GetEnumerator())
+        {
+            while (e.MoveNext())
+                tabs.Add(TabOf(e.Current));
+        }
+
+        AllowedPagesChanged?.Invoke(tabs);
     }
 
     private static bool Contains(IReadOnlyCollection<string> keys, string key)
@@ -459,6 +607,45 @@ public partial class MainWindowViewModel : ViewModelBase
     public const string OverviewKey = "Overview";
 
     /// <summary>
+    /// The start of a module's tab key, before the module's own key.
+    /// </summary>
+    public const string ModuleTab = "Module.";
+
+    /// <summary>
+    /// The tab a page is shown on: a module's monitor and settings share the module's tab, every other page has its own.
+    /// </summary>
+    /// <param name="key">
+    /// Key of the page.
+    /// </param>
+    /// <returns>
+    /// Key of the tab.
+    /// </returns>
+    public static string TabOf(string key) => key switch
+    {
+        "TNFS" or "TnfsSettings" => ModuleTab + ModulesViewModel.Tnfs,
+        "Econet" or "EconetSettings" => ModuleTab + ModulesViewModel.Econet,
+        "DriveWireMonitor" or "DriveWire" => ModuleTab + ModulesViewModel.DriveWire,
+        "XmsgHub" => ModuleTab + ModulesViewModel.XmsgHub,
+        "XmsgNodeMonitor" or "XmsgNode" => ModuleTab + ModulesViewModel.XmsgNode,
+        "CosmosFileServer" => ModuleTab + ModulesViewModel.CosmosFileServer,
+        "DialUpMonitor" or "DialUp" => ModuleTab + ModulesViewModel.DialUp,
+        _ => key,
+    };
+
+    // A module's views, in the order of their tabs.
+    private static ModuleView[] ViewsOf(string module) => module switch
+    {
+        ModulesViewModel.Tnfs => new[] { new ModuleView("TNFS", "Monitor", false), new ModuleView("TnfsSettings", "Settings", true) },
+        ModulesViewModel.Econet => new[] { new ModuleView("Econet", "Monitor", false), new ModuleView("EconetSettings", "Settings", true) },
+        ModulesViewModel.DriveWire => new[] { new ModuleView("DriveWireMonitor", "Monitor", false), new ModuleView("DriveWire", "Settings", true) },
+        ModulesViewModel.XmsgHub => new[] { new ModuleView("XmsgHub", "Hub", true) },
+        ModulesViewModel.XmsgNode => new[] { new ModuleView("XmsgNodeMonitor", "Monitor", false), new ModuleView("XmsgNode", "Settings", true) },
+        ModulesViewModel.CosmosFileServer => new[] { new ModuleView("CosmosFileServer", "Settings", true) },
+        ModulesViewModel.DialUp => new[] { new ModuleView("DialUpMonitor", "Monitor", false), new ModuleView("DialUp", "Settings", true) },
+        _ => throw new ArgumentException("No module called " + module, nameof(module)),
+    };
+
+    /// <summary>
     /// Opens or shows a page; the window turns this into a tab.
     /// </summary>
     /// <param name="destination">
@@ -467,28 +654,36 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void Navigate(string destination)
     {
-        if (!_openPages.TryGetValue(destination, out object? page))
+        string tab = TabOf(destination);
+        if (!_openPages.TryGetValue(tab, out object? page))
         {
-            page = MakePage(destination);
-            _openPages[destination] = page;
+            page = MakePage(tab);
+            _openPages[tab] = page;
         }
 
-        PageOpened?.Invoke(destination, TitleOf(destination), page, destination == OverviewKey);
-        PageShown(destination);
+        // The module's own key (its side panel row) shows the view last shown; a view's key shows that view.
+        if (page is ModulePageViewModel module)
+            module.Show(destination == tab ? module.CurrentKey : destination);
+
+        PageOpened?.Invoke(tab, TitleOf(tab), page, tab == OverviewKey);
+        PageShown(tab);
     }
 
     /// <summary>
     /// The window shows another tab: that page becomes the current one.
     /// </summary>
     /// <param name="key">
-    /// Key of the page now showing, or null when no tab is open.
+    /// Key of the tab now showing, or null when no tab is open.
     /// </param>
     public void PageShown(string? key)
     {
         // An error belongs to the page it happened on.
         PageError = string.Empty;
-        CurrentPage = key ?? string.Empty;
-        CurrentView = key != null && _openPages.TryGetValue(key, out object? page) ? page : null;
+        CurrentTab = key ?? string.Empty;
+        object? page = key != null && _openPages.TryGetValue(key, out object? found) ? found : null;
+        ModulePageViewModel? module = page as ModulePageViewModel;
+        CurrentPage = module?.CurrentKey ?? CurrentTab;
+        CurrentView = module != null ? module.CurrentPage : page;
 
         // The busy marker follows the page on screen. The COSMOS page's commands are the node settings' own.
         if (_busyPage != null)
@@ -513,7 +708,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// The window closed a tab: the page is let go, and opening it again makes a new one.
     /// </summary>
     /// <param name="key">
-    /// Key of the page closed.
+    /// Key of the tab closed.
     /// </param>
     public void PageClosed(string key)
     {
@@ -539,6 +734,13 @@ public partial class MainWindowViewModel : ViewModelBase
     public static string TitleOf(string key) => key switch
     {
         OverviewKey => "Overview",
+        ModuleTab + ModulesViewModel.Tnfs => "TNFS",
+        ModuleTab + ModulesViewModel.Econet => "Econet",
+        ModuleTab + ModulesViewModel.DriveWire => "DriveWire",
+        ModuleTab + ModulesViewModel.XmsgHub => "XMSG hub",
+        ModuleTab + ModulesViewModel.XmsgNode => "XMSG node",
+        ModuleTab + ModulesViewModel.CosmosFileServer => "COSMOS file server",
+        ModuleTab + ModulesViewModel.DialUp => "Dial-up",
         "TNFS" => "TNFS Monitor",
         "TnfsSettings" => "TNFS Settings",
         "EconetSettings" => "Econet Settings",
@@ -564,7 +766,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private object MakePage(string destination) => destination switch
     {
-        OverviewKey => new DashboardViewModel(_connection, _modules, Navigate),
+        OverviewKey => Overview,
         "TNFS" => new TnfsMonitorViewModel(_connection),
         "Econet" => new EconetMonitorViewModel(_connection),
         "XmsgHub" => new XmsgHubViewModel(_connection),
@@ -595,5 +797,7 @@ public partial class MainWindowViewModel : ViewModelBase
         "DriveWireMonitor" => new TelemetryViewModel(_connection, "RetroIO.DriveWire", "DriveWire Monitor"),
         "XmsgNodeMonitor" => new TelemetryViewModel(_connection, "RetroIO.XmsgNode", "XMSG Node Monitor"),
         "DialUpMonitor" => new TelemetryViewModel(_connection, "RetroIO.DialUp", "Dial-up Monitor"),
+        _ when destination.StartsWith(ModuleTab, StringComparison.Ordinal) => new ModulePageViewModel(
+            Overview.Card(destination.Substring(ModuleTab.Length)), ViewsOf(destination.Substring(ModuleTab.Length)), MakePage, Navigate),
         _ => throw new ArgumentException("No page called " + destination, nameof(destination)),
     };}

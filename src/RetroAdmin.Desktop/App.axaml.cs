@@ -72,28 +72,7 @@ public partial class App : Application
 
             // Sign in first: with authentication on the API, there is nothing the shell can show
             // until a token exists.
-            LoginViewModel login = new LoginViewModel(connection);
-            LoginWindow loginWindow = new LoginWindow { DataContext = login };
-
-            login.Connected += () =>
-            {
-                MainWindow shell = new MainWindow
-                {
-                    DataContext = new MainWindowViewModel(connection)
-                };
-
-                // Opens with its last size, place and monitor (UI style guide). Here, not in the window, so the
-                // tests that build a main window never write the user's settings file.
-                Themes.UiSettings.Instance.MainWindow ??= new RetroFrame.Avalonia.Controls.WindowPlacement();
-                Themes.UiSettings.Instance.MainWindow.Track(shell, _ => Themes.UiSettings.Instance.Save());
-                // The MCP server offers the window's named commands from now on.
-                Services.Ui.UiCommands.Current = ((MainWindowViewModel)shell.DataContext!).Commands;
-                desktop.MainWindow = shell;
-                shell.Show();
-                loginWindow.Close();
-            };
-
-            desktop.MainWindow = loginWindow;
+            desktop.MainWindow = MakeSignIn(desktop, connection, false);
 
             // Disposing the connection kills a server this UI started as a child process, so
             // closing the window cannot strand one holding the TNFS and Econet ports.
@@ -105,6 +84,39 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // The sign-in window; signing in opens the main window. Used at start, and again to manage another server.
+    private static LoginWindow MakeSignIn(IClassicDesktopStyleApplicationLifetime desktop, ManagementConnection connection, bool switching)
+    {
+        LoginViewModel login = new LoginViewModel(connection, switching);
+        LoginWindow loginWindow = new LoginWindow { DataContext = login };
+        login.Connected += () =>
+        {
+            MainWindowViewModel viewModel = new MainWindowViewModel(connection);
+            MainWindow shell = new MainWindow { DataContext = viewModel };
+
+            // Opens with its last size, place and monitor (UI style guide). Here, not in the window, so the
+            // tests that build a main window never write the user's settings file.
+            Themes.UiSettings.Instance.MainWindow ??= new RetroFrame.Avalonia.Controls.WindowPlacement();
+            Themes.UiSettings.Instance.MainWindow.Track(shell, _ => Themes.UiSettings.Instance.Save());
+            // The MCP server offers the window's named commands from now on.
+            Services.Ui.UiCommands.Current = viewModel.Commands;
+            viewModel.SwitchServerRequested += () =>
+            {
+                // The sign-in window opens before this one closes: closing the last window ends the program.
+                LoginWindow next = MakeSignIn(desktop, connection, true);
+                Services.Ui.UiCommands.Current = null;
+                desktop.MainWindow = next;
+                next.Show();
+                shell.Close();
+                viewModel.Dispose();
+            };
+            desktop.MainWindow = shell;
+            shell.Show();
+            loginWindow.Close();
+        };
+        return loginWindow;
     }
 
     /// <summary>

@@ -8,6 +8,9 @@
         <DataTemplate DataType="vm:DashboardViewModel">
             <views:DashboardView />
         </DataTemplate>
+        <DataTemplate DataType="vm:ModulePageViewModel">
+            <views:ModulePageView />
+        </DataTemplate>
         <DataTemplate DataType="vm:TnfsMonitorViewModel">
             <views:TnfsMonitorView />
         </DataTemplate>

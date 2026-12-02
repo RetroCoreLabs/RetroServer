@@ -9,7 +9,9 @@
 
     <!-- The XMSG Ethernet hub: the virtual Ethernet segment ND machines join over TCP.
          Top: state and settings. Middle: members and the hub's own log. Bottom: the frames it carried. -->
-    <Grid RowDefinitions="Auto,Auto,Auto,*" VerticalAlignment="Stretch">
+    <!-- Fills the page; a short window scrolls instead of squeezing the frame list away. -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*" VerticalAlignment="Top" MinHeight="800"
+          Height="{Binding $parent[ScrollViewer].Viewport.Height}">
 
         <TextBlock Classes="heading" Grid.Row="0" Text="XMSG Ethernet Hub" Margin="0,0,0,10"/>
 

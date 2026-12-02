@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:rf="using:RetroFrame.Avalonia.Controls"
+             x:Class="RetroAdmin.Desktop.Views.ModulePageView"
+             x:DataType="vm:ModulePageViewModel">
+
+    <UserControl.Styles>
+        <!-- The module's name stands at the top of the page, so a view's own heading would say it twice. -->
+        <Style Selector="ScrollViewer.module-body TextBlock.heading">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
+            <rf:ItemTile Kind="{Binding Card.Kind}"/>
+            <StackPanel>
+                <TextBlock Classes="heading" Text="{Binding Card.Module.Name}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Classes="status-dot" Classes.on="{Binding Card.IsOn}" Classes.warning="{Binding Card.IsWarning}"/>
+                    <TextBlock Classes="help" Text="{Binding Card.State}"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+        <Border DockPanel.Dock="Top" Classes="tab-row" Padding="0" Margin="0,0,0,16" IsVisible="{Binding HasTabs}">
+            <ItemsControl ItemsSource="{Binding Views}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModuleView">
+                        <StackPanel Classes="page-tab" Classes.chosen="{Binding IsSelected}">
+                            <Button Classes="tab-title" Command="{Binding $parent[UserControl].((vm:ModulePageViewModel)DataContext).OpenViewCommand}"
+                                    CommandParameter="{Binding Key}" AutomationProperties.Name="{Binding Title}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <rf:ItemTile Icon="{Binding Icon}"/>
+                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+        <ScrollViewer Classes="module-body" Padding="0,0,16,0" VerticalScrollBarVisibility="{Binding BodyScroll}" HorizontalScrollBarVisibility="Disabled">
+            <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

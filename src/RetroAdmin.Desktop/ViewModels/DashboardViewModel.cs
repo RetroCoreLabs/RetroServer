@@ -15,6 +15,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RetroIO.Management.Contracts;
 using RetroAdmin.Desktop.Services.ServerControl;
+using RetroFrame.Avalonia.Controls;
+using RetroFrame.Avalonia.Themes;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
@@ -27,6 +29,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// settings have it (the Modules page). "Reporting" means the module is among the parts the server's telemetry lists
 /// now, polled every two seconds; a module switched on but not reporting is on in the settings but not running, for
 /// example before RetroServer has been restarted.
+/// Each card has one live figure, a metric of the module's own (2026-12-02); one call brings every module's metrics.
 /// It used to be the Dashboard: one card with the connection.
 /// </remarks>
 public partial class DashboardViewModel : ViewModelBase, IDisposable
@@ -57,7 +60,13 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         for (int i = 0; i < modules.Modules.Count; i++)
         {
             ModuleRow row = modules.Modules[i];
-            Cards.Add(new OverviewCard(row, TelemetryNameOf(row.Key), MonitorOf(row.Key), open));
+            OverviewCard card = new OverviewCard(row, TelemetryNameOf(row.Key), MonitorOf(row.Key), SettingsOf(row.Key), open);
+            card.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(OverviewCard.Status))
+                    OnPropertyChanged(nameof(Summary));
+            };
+            Cards.Add(card);
         }
 
         _timer = new Timer(_ => _ = PollAsync(), null, TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(2));
@@ -76,6 +85,47 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     /// </summary>
     public ObservableCollection<OverviewCard> Cards { get; } = new ObservableCollection<OverviewCard>();
 
+    /// <summary>
+    /// Gets how many modules run now, in words.
+    /// </summary>
+    public string Summary
+    {
+        get
+        {
+            int running = 0;
+            for (int i = 0; i < Cards.Count; i++)
+            {
+                if (Cards[i].IsOn)
+                    running++;
+            }
+
+            return $"{running} of {Cards.Count} modules running";
+        }
+    }
+
+    /// <summary>
+    /// Finds a module's card.
+    /// </summary>
+    /// <param name="key">
+    /// The module's key.
+    /// </param>
+    /// <returns>
+    /// Its card.
+    /// </returns>
+    /// <exception cref="KeyNotFoundException">
+    /// Thrown when there is no such module.
+    /// </exception>
+    public OverviewCard Card(string key)
+    {
+        for (int i = 0; i < Cards.Count; i++)
+        {
+            if (Cards[i].Module.Key == key)
+                return Cards[i];
+        }
+
+        throw new KeyNotFoundException(key);
+    }
+
     /// <inheritdoc/>
     public void Dispose()
     {
@@ -84,7 +134,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     }
 
     // The part name each module reports under: the TelemetryName constants of the servers in RetroIO. The COSMOS file
-    // server runs inside the XMSG node and has no part of its own.
+    // server runs inside the XMSG node and has no part of its own, so it runs when the node does.
     private static string? TelemetryNameOf(string key) => key switch
     {
         ModulesViewModel.Tnfs => "RetroIO.Tnfs",
@@ -93,6 +143,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         ModulesViewModel.XmsgHub => "RetroIO.XmsgHub",
         ModulesViewModel.XmsgNode => "RetroIO.XmsgNode",
         ModulesViewModel.DialUp => "RetroIO.DialUp",
+        ModulesViewModel.CosmosFileServer => "RetroIO.XmsgNode",
         _ => null,
     };
 
@@ -105,6 +156,18 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         ModulesViewModel.XmsgHub => "XmsgHub",
         ModulesViewModel.XmsgNode => "XmsgNodeMonitor",
         ModulesViewModel.DialUp => "DialUpMonitor",
+        _ => null,
+    };
+
+    // The page the card's Settings button opens. The hub's settings are on its one page, which Monitor opens.
+    private static string? SettingsOf(string key) => key switch
+    {
+        ModulesViewModel.Tnfs => "TnfsSettings",
+        ModulesViewModel.Econet => "EconetSettings",
+        ModulesViewModel.DriveWire => "DriveWire",
+        ModulesViewModel.XmsgNode => "XmsgNode",
+        ModulesViewModel.CosmosFileServer => "CosmosFileServer",
+        ModulesViewModel.DialUp => "DialUp",
         _ => null,
     };
 
@@ -121,10 +184,12 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
                 return;
 
             List<TelemetrySourceDto> list = sources.Data;
+            ApiResponse<MetricsResponse>? answer = await _connection.Api.GetTelemetryMetricsAsync().ConfigureAwait(false);
+            List<MetricDto> metrics = answer is { Success: true, Data: not null } ? answer.Data.Metrics : new List<MetricDto>();
             Dispatcher.UIThread.Post(() =>
             {
                 for (int i = 0; i < Cards.Count; i++)
-                    Cards[i].Mark(list);
+                    Cards[i].Mark(list, metrics);
             });
         }
         finally
@@ -141,11 +206,19 @@ public partial class OverviewCard : ObservableObject
 {
     private readonly string? _telemetryName;
     private readonly string? _monitor;
+    private readonly string? _settings;
     private readonly DashboardViewModel.PageOpener _open;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(State))]
+    [NotifyPropertyChangedFor(nameof(Status))]
+    [NotifyPropertyChangedFor(nameof(IsOn))]
+    [NotifyPropertyChangedFor(nameof(IsWarning))]
     private bool _isReporting;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFigure))]
+    private string _figure = string.Empty;
 
     [ObservableProperty]
     private int _series;
@@ -162,19 +235,31 @@ public partial class OverviewCard : ObservableObject
     /// <param name="monitor">
     /// Key of its monitor page, or null when it has none.
     /// </param>
+    /// <param name="settings">
+    /// Key of its settings page, or null when it has none of its own.
+    /// </param>
     /// <param name="open">
     /// Opens a page as a tab.
     /// </param>
-    public OverviewCard(ModuleRow module, string? telemetryName, string? monitor, DashboardViewModel.PageOpener open)
+    public OverviewCard(ModuleRow module, string? telemetryName, string? monitor, string? settings, DashboardViewModel.PageOpener open)
     {
         Module = module;
         _telemetryName = telemetryName;
         _monitor = monitor;
+        _settings = settings;
         _open = open;
         module.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ModuleRow.SavedEnabled))
+            {
                 OnPropertyChanged(nameof(State));
+                OnPropertyChanged(nameof(Status));
+                OnPropertyChanged(nameof(IsOn));
+                OnPropertyChanged(nameof(IsWarning));
+                OnPropertyChanged(nameof(IsOff));
+                OnPropertyChanged(nameof(ShowMonitor));
+                OnPropertyChanged(nameof(ShowSettings));
+            }
         };
     }
 
@@ -184,9 +269,54 @@ public partial class OverviewCard : ObservableObject
     public ModuleRow Module { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the card has a monitor button.
+    /// Gets the module's kind, which gives its icon and colour.
     /// </summary>
-    public bool HasMonitor => _monitor != null;
+    public ItemKind Kind => Module.Key switch
+    {
+        ModulesViewModel.Tnfs => ItemKind.Tnfs,
+        ModulesViewModel.Econet => ItemKind.Econet,
+        ModulesViewModel.DriveWire => ItemKind.DriveWire,
+        ModulesViewModel.XmsgHub => ItemKind.XmsgHub,
+        ModulesViewModel.XmsgNode => ItemKind.XmsgNode,
+        ModulesViewModel.CosmosFileServer => ItemKind.CosmosFileServer,
+        ModulesViewModel.DialUp => ItemKind.DialUp,
+        _ => ItemKind.None,
+    };
+
+    /// <summary>
+    /// Gets the state for the status dot: off, on, or on in the settings but not running (warning).
+    /// </summary>
+    public ItemStatus Status => !Module.SavedEnabled ? ItemStatus.Off : IsReporting ? ItemStatus.On : ItemStatus.Warning;
+
+    /// <summary>
+    /// Gets a value indicating whether the module is on and running.
+    /// </summary>
+    public bool IsOn => Status == ItemStatus.On;
+
+    /// <summary>
+    /// Gets a value indicating whether the module is on in the settings but not running.
+    /// </summary>
+    public bool IsWarning => Status == ItemStatus.Warning;
+
+    /// <summary>
+    /// Gets a value indicating whether the module is switched off.
+    /// </summary>
+    public bool IsOff => Status == ItemStatus.Off;
+
+    /// <summary>
+    /// Gets a value indicating whether there is a live figure to show.
+    /// </summary>
+    public bool HasFigure => Figure.Length != 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the card has a monitor button now.
+    /// </summary>
+    public bool ShowMonitor => _monitor != null && !IsOff;
+
+    /// <summary>
+    /// Gets a value indicating whether the card has a settings button now.
+    /// </summary>
+    public bool ShowSettings => _settings != null && !IsOff;
 
     /// <summary>
     /// Gets the state in words: off, on and running, or on but not running.
@@ -197,8 +327,8 @@ public partial class OverviewCard : ObservableObject
         {
             if (!Module.SavedEnabled)
                 return "Off";
-            if (_telemetryName == null)
-                return "On (runs inside the XMSG node)";
+            if (Module.Key == ModulesViewModel.CosmosFileServer)
+                return IsReporting ? "Running, inside the XMSG node" : "On, but the XMSG node it runs inside is not running";
             return IsReporting ? "Running" : "On, but not running (restart RetroServer?)";
         }
     }
@@ -209,8 +339,12 @@ public partial class OverviewCard : ObservableObject
     /// <param name="sources">
     /// The parts reporting.
     /// </param>
-    public void Mark(List<TelemetrySourceDto> sources)
+    /// <param name="metrics">
+    /// Every part's metrics, for the live figure.
+    /// </param>
+    public void Mark(List<TelemetrySourceDto> sources, List<MetricDto> metrics)
     {
+        Figure = FigureFrom(metrics);
         for (int i = 0; i < sources.Count; i++)
         {
             if (sources[i].Name == _telemetryName)
@@ -224,6 +358,45 @@ public partial class OverviewCard : ObservableObject
         IsReporting = false;
         Series = 0;
     }
+
+    // The module's one live figure, in words; empty while the server does not report it. The names are the ones the
+    // servers in RetroIO give their metrics.
+    private string FigureFrom(List<MetricDto> metrics)
+    {
+        (string Name, string One, string Many) figure = Module.Key switch
+        {
+            ModulesViewModel.Tnfs => ("retroio.tnfs.requests", "request", "requests"),
+            ModulesViewModel.Econet => ("retroio.econet.requests", "request", "requests"),
+            ModulesViewModel.DriveWire => ("retroio.drivewire.connections.active", "client", "clients"),
+            ModulesViewModel.XmsgHub => ("retroio.xmsghub.machines", "machine", "machines"),
+            ModulesViewModel.XmsgNode => ("retroio.xmsgnode.programs", "program", "programs"),
+            ModulesViewModel.DialUp => ("retroio.dialup.calls.active", "call", "calls"),
+            _ => (string.Empty, string.Empty, string.Empty),
+        };
+        for (int i = 0; i < metrics.Count; i++)
+        {
+            if (metrics[i].Name == figure.Name)
+                return $"{metrics[i].Value} {(metrics[i].Value == 1 ? figure.One : figure.Many)}";
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Opens the module's settings as a tab.
+    /// </summary>
+    [RelayCommand]
+    private void OpenSettings()
+    {
+        if (_settings != null)
+            _open(_settings);
+    }
+
+    /// <summary>
+    /// Opens the Modules page, where the module is switched on.
+    /// </summary>
+    [RelayCommand]
+    private void TurnOn() => _open("Modules");
 
     /// <summary>
     /// Opens the module's monitor as a tab.

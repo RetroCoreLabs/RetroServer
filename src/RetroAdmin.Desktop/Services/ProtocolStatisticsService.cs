@@ -20,7 +20,7 @@ namespace RetroAdmin.Desktop.Services;
 /// the server's totals through RecordSample -- so the interface, and with it the last
 /// reason for this project to reference a protocol assembly, is gone.
 /// </remarks>
-public class ProtocolStatisticsService
+public class ProtocolStatisticsService : IDisposable
 {
     private long _totalRequests;
     private long _totalBytesTransferred;
@@ -34,6 +34,15 @@ public class ProtocolStatisticsService
     public ProtocolStatisticsService()
     {
         _snapshotTimer = new Timer(TakeSnapshot, null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    }
+
+    /// <summary>
+    /// Stops taking snapshots.
+    /// </summary>
+    public void Dispose()
+    {
+        _snapshotTimer.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     public void RecordRequest(int bytesTransferred, bool isFileOperation)

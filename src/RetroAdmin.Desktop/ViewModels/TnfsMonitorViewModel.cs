@@ -20,11 +20,12 @@ using LiveChartsCore.SkiaSharpView.Painting;
 using RetroAdmin.Desktop.Services;
 using RetroAdmin.Desktop.Services.ServerControl;
 using SkiaSharp;
+using RetroIO.Management.Client;
 using RetroIO.Management.Contracts;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
-public partial class TnfsMonitorViewModel : ViewModelBase
+public partial class TnfsMonitorViewModel : ViewModelBase, IDisposable
 {
     private readonly ManagementConnection _connection;
 
@@ -35,6 +36,9 @@ public partial class TnfsMonitorViewModel : ViewModelBase
     /// counters, not a time series.
     /// </remarks>
     private readonly TnfsStatisticsService _history = new();
+
+    // The live connection followed; switching server replaces the connection's own.
+    private readonly ManagementHubClient _hub;
 
     private readonly Timer _updateTimer;
 
@@ -66,7 +70,8 @@ public partial class TnfsMonitorViewModel : ViewModelBase
     public TnfsMonitorViewModel(ManagementConnection connection)
     {
         _connection = connection;
-        _connection.Hub.TnfsStatsUpdated += OnTnfsStatsUpdate;
+        _hub = connection.Hub;
+        _hub.TnfsStatsUpdated += OnTnfsStatsUpdate;
 
         // Initialize chart data
         RequestsSeries = new ObservableCollection<ISeries>
@@ -111,6 +116,18 @@ public partial class TnfsMonitorViewModel : ViewModelBase
             TimeSpan.Zero, TimeSpan.FromSeconds(2));
 
         _history.StatisticsUpdated += OnStatisticsUpdated;
+    }
+
+    /// <summary>
+    /// Stops asking the server: the module's tab closed.
+    /// </summary>
+    public void Dispose()
+    {
+        _hub.TnfsStatsUpdated -= OnTnfsStatsUpdate;
+        _updateTimer.Dispose();
+        _history.StatisticsUpdated -= OnStatisticsUpdated;
+        _history.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>Polls the server for counters and sessions.</summary>
