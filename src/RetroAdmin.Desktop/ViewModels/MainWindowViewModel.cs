@@ -14,6 +14,10 @@ using CommunityToolkit.Mvvm.Input;
 using RetroIO.Management.Contracts;
 using RetroAdmin.Desktop.Services.ServerControl;
 
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using RetroAdmin.Desktop.Services.Ui;
+using RetroFrame.Avalonia.Themes;
 namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>Shell view model: connection, navigation and the start/stop button.</summary>
@@ -164,7 +168,118 @@ public partial class MainWindowViewModel : ViewModelBase
         _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
         _modules = new ModulesViewModel(connection);
         _modules.Saved += OnModulesSaved;
+        Commands = MakeCommands();
+    }
 
+    /// <summary>
+    /// Gets the window's named actions (UI style guide: every action a named command), used by the menu, the buttons
+    /// and the MCP server. The window adds the ones only it can do (the side panel).
+    /// </summary>
+    public UiCommands Commands { get; }
+
+    /// <summary>
+    /// Asks the window to close a page's tab.
+    /// </summary>
+    /// <param name="key">
+    /// Key of the page.
+    /// </param>
+    public delegate void PageClosing(string key);
+
+    /// <summary>
+    /// Raised when a command closes a tab; the window closes it, which calls <see cref="PageClosed"/>.
+    /// </summary>
+    public event PageClosing? PageCloseRequested;
+
+    // Runs a named command from the menu. A refusal shows in the error strip, as any other error.
+    [RelayCommand]
+    private void RunUi(string name)
+    {
+        try
+        {
+            Commands.Run(name, null);
+        }
+        catch (ArgumentException ex)
+        {
+            PageError = ex.Message;
+        }
+    }
+
+    private UiCommands MakeCommands()
+    {
+        UiCommands commands = new UiCommands();
+        commands.Add(new UiCommand("ui.page.list", "Lists the pages: the one on screen, the open tabs, the pages that can be opened now (only modules switched on have pages), whether the page on screen is waiting on the server, and the error shown, if any.", null, null, _ => ListPages()));
+        commands.Add(new UiCommand("ui.page.open", "Opens a page as a tab, or shows its tab when it is open already, exactly as picking it in the side panel does.", "key", "the page's key from ui.page.list", OpenPage));
+        commands.Add(new UiCommand("ui.page.close", "Closes a page's tab. What was typed on it and not saved is lost, as when the tab's close button is clicked. Overview cannot be closed.", "key", "the page's key from ui.page.list", ClosePage));
+        commands.Add(new UiCommand("ui.tab.close", "Closes the tab on screen, as Ctrl+W does. Overview cannot be closed.", null, null, _ => ClosePage(CurrentPage)));
+        commands.Add(new UiCommand("ui.overview.open", "Shows Overview, the all-up monitor.", null, null, _ => OpenPage(OverviewKey)));
+        commands.Add(new UiCommand("ui.modules.open", "Opens the Modules page, where modules are switched on and off.", null, null, _ => OpenPage("Modules")));
+        commands.Add(new UiCommand("ui.settings.open", "Opens the server's start-up settings, as the gear in the bottom row does.", null, null, _ => OpenPage("Startup")));
+        commands.Add(new UiCommand("ui.error.dismiss", "Hides the red error strip, as its Dismiss button does.", null, null, _ => { DismissError(); return "Done."; }));
+        commands.Add(new UiCommand("ui.theme.list", "Lists the themes and says which one is in use.", null, null, _ => ListThemes()));
+        commands.Add(new UiCommand("ui.theme.set", "Changes the theme at once and remembers it, as the theme picker in the bottom row does.", "id", "a theme id from ui.theme.list", SetTheme));
+        return commands;
+    }
+
+    private string ListPages()
+    {
+        JsonArray open = new JsonArray();
+        using (Dictionary<string, object>.KeyCollection.Enumerator e = _openPages.Keys.GetEnumerator())
+        {
+            while (e.MoveNext())
+                open.Add(new JsonObject { ["key"] = e.Current, ["title"] = TitleOf(e.Current) });
+        }
+
+        JsonArray canOpen = new JsonArray();
+        using (HashSet<string>.Enumerator e = _allowed.GetEnumerator())
+        {
+            while (e.MoveNext())
+                canOpen.Add(new JsonObject { ["key"] = e.Current, ["title"] = TitleOf(e.Current) });
+        }
+
+        JsonObject answer = new JsonObject
+        {
+            ["onScreen"] = CurrentPage,
+            ["open"] = open,
+            ["canOpen"] = canOpen,
+            ["busy"] = PageBusy,
+            ["error"] = PageError,
+        };
+        return answer.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private string OpenPage(string? key)
+    {
+        if (key == null || !_allowed.Contains(key))
+            throw new ArgumentException($"There is no page {key} to open now. ui.page.list shows the pages that can be opened; a switched-off module has none.");
+        Navigate(key);
+        return $"{TitleOf(key)} is on screen.";
+    }
+
+    private string ClosePage(string? key)
+    {
+        if (key == OverviewKey)
+            throw new ArgumentException("Overview is always there and cannot be closed.");
+        if (key == null || !_openPages.ContainsKey(key))
+            throw new ArgumentException($"{key} is not open. ui.page.list shows the open tabs.");
+        PageCloseRequested?.Invoke(key);
+        return $"{TitleOf(key)} is closed.";
+    }
+
+    private static string ListThemes()
+    {
+        ThemeManager themes = ThemeManager.Instance;
+        JsonArray list = new JsonArray();
+        for (int i = 0; i < themes.Themes.Count; i++)
+            list.Add(new JsonObject { ["id"] = themes.Themes[i].Id, ["name"] = themes.Themes[i].DisplayName, ["light"] = themes.Themes[i].IsLight });
+        JsonObject answer = new JsonObject { ["inUse"] = themes.ActiveThemeId, ["themes"] = list };
+        return answer.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static string SetTheme(string? id)
+    {
+        if (id == null || !ThemeManager.Instance.SetTheme(id))
+            throw new ArgumentException($"There is no theme {id}. ui.theme.list shows them.");
+        return $"The theme is {id}.";
     }
 
     /// <summary>Applies a status push from the server.</summary>
@@ -277,6 +392,7 @@ public partial class MainWindowViewModel : ViewModelBase
             keep.Add("DialUp");
             keep.Add("DialUpMonitor");
         }
+        _allowed = keep;
         AllowedPagesChanged?.Invoke(keep);
     }
 
@@ -305,7 +421,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// start of the bottom row. The old combined Settings page was split into one settings page per module.
     /// </summary>
     [RelayCommand]
-    private void OpenSettings() => Navigate("Startup");
+    private void OpenSettings() => Commands.Run("ui.settings.open", null);
 
     /// <summary>
     /// Asks the window to open a page as a tab, or to show its tab when it is open.
@@ -332,6 +448,9 @@ public partial class MainWindowViewModel : ViewModelBase
     // The pages open as tabs, by key. A page lives as long as its tab: reopening an open page shows the same one, so
     // what was typed into it is kept; closing the tab lets it go (PageClosed).
     private readonly Dictionary<string, object> _openPages = new Dictionary<string, object>();
+
+    // The pages that can be opened now: the server pages, plus the pages of the modules switched on.
+    private HashSet<string> _allowed = new HashSet<string>(ServerPages);
 
     /// <summary>
     /// The page that opens first and stays: the all-up overview (Ronny, 2026-12-02).

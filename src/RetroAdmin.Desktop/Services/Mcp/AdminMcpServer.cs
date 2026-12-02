@@ -141,11 +141,13 @@ public sealed class AdminMcpServer : IAsyncDisposable
                     "management call (admin_get_..., admin_update_..., admin_create_..., admin_delete_...). Each answer is " +
                     "the server's JSON. A settings update replaces the whole settings object, so read it with the matching " +
                     "admin_get_ tool, change the fields, and send it all back. Pages already open in the window show a " +
-                    "change after they are reloaded.";
+                    "change after they are reloaded. Once the window is signed in there are also window commands (ui_page_list, " +
+                    "ui_page_open, ui_theme_set ...) that do what the menu and buttons do and read what is on screen; " +
+                    "list the tools again after sign-in to see them.";
             })
             .WithHttpTransport()
             .WithListToolsHandler((request, ct) =>
-                ValueTask.FromResult(new ListToolsResult { Tools = new System.Collections.Generic.List<Tool>(catalog.Tools) }))
+                ValueTask.FromResult(new ListToolsResult { Tools = catalog.ToolsNow() }))
             .WithCallToolHandler((request, ct) =>
                 new ValueTask<CallToolResult>(catalog.CallAsync(request.Params?.Name ?? string.Empty, request.Params?.Arguments, ct)));
 

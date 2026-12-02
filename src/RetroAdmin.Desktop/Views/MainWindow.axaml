@@ -36,6 +36,20 @@
             <rf:PageTabs x:Name="Tabs"/>
         </rf:AppFrame.Work>
 
+        <!-- The menu (UI style guide section 2). Every item runs a named window command, the same one the MCP server
+             offers, so the menu and MCP can never do different things. -->
+        <rf:AppFrame.TitleMenu>
+            <Menu>
+                <MenuItem Header="_View">
+                    <MenuItem Header="_Overview" Command="{Binding RunUiCommand}" CommandParameter="ui.overview.open"/>
+                    <MenuItem Header="_Modules" Command="{Binding RunUiCommand}" CommandParameter="ui.modules.open"/>
+                    <MenuItem Header="_Start-up File" Command="{Binding RunUiCommand}" CommandParameter="ui.settings.open"/>
+                    <Separator/>
+                    <MenuItem Header="Side _panel" InputGesture="Ctrl+B" Command="{Binding RunUiCommand}" CommandParameter="ui.sidepanel.cycle"/>
+                    <MenuItem Header="_Close tab" InputGesture="Ctrl+W" Command="{Binding RunUiCommand}" CommandParameter="ui.tab.close"/>
+                </MenuItem>
+            </Menu>
+        </rf:AppFrame.TitleMenu>
         <rf:AppFrame.TitleRight>
             <Button Content="{Binding ServerButtonText}" Command="{Binding ToggleServerCommand}"/>
         </rf:AppFrame.TitleRight>

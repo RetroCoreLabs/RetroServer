@@ -7,6 +7,7 @@
 
 using System;
 using Avalonia.Controls;
+using RetroAdmin.Desktop.Services.Ui;
 using RetroAdmin.Desktop.ViewModels;
 using RetroFrame.Avalonia.Controls;
 
@@ -42,6 +43,7 @@ public partial class MainWindow : Window
         {
             _shell.PageOpened -= OnPageOpened;
             _shell.AllowedPagesChanged -= OnAllowedPagesChanged;
+            _shell.PageCloseRequested -= OnPageCloseRequested;
         }
 
         _shell = DataContext as MainWindowViewModel;
@@ -49,10 +51,28 @@ public partial class MainWindow : Window
         {
             _shell.PageOpened += OnPageOpened;
             _shell.AllowedPagesChanged += OnAllowedPagesChanged;
+            _shell.PageCloseRequested += OnPageCloseRequested;
+
+            // The side panel belongs to the frame, so its command is added here.
+            if (_shell.Commands.Find("ui.sidepanel.cycle") == null)
+            {
+                _shell.Commands.Add(new UiCommand("ui.sidepanel.cycle", "Steps the side panel through open, narrow strip and hidden, as its button in the title row and Ctrl+B do.", null, null, _ =>
+                {
+                    AppFrame frame = this.FindControl<AppFrame>("Frame")!;
+                    frame.CycleSidePanel();
+                    return $"The side panel is {frame.SidePanelState}.";
+                }));
+            }
 
             // Every start opens with Overview only; tabs are not remembered (Ronny, 2026-12-02).
             _shell.NavigateCommand.Execute(MainWindowViewModel.OverviewKey);
         }
+    }
+
+    // A command closed a tab.
+    private void OnPageCloseRequested(string key)
+    {
+        this.FindControl<PageTabs>("Tabs")!.Close(key);
     }
 
     // A module was switched off: its tabs close.

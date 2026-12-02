@@ -89,6 +89,8 @@ public partial class App : Application
                 // tests that build a main window never write the user's settings file.
                 Themes.UiSettings.Instance.MainWindow ??= new RetroFrame.Avalonia.Controls.WindowPlacement();
                 Themes.UiSettings.Instance.MainWindow.Track(shell, _ => Themes.UiSettings.Instance.Save());
+                // The MCP server offers the window's named commands from now on.
+                Services.Ui.UiCommands.Current = ((MainWindowViewModel)shell.DataContext!).Commands;
                 desktop.MainWindow = shell;
                 shell.Show();
                 loginWindow.Close();

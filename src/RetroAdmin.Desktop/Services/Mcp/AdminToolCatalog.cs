@@ -20,6 +20,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using ModelContextProtocol.Protocol;
 using RetroAdmin.Desktop.Services.ServerControl;
+using RetroAdmin.Desktop.Services.Ui;
 using RetroServer.Service;
 using RetroIO.Management.Client;
 
@@ -137,6 +138,45 @@ public sealed class AdminToolCatalog
     public IReadOnlyList<Tool> Tools => _tools;
 
     /// <summary>
+    /// Gets every tool there is now: the server calls, and once a main window is open, the window's own commands
+    /// (ui_page_open, ui_theme_set ...).
+    /// </summary>
+    /// <returns>
+    /// A new list.
+    /// </returns>
+    /// <remarks>
+    /// The window commands exist only while a main window is open, so a client that listed the tools before sign-in
+    /// has to list them again to see them.
+    /// </remarks>
+    public List<Tool> ToolsNow()
+    {
+        List<Tool> tools = new List<Tool>(_tools);
+        UiCommands? ui = UiCommands.Current;
+        if (ui == null)
+            return tools;
+        for (int i = 0; i < ui.All.Count; i++)
+        {
+            UiCommand command = ui.All[i];
+            JsonObject properties = new JsonObject();
+            JsonArray required = new JsonArray();
+            if (command.ArgumentName != null)
+            {
+                properties[command.ArgumentName] = new JsonObject { ["type"] = "string", ["description"] = command.ArgumentHelp };
+                required.Add(command.ArgumentName);
+            }
+
+            tools.Add(new Tool
+            {
+                Name = UiCommands.ToolName(command.Name),
+                Description = "Window command " + command.Name + ": " + command.Description,
+                InputSchema = ToElement(new JsonObject { ["type"] = "object", ["properties"] = properties, ["required"] = required }),
+            });
+        }
+
+        return tools;
+    }
+
+    /// <summary>
     /// Gets the name of the client call behind a tool.
     /// </summary>
     /// <param name="toolName">
@@ -198,6 +238,11 @@ public sealed class AdminToolCatalog
             return Text(DescribeConnection(connection), false);
         }
 
+        if (name.StartsWith("ui_", StringComparison.Ordinal))
+        {
+            return RunUi(name, arguments);
+        }
+
         if (!_byName.TryGetValue(name, out MethodInfo? method))
         {
             return Text($"There is no tool called {name}. tools/list shows them all.", true);
@@ -235,6 +280,32 @@ public sealed class AdminToolCatalog
         finally
         {
             _oneAtATime.Release();
+        }
+    }
+
+    // Runs a window command on the window's thread, as the menu or a button would.
+    private static CallToolResult RunUi(string name, IDictionary<string, JsonElement>? arguments)
+    {
+        UiCommands? ui = UiCommands.Current;
+        UiCommand? command = ui?.Find(name);
+        if (ui == null || command == null)
+        {
+            return Text($"There is no window command {name} now. Window commands exist while the RetroAdmin main window is open (after sign-in); tools/list shows them.", true);
+        }
+
+        string? argument = null;
+        if (command.ArgumentName != null && arguments != null && arguments.TryGetValue(command.ArgumentName, out JsonElement value))
+        {
+            argument = value.ValueKind == JsonValueKind.String ? value.GetString() : value.ToString();
+        }
+
+        try
+        {
+            return Text(ui.Run(command.Name, argument), false);
+        }
+        catch (ArgumentException ex)
+        {
+            return Text(ex.Message, true);
         }
     }
 
