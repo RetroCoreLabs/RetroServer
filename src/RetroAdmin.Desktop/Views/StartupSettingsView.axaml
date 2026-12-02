@@ -18,11 +18,11 @@
                                          ToolTip.Tip="Set by the RETROFS_DATA_PATH environment variable, not by a file, so it is shown only."/>
                 </Grid>
 
-                <TextBlock Text="Log levels, one per line (category = Trace, Debug, Information, Warning, Error, Critical or None)"
-                           TextWrapping="Wrap" FontWeight="Bold" Margin="0,8,0,0" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="help" Text="Log levels, one per line (category = Trace, Debug, Information, Warning, Error, Critical or None)"
+                           TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <TextBox Text="{Binding LogLevels}" AcceptsReturn="True" Height="90" Watermark="Default = Information&#10;Microsoft = Warning"/>
 
-                <TextBlock Text="File storage" FontWeight="Bold" Margin="0,8,0,0" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="File storage" Margin="0,8,0,0"/>
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Store files" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Backends}" SelectedItem="{Binding FileSystemBackend}" Margin="0,2"/>
@@ -39,17 +39,15 @@
                     <CheckBox Grid.Row="7" Grid.Column="1" Content="Make the container when it is missing" IsChecked="{Binding AzureCreateContainerIfNotExists}" Foreground="{DynamicResource UiTextBrush}"/>
                 </Grid>
 
-                <TextBlock Text="Management addresses" FontWeight="Bold" Margin="0,8,0,0" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="Management addresses" Margin="0,8,0,0"/>
                 <TextBox Text="{Binding ManagementUrls}" Watermark="empty = http://localhost:5000;https://localhost:5001"
                          ToolTip.Tip="Where RetroAdmin reaches the server, separated by ';'. A wrong address can lock RetroAdmin out after a restart."/>
 
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                    <Button Content="Save" Command="{Binding SaveSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
                 </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
     </StackPanel>

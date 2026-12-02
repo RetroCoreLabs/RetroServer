@@ -17,7 +17,7 @@
         <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,0,0,10">
             <Border Classes="card" Grid.Column="0" Margin="0,0,10,0">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="State" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
+                    <TextBlock Classes="section" Text="State"/>
                     <TextBlock Foreground="{DynamicResource UiTextBrush}">
                         <Run Text="{Binding State}" FontWeight="Bold"/>
                         <Run Text="  "/>
@@ -35,8 +35,7 @@
 
             <Border Classes="card" Grid.Column="1">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold"
-                               Foreground="{DynamicResource UiWarningBrush}"/>
+                    <TextBlock Classes="section" Text="Settings (take effect when RetroServer restarts)"/>
                     <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
                     <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="TCP port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -54,13 +53,11 @@
                         <TextBlock Grid.Row="6" Grid.Column="0" Text="Status line every (s)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding StatusIntervalSeconds}" Margin="0,2" ToolTip.Tip="A status line is written only when a number in it changed."/>
                     </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Save" Command="{Binding SaveSettingsCommand}"
-                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
-                        <Button Content="Reload" Command="{Binding LoadSettingsCommand}"
-                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                        <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                    <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
         </Grid>
@@ -93,16 +90,12 @@
         <!-- Frames -->
         <Grid Grid.Row="3" RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="*,380">
             <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
-                <TextBlock Text="Frames (each once, as sent to the hub)" FontWeight="Bold" VerticalAlignment="Center"
-                           Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="Frames (each once, as sent to the hub)" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding SystemFilter}" Watermark="system number" Width="130"/>
-                <Button Content="Filter" Command="{Binding ApplyFilterCommand}"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <Button Content="Filter" Command="{Binding ApplyFilterCommand}"/>
                 <CheckBox Content="Pause" IsChecked="{Binding Paused}" Foreground="{DynamicResource UiTextBrush}"/>
-                <Button Content="Clear list" Command="{Binding ClearFramesCommand}"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
-                <Button Content="Save as pcap..." Click="OnSavePcap"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <Button Content="Clear list" Command="{Binding ClearFramesCommand}"/>
+                <Button Content="Save as pcap..." Click="OnSavePcap"/>
             </StackPanel>
 
             <DataGrid Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Frames}" SelectedItem="{Binding SelectedFrame}"
@@ -126,8 +119,7 @@
                 </ScrollViewer>
             </Border>
 
-            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding FrameMessage}" TextWrapping="Wrap" Margin="0,6,0,0"
-                       Foreground="{DynamicResource UiWarningBrush}"/>
+            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding FrameMessage}" TextWrapping="Wrap" Margin="0,6,0,0"/>
         </Grid>
     </Grid>
 </UserControl>

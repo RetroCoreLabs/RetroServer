@@ -10,7 +10,7 @@
 
         <Border Classes="card">
             <StackPanel Spacing="6">
-                <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="Settings (take effect when RetroServer restarts)"/>
                 <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="TCP port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -28,13 +28,11 @@
                     <TextBlock Grid.Row="5" Text="Print folder" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding PrintDirectory}" Watermark="a folder on the server, or empty" Margin="0,2"/>
                 </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Save" Command="{Binding SaveSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
                 </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
     </StackPanel>

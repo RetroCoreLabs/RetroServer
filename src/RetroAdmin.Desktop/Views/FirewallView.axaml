@@ -25,9 +25,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="An address no rule names is:" VerticalAlignment="Center"
                                Foreground="{DynamicResource UiTextBrush}"/>
-                    <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding DefaultPolicy}" Width="110"
-                              Background="{DynamicResource UiWindowBrush}"
-                              Foreground="{DynamicResource UiTextBrush}"/>
+                    <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding DefaultPolicy}" Width="110"/>
                 </StackPanel>
 
                 <CheckBox IsChecked="{Binding AllowLocalhost}"
@@ -40,18 +38,15 @@
                 <Grid ColumnDefinitions="*,10,*,10,*">
                     <StackPanel Grid.Column="0" Spacing="4">
                         <TextBlock Text="Always let in (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding AllowedAddresses}" AcceptsReturn="True" Height="90"
-                                 Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                        <TextBox Text="{Binding AllowedAddresses}" AcceptsReturn="True" Height="90"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="4">
                         <TextBlock Text="Always refuse (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding BlockedAddresses}" AcceptsReturn="True" Height="90"
-                                 Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                        <TextBox Text="{Binding BlockedAddresses}" AcceptsReturn="True" Height="90"/>
                     </StackPanel>
                     <StackPanel Grid.Column="4" Spacing="4">
                         <TextBlock Text="Networks always let in (e.g. 192.168.1.0/24)" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding AllowedNetworks}" AcceptsReturn="True" Height="90"
-                                 Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                        <TextBox Text="{Binding AllowedNetworks}" AcceptsReturn="True" Height="90"/>
                     </StackPanel>
                 </Grid>
 
@@ -62,10 +57,8 @@
                                    FormatString="0"/>
                 </StackPanel>
 
-                <Button Content="Save settings"
-                        Command="{Binding SaveSettingsCommand}"
-                        Background="{DynamicResource UiSuccessBrush}"
-                        Foreground="{DynamicResource UiWindowBrush}"/>
+                <Button Classes="accent" Content="Save settings"
+                        Command="{Binding SaveSettingsCommand}"/>
             </StackPanel>
         </Border>
 
@@ -76,21 +69,15 @@
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Rule Name"
-                         Text="{Binding NewRuleName}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewRuleName}"/>
 
                 <TextBox Watermark="IP Pattern (e.g., 192.168.1.0/24)"
-                         Text="{Binding NewIpAddress}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewIpAddress}"/>
 
                 <!-- ItemsSource of plain strings: SelectedItem then IS the text sent. With
                      ComboBoxItem children it was the item object, so the choice never reached
                      SelectedAction (2026-11-10). -->
-                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedAction}"
-                          Background="{DynamicResource UiWindowBrush}"
-                          Foreground="{DynamicResource UiTextBrush}"/>
+                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedAction}"/>
 
                 <StackPanel Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="Priority (lower is tried first):" VerticalAlignment="Center"
@@ -98,10 +85,8 @@
                     <NumericUpDown Value="{Binding NewRulePriority}" Minimum="0" Maximum="100000" Width="140" FormatString="0"/>
                 </StackPanel>
 
-                <Button Content="Add Rule"
-                        Command="{Binding AddRuleCommand}"
-                        Background="{DynamicResource UiSuccessBrush}"
-                        Foreground="{DynamicResource UiWindowBrush}"/>
+                <Button Classes="accent" Content="Add Rule"
+                        Command="{Binding AddRuleCommand}"/>
             </StackPanel>
         </Border>
 
@@ -129,17 +114,13 @@
                                     <Panel>
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
                                                 Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext).AskDeleteRuleCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="{DynamicResource UiFaultBrush}"
-                                                Foreground="{DynamicResource UiTextBrush}"/>
+                                                CommandParameter="{Binding}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
                                             <TextBlock Text="Delete this rule?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext).DeleteRuleCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Background="{DynamicResource UiFaultBrush}"
-                                                    Foreground="{DynamicResource UiTextBrush}"/>
+                                                    CommandParameter="{Binding}"/>
                                             <Button Content="Keep" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext).KeepRuleCommand}"
                                                     CommandParameter="{Binding}"/>

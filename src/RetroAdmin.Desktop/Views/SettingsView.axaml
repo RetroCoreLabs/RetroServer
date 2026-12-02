@@ -19,9 +19,7 @@
                 <TextBlock Text="Root Directory:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
 
-                <TextBox Text="{Binding TnfsRootDirectory}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                <TextBox Text="{Binding TnfsRootDirectory}"/>
 
                 <CheckBox IsChecked="{Binding EnableUdp}"
                           Content="Enable UDP"
@@ -31,9 +29,7 @@
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding UdpPort}"
                                Minimum="1"
-                               Maximum="65535"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="65535"/>
 
                 <CheckBox IsChecked="{Binding EnableTcp}"
                           Content="Enable TCP"
@@ -43,37 +39,27 @@
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding TcpPort}"
                                Minimum="1"
-                               Maximum="65535"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="65535"/>
                 <TextBlock Text="Most TCP connections at once:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding TnfsMaxTcpConnections}"
                                Minimum="1"
-                               Maximum="1000000"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="1000000"/>
                 <TextBlock Text="Most sessions at once:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding TnfsMaxSessions}"
                                Minimum="1"
-                               Maximum="1000000"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="1000000"/>
                 <TextBlock Text="Most sessions from one address:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding TnfsMaxSessionsPerIp}"
                                Minimum="1"
-                               Maximum="1000000"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="1000000"/>
                 <TextBlock Text="Drop an idle session after (seconds):"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding TnfsSessionTimeoutSeconds}"
                                Minimum="1"
-                               Maximum="86400"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="86400"/>
 
                 <!-- Safer TNFS logins (RetroIO 84721b3). Both are read when the TNFS server starts. -->
                 <TextBlock Text="Addresses allowed to use TNFS, one range per line, such as 192.168.1.0/24 or fd00::/8 (empty: every address). Applies when the server restarts:"
@@ -81,9 +67,7 @@
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <TextBox Text="{Binding TnfsAllowedAddresses}"
                          AcceptsReturn="True"
-                         MinHeight="60"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         MinHeight="60"/>
                 <CheckBox IsChecked="{Binding TnfsAllowAnonymous}"
                           Content="Allow mounts without a user name (read-only). Applies when the server restarts"
                           Foreground="{DynamicResource UiTextBrush}"/>
@@ -98,21 +82,15 @@
                 <TextBlock Text="Root Directory:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
 
-                <TextBox Text="{Binding EconetRootDirectory}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                <TextBox Text="{Binding EconetRootDirectory}"/>
 
                 <TextBlock Text="Disc Name:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <TextBox Text="{Binding EconetDiscName}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                <TextBox Text="{Binding EconetDiscName}"/>
 
                 <TextBlock Text="Version text (what the BBC sees; empty for none):"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <TextBox Text="{Binding EconetVersionString}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                <TextBox Text="{Binding EconetVersionString}"/>
 
                 <CheckBox IsChecked="{Binding EconetEnableUdp}"
                           Content="Enable UDP AUN"
@@ -122,9 +100,7 @@
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding EconetUdpPort}"
                                Minimum="1"
-                               Maximum="65535"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="65535"/>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
                     <StackPanel Grid.Column="0" Spacing="5">
@@ -132,18 +108,14 @@
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <NumericUpDown Value="{Binding EconetNet}"
                                        Minimum="0"
-                                       Maximum="255"
-                                       Background="{DynamicResource UiWindowBrush}"
-                                       Foreground="{DynamicResource UiTextBrush}"/>
+                                       Maximum="255"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="5">
                         <TextBlock Text="Station:"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <NumericUpDown Value="{Binding EconetStation}"
                                        Minimum="0"
-                                       Maximum="255"
-                                       Background="{DynamicResource UiWindowBrush}"
-                                       Foreground="{DynamicResource UiTextBrush}"/>
+                                       Maximum="255"/>
                     </StackPanel>
                 </Grid>
 
@@ -152,9 +124,7 @@
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding EconetStationByte}"
                                Minimum="0"
-                               Maximum="3"
-                               Background="{DynamicResource UiWindowBrush}"
-                               Foreground="{DynamicResource UiTextBrush}"/>
+                               Maximum="3"/>
 
                 <TextBlock Text="Reply format (LaterFS for ANFS / DNFS 3.60, Classic1983 for the oldest clients):"
                            TextWrapping="Wrap"
@@ -173,9 +143,7 @@
                 <TextBox Text="{Binding EconetWireOverrides}"
                          AcceptsReturn="True"
                          Height="70"
-                         Watermark="1.100 = Classic1983"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Watermark="1.100 = Classic1983"/>
 
                 <TextBlock Text="Discs from their own storage, one per line. Empty: every folder in the root is a disc."
                            TextWrapping="Wrap"
@@ -184,23 +152,17 @@
                          AcceptsReturn="True"
                          Height="90"
                          Watermark="0 | Games | native:/discs/games&#10;1 | Work | mount:work-volume | read-only, folder=1Work"
-                         ToolTip.Tip="number | disc name | native:ADDRESS, tnfs:ADDRESS or mount:VOLUME-ID | options (read-only, folder=NAME)"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         ToolTip.Tip="number | disc name | native:ADDRESS, tnfs:ADDRESS or mount:VOLUME-ID | options (read-only, folder=NAME)"/>
             </StackPanel>
         </Border>
 
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <Button Content="Save Settings"
+            <Button Classes="accent" Content="Save Settings"
                     Command="{Binding SaveSettingsCommand}"
-                    Background="{DynamicResource UiSuccessBrush}"
-                    Foreground="{DynamicResource UiWindowBrush}"
                     Padding="15,5"/>
 
             <Button Content="Restart Server"
                     Command="{Binding RestartServerCommand}"
-                    Background="{DynamicResource UiWarningBrush}"
-                    Foreground="{DynamicResource UiWindowBrush}"
                     Padding="15,5"/>
         </StackPanel>
 

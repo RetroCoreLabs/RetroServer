@@ -8,7 +8,8 @@
              x:Class="RetroAdmin.Desktop.Views.EconetMonitorView"
              x:DataType="vm:EconetMonitorViewModel">
 
-    <ScrollViewer>
+    <!-- Room on the right so the scroll bar does not cover the cards. -->
+    <ScrollViewer Padding="0,0,16,0">
         <StackPanel Spacing="20">
             <TextBlock Classes="heading" Text="Econet File Server Monitor"/>
 
@@ -18,8 +19,7 @@
                         <TextBlock Text="Active Sessions"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding ActiveSessions}"
-                                   Foreground="{DynamicResource UiSuccessBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding ActiveSessions}"/>
                     </StackPanel>
                 </Border>
 
@@ -28,8 +28,7 @@
                         <TextBlock Text="Total Requests"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding TotalRequests}"
-                                   Foreground="{DynamicResource UiWarningBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding TotalRequests}"/>
                     </StackPanel>
                 </Border>
 
@@ -38,8 +37,7 @@
                         <TextBlock Text="Bytes Transferred"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding BytesTransferred}"
-                                   Foreground="{DynamicResource UiAccentBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding BytesTransferred}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -50,8 +48,7 @@
                         <TextBlock Text="Server Station"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding ServerAddress}"
-                                   Foreground="{DynamicResource UiWarningBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding ServerAddress}"/>
                     </StackPanel>
                 </Border>
 
@@ -60,8 +57,7 @@
                         <TextBlock Text="AUN UDP Port"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding UdpPort}"
-                                   Foreground="{DynamicResource UiAccentBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding UdpPort}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -70,14 +66,8 @@
                 <TextBlock Text="Time Range:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"
                            VerticalAlignment="Center"/>
-                <ComboBox SelectedItem="{Binding SelectedTimeRange}"
-                          Width="150"
-                          Background="{DynamicResource UiRaisedBrush}"
-                          Foreground="{DynamicResource UiTextBrush}">
-                    <ComboBoxItem Content="Last 12 Hours"/>
-                    <ComboBoxItem Content="Last 1 Week"/>
-                    <ComboBoxItem Content="Last 1 Month"/>
-                </ComboBox>
+                <ComboBox ItemsSource="{Binding TimeRanges}" SelectedItem="{Binding SelectedTimeRange}"
+                          Width="150"/>
             </StackPanel>
 
             <Border Classes="card">
@@ -135,14 +125,13 @@
                                         <Button Content="Log off" Margin="2"
                                                 Command="{Binding $parent[UserControl].((vm:EconetMonitorViewModel)DataContext).LogOffCommand}"
                                                 CommandParameter="{Binding}"
-                                                ToolTip.Tip="Log this station off the Econet file server."
-                                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                                                ToolTip.Tip="Log this station off the Econet file server."/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Text="{Binding LogOffMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                    <TextBlock Text="{Binding LogOffMessage}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 

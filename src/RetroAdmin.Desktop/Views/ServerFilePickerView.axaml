@@ -10,14 +10,12 @@
     <Border Background="{DynamicResource UiPanelBrush}" BorderBrush="{DynamicResource UiAccentBrush}"
             BorderThickness="2" CornerRadius="6" Padding="16">
         <StackPanel Spacing="8">
-            <TextBlock Classes="section" Text="{Binding Title}" Foreground="{DynamicResource UiWarningBrush}"/>
+            <TextBlock Classes="section" Text="{Binding Title}"/>
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <Button Content="⬆ Up" Command="{Binding UpCommand}"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <Button Content="⬆ Up" Command="{Binding UpCommand}"/>
                 <TextBlock Grid.Column="1" Text="{Binding PathText}" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"
                            FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
-                <Button Grid.Column="2" Content="Reload" Command="{Binding LoadCommand}"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <Button Grid.Column="2" Content="Reload" Command="{Binding LoadCommand}"/>
             </Grid>
             <ListBox x:Name="EntryList" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" MinHeight="220" MaxHeight="360"
                      DoubleTapped="OnEntryDoubleTapped">
@@ -33,16 +31,14 @@
                 </ListBox.ItemTemplate>
             </ListBox>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="Open" Command="{Binding OpenEntryCommand}" CommandParameter="{Binding SelectedEntry}"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <Button Content="Open" Command="{Binding OpenEntryCommand}" CommandParameter="{Binding SelectedEntry}"/>
                 <Button Content="Use this folder" Command="{Binding PickThisFolderCommand}" IsVisible="{Binding PickFolder}"
                         IsEnabled="{Binding CanPickFolder}" Classes="accent" FontWeight="SemiBold"/>
                 <Button Content="Use this file" Command="{Binding PickSelectedFileCommand}" IsVisible="{Binding !PickFolder}"
                         IsEnabled="{Binding CanPickFile}" Classes="accent" FontWeight="SemiBold"/>
-                <Button Content="Cancel" Command="{Binding CancelCommand}"
-                        Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <Button Content="Cancel" Command="{Binding CancelCommand}"/>
             </StackPanel>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
 
             <!-- The allowed top folders: nothing outside them can be browsed. -->
             <Expander Header="Allowed top folders" HorizontalAlignment="Stretch">
@@ -57,16 +53,14 @@
                                                Foreground="{DynamicResource UiTextBrush}"/>
                                     <Button Grid.Column="1" Content="Remove"
                                             Command="{Binding $parent[UserControl].((vm:ServerFilePickerViewModel)DataContext).RemoveRootCommand}"
-                                            CommandParameter="{Binding}"
-                                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                                            CommandParameter="{Binding}"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Text="{Binding NewRoot}" Watermark="full path of a folder on the server computer, for example D:\nd"/>
-                        <Button Grid.Column="1" Content="Allow" Margin="8,0,0,0" Command="{Binding AddRootCommand}"
-                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                        <Button Grid.Column="1" Content="Allow" Margin="8,0,0,0" Command="{Binding AddRootCommand}"/>
                     </Grid>
                 </StackPanel>
             </Expander>

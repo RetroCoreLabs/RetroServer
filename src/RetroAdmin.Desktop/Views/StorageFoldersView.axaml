@@ -31,7 +31,7 @@
 
             <StackPanel Spacing="14" IsVisible="{Binding HasStorage}">
                 <!-- A COSMOS pack: the file server fixes its folders; only the rights check can change (RetroIO 9833dde). -->
-                <TextBlock IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"
+                <TextBlock Classes="help" IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap"
                            Text="This is a COSMOS file server pack. Its folders are fixed by the file server: every user's folder is the pack folder and the user name. Only Check rights can be changed here; it turns the pack's security on or off."/>
 
                 <!-- The shared storage's one root folder and the move into its layout (RetroIO bd58fbb, 0e95da6). -->
@@ -42,12 +42,11 @@
                         <TextBlock Classes="help" Text="{Binding RootHelp}"/>
                         <TextBlock Classes="help" Text="To bring existing files over: press Dry run to see every move, then Move files. Nothing is overwritten, disk images are not touched, and the shared Econet USER folder stays. Save, then restart the server."/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="Dry run" Command="{Binding PreviewLayoutMoveCommand}"
-                                    Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <Button Content="Dry run" Command="{Binding PreviewLayoutMoveCommand}"/>
                             <Button Content="Move files" Command="{Binding ApplyLayoutMoveCommand}" IsEnabled="{Binding CanApplyMove}"
                                     Classes="accent" FontWeight="SemiBold"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding LayoutMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                        <TextBlock Text="{Binding LayoutMessage}" TextWrapping="Wrap"/>
                         <ItemsControl ItemsSource="{Binding LayoutMoves}" MaxHeight="260">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="c:StorageLayoutMoveItemDto">
@@ -68,7 +67,7 @@
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="section" Text="Every user's own folder"/>
                         <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
-                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"/>
+                        <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold"/>
                         <TextBlock Classes="help" Text="{Binding HomeFolderHelp}"/>
 
                         <Separator Margin="0,6"/>
@@ -99,14 +98,12 @@
                                         <TextBox Grid.Column="1" Text="{Binding Path}" Watermark="shared/games" Margin="8,0,0,0"/>
                                         <Button Grid.Column="2" Content="Remove" Margin="8,0,0,0"
                                                 Command="{Binding $parent[UserControl].((vm:StorageFoldersViewModel)DataContext).RemoveMappedFolderCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                                                CommandParameter="{Binding}"/>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Content="+ Add a folder" Command="{Binding AddMappedFolderCommand}" HorizontalAlignment="Left"
-                                Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                        <Button Content="+ Add a folder" Command="{Binding AddMappedFolderCommand}" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -147,12 +144,11 @@
 
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Save" Command="{Binding SaveSettingsCommand}" FontWeight="SemiBold" Padding="20,6" Classes="accent"/>
-                    <Button Content="Undo changes" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <Button Content="Undo changes" Command="{Binding LoadSettingsCommand}"/>
                 </StackPanel>
             </StackPanel>
 
-            <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+            <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

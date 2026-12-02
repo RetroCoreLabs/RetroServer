@@ -17,25 +17,17 @@
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Username"
-                         Text="{Binding NewUsername}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewUsername}"/>
 
                 <TextBox Watermark="Password"
                          Text="{Binding NewPassword}"
-                         PasswordChar="*"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         PasswordChar="*"/>
 
                 <TextBox Watermark="Display name (empty = the username)"
-                         Text="{Binding NewDisplayName}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewDisplayName}"/>
 
                 <TextBox Watermark="E-mail (optional)"
-                         Text="{Binding NewEmail}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewEmail}"/>
 
                 <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <ItemsControl ItemsSource="{Binding NewUserGroups}">
@@ -94,14 +86,10 @@
                 </StackPanel>
 
                 <TextBox Watermark="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
-                         Text="{Binding NewDialUpAddress}"
-                         Background="{DynamicResource UiRaisedBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewDialUpAddress}"/>
 
-                <Button Content="Create User"
-                        Command="{Binding CreateUserCommand}"
-                        Background="{DynamicResource UiSuccessBrush}"
-                        Foreground="{DynamicResource UiWindowBrush}"/>
+                <Button Classes="accent" Content="Create User"
+                        Command="{Binding CreateUserCommand}"/>
             </StackPanel>
         </Border>
 
@@ -135,17 +123,13 @@
                                     <Panel>
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
                                                 Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteUserCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="{DynamicResource UiFaultBrush}"
-                                                Foreground="{DynamicResource UiTextBrush}"/>
+                                                CommandParameter="{Binding}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
                                             <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteUserCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Background="{DynamicResource UiFaultBrush}"
-                                                    Foreground="{DynamicResource UiTextBrush}"/>
+                                                    CommandParameter="{Binding}"/>
                                             <Button Content="Keep" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
                                                     CommandParameter="{Binding}"/>
@@ -165,29 +149,22 @@
                         Padding="16"
                         Margin="0,8,0,0">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="Edit selected user"
-                                   FontWeight="Bold"
+                        <TextBlock Classes="section" Text="Edit selected user"
                                    Foreground="{DynamicResource UiTextBrush}"/>
 
                         <!-- Rename (RetroIO 9ca571b): moves users/OLD to users/NEW and rewrites file owners on every storage. -->
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBox Text="{Binding EditNewName}" Watermark="New user name (a name already taken is refused)"/>
                             <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
-                                    ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."
-                                    Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                                    ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."/>
                         </Grid>
-                        <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   Foreground="{DynamicResource UiWarningBrush}"/>
+                        <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
                         <TextBox Watermark="Display name"
-                                 Text="{Binding EditDisplayName}"
-                                 Background="{DynamicResource UiRaisedBrush}"
-                                 Foreground="{DynamicResource UiTextBrush}"/>
+                                 Text="{Binding EditDisplayName}"/>
 
                         <TextBox Watermark="E-mail"
-                                 Text="{Binding EditEmail}"
-                                 Background="{DynamicResource UiRaisedBrush}"
-                                 Foreground="{DynamicResource UiTextBrush}"/>
+                                 Text="{Binding EditEmail}"/>
 
                         <CheckBox Content="Active (a user who is not active cannot log in)"
                                   IsChecked="{Binding EditIsActive}"
@@ -254,20 +231,14 @@
                         </StackPanel>
 
                         <TextBox Watermark="Fixed dial-up address (empty: one from the pool)"
-                                 Text="{Binding EditDialUpAddress}"
-                                 Background="{DynamicResource UiRaisedBrush}"
-                                 Foreground="{DynamicResource UiTextBrush}"/>
+                                 Text="{Binding EditDialUpAddress}"/>
 
                         <TextBox Watermark="New password (leave blank to keep current)"
                                  Text="{Binding EditPassword}"
-                                 PasswordChar="*"
-                                 Background="{DynamicResource UiRaisedBrush}"
-                                 Foreground="{DynamicResource UiTextBrush}"/>
+                                 PasswordChar="*"/>
 
-                        <Button Content="Save changes"
+                        <Button Classes="accent" Content="Save changes"
                                 Command="{Binding SaveUserCommand}"
-                                Background="{DynamicResource UiSuccessBrush}"
-                                Foreground="{DynamicResource UiWindowBrush}"
                                 HorizontalAlignment="Left"/>
                     </StackPanel>
                 </Border>
@@ -280,14 +251,10 @@
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Watermark="Group Name"
-                         Text="{Binding NewGroupName}"
-                         Background="{DynamicResource UiWindowBrush}"
-                         Foreground="{DynamicResource UiTextBrush}"/>
+                         Text="{Binding NewGroupName}"/>
 
-                <Button Content="Create Group"
-                        Command="{Binding CreateGroupCommand}"
-                        Background="{DynamicResource UiSuccessBrush}"
-                        Foreground="{DynamicResource UiWindowBrush}"/>
+                <Button Classes="accent" Content="Create Group"
+                        Command="{Binding CreateGroupCommand}"/>
 
                 <TextBlock Classes="section" Text="Groups"
                            Foreground="{DynamicResource UiTextBrush}"
@@ -308,17 +275,13 @@
                                     <Panel>
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
                                                 Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteGroupCommand}"
-                                                CommandParameter="{Binding}"
-                                                Background="{DynamicResource UiFaultBrush}"
-                                                Foreground="{DynamicResource UiTextBrush}"/>
+                                                CommandParameter="{Binding}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
                                             <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteGroupCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Background="{DynamicResource UiFaultBrush}"
-                                                    Foreground="{DynamicResource UiTextBrush}"/>
+                                                    CommandParameter="{Binding}"/>
                                             <Button Content="Keep" MinWidth="80"
                                                     Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
                                                     CommandParameter="{Binding}"/>

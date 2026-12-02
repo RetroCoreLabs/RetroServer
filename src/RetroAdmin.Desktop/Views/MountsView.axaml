@@ -10,18 +10,16 @@
 
         <Border Classes="card">
             <StackPanel Spacing="6">
-                <TextBlock Text="One volume per line (takes effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="One volume per line (takes effect when RetroServer restarts)"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"
                            Text="id | storage kind | address | options. Options, separated by commas: read-only, fs=TYPE, user=NAME, password=SECRET. A stored password shows as password=(kept); leave it to keep the password, take it out to remove it. A password may not contain a comma or a '|'."/>
                 <TextBox Text="{Binding Mounts}" AcceptsReturn="True" Height="240"
                          Watermark="work | tnfs | tnfs://host:16384/work | read-only&#10;games | native | /discs/games"/>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Save" Command="{Binding SaveSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
                 </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
     </StackPanel>

@@ -59,6 +59,12 @@ public partial class EconetMonitorViewModel : ViewModelBase
     [ObservableProperty]
     private string _selectedTimeRange = "Last 12 Hours";
 
+    /// <summary>
+    /// Gets the time ranges the drop-down offers. The drop-down is filled from this list: it held three fixed entries
+    /// before, which never matched the selected text, so it showed nothing and picking a range did nothing.
+    /// </summary>
+    public string[] TimeRanges { get; } = { "Last 12 Hours", "Last 1 Week", "Last 1 Month" };
+
     public ObservableCollection<ISeries> RequestsSeries { get; set; }
     public ObservableCollection<ISeries> BytesSeries { get; set; }
     public ObservableCollection<ISeries> FilesSeries { get; set; }

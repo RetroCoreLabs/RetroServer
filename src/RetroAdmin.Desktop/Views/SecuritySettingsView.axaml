@@ -10,8 +10,8 @@
 
         <Border Classes="card">
             <StackPanel Spacing="6">
-                <TextBlock Text="Traffic limits (take effect when RetroServer restarts; an empty box means no limit)" FontWeight="Bold"
-                           TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="Traffic limits (take effect when RetroServer restarts; an empty box means no limit)"
+                           TextWrapping="Wrap"/>
                 <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Requests per second, one user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding PerUserRequestsPerSecond}" Margin="0,2"/>
@@ -33,7 +33,7 @@
                     <CheckBox Grid.Row="1" Grid.Column="1" Content="Keep the counters over a restart" IsChecked="{Binding RestoreRateLimitStateOnStartup}" Foreground="{DynamicResource UiTextBrush}"/>
                 </Grid>
 
-                <TextBlock Text="Audit log (the audit-logs folder in the data folder)" FontWeight="Bold" Margin="0,8,0,0" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Classes="section" Text="Audit log (the audit-logs folder in the data folder)" Margin="0,8,0,0"/>
                 <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Entries held before writing" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding AuditBatchSize}" Margin="0,2"/>
@@ -41,13 +41,11 @@
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AuditFlushIntervalSeconds}" Margin="0,2"/>
                 </Grid>
 
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Save" Command="{Binding SaveSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"
-                            Background="{DynamicResource UiRaisedBrush}" Foreground="{DynamicResource UiTextBrush}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
                 </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
     </StackPanel>

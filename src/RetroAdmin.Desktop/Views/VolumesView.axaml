@@ -18,10 +18,8 @@
                 <TextBlock Text="{Binding TnfsRootPath}"
                            Foreground="{DynamicResource UiTextBrush}"
                            FontFamily="Consolas"/>
-                <Button Content="Refresh"
+                <Button Classes="accent" Content="Refresh"
                         Command="{Binding LoadVolumesCommand}"
-                        Background="{DynamicResource UiSuccessBrush}"
-                        Foreground="{DynamicResource UiWindowBrush}"
                         HorizontalAlignment="Left"
                         Padding="15,5"/>
             </StackPanel>

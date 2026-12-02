@@ -7,28 +7,15 @@
 
     <!-- Browse a storage and see or change the owner, the owner/friend/other rights and the lock of any entry (RetroIO api/v1/rights),
          and the owner's friend list (api/v1/users/{id}/friends). The grey help text is the server's own description. -->
-    <UserControl.Styles>
-        <Style Selector="TextBlock.Head">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
-        </Style>
-        <Style Selector="Button.Plain">
-            <Setter Property="Background" Value="{DynamicResource UiRaisedBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
-        </Style>
-        <!-- The main action. Fluent's accent button keeps its text readable in every theme; a theme colour as background did not (Retro Green: green on green). -->
-        <Style Selector="Button.Main">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="20,6"/>
-        </Style>
-    </UserControl.Styles>
+    <!-- No local styles: buttons, headings and help text come from RetroFrame (UI style guide sections 10 and 11).
+         The local Plain (standard button), Main (bold wide main button) and Head (centred column heading) styles were
+         replaced 2026-12-02 by the standard button, the accent class and the section heading. -->
 
     <ScrollViewer>
         <StackPanel Spacing="14">
             <TextBlock Classes="heading" Text="Files and Rights"/>
             <TextBlock Classes="help" FontSize="13" Text="{Binding LettersHelp}" MaxWidth="1000" HorizontalAlignment="Left"/>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiWarningBrush}"/>
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"/>
 
             <Grid ColumnDefinitions="*,16,*">
                 <!-- Browser -->
@@ -45,10 +32,10 @@
                                   Command="{Binding SetCheckRightsCommand}" Foreground="{DynamicResource UiTextBrush}"/>
                         <TextBlock Classes="help" Text="{Binding CheckingText}"/>
                         <Grid ColumnDefinitions="Auto,*,Auto">
-                            <Button Classes="Plain" Content="⬆ Up" Command="{Binding UpCommand}"/>
+                            <Button Content="⬆ Up" Command="{Binding UpCommand}"/>
                             <TextBlock Grid.Column="1" Text="{Binding PathText}" VerticalAlignment="Center" Margin="10,0"
                                        FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}" TextTrimming="CharacterEllipsis"/>
-                            <Button Grid.Column="2" Classes="Plain" Content="Reload" Command="{Binding LoadFolderCommand}"/>
+                            <Button Grid.Column="2"  Content="Reload" Command="{Binding LoadFolderCommand}"/>
                         </Grid>
                         <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" MinHeight="320" MaxHeight="560">
                             <ListBox.ItemTemplate>
@@ -65,7 +52,7 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Classes="Plain" Content="Open folder" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedEntry}"/>
+                            <Button Content="Open folder" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedEntry}"/>
                             <TextBlock Classes="help" VerticalAlignment="Center" Text="Rights read owner / friends / everybody else; L means locked."/>
                         </StackPanel>
                     </StackPanel>
@@ -78,7 +65,7 @@
                             <TextBlock Classes="section" Text="{Binding SelectedEntry.Name, FallbackValue=''}"/>
                             <TextBlock Classes="help" Text="{Binding SourceText}"/>
                             <!-- How rights work here: Norsk Data (one level) or owner, everybody else and grants (added up). -->
-                            <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"
+                            <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold"
                                        ToolTip.Tip="{Binding ModelHelp}"/>
 
                             <Grid ColumnDefinitions="Auto,200">
@@ -88,11 +75,11 @@
                             <TextBlock Classes="help" Text="{Binding OwnerHelp}"/>
 
                             <Grid ColumnDefinitions="140,70,70,70,70,70" Margin="0,6,0,0">
-                                <TextBlock Grid.Column="1" Classes="Head" Text="Read"/>
-                                <TextBlock Grid.Column="2" Classes="Head" Text="Write"/>
-                                <TextBlock Grid.Column="3" Classes="Head" Text="Append"/>
-                                <TextBlock Grid.Column="4" Classes="Head" Text="Common"/>
-                                <TextBlock Grid.Column="5" Classes="Head" Text="Directory"/>
+                                <TextBlock Grid.Column="1" Classes="section" HorizontalAlignment="Center" Text="Read"/>
+                                <TextBlock Grid.Column="2" Classes="section" HorizontalAlignment="Center" Text="Write"/>
+                                <TextBlock Grid.Column="3" Classes="section" HorizontalAlignment="Center" Text="Append"/>
+                                <TextBlock Grid.Column="4" Classes="section" HorizontalAlignment="Center" Text="Common"/>
+                                <TextBlock Grid.Column="5" Classes="section" HorizontalAlignment="Center" Text="Directory"/>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Levels}">
                                 <ItemsControl.ItemTemplate>
@@ -114,8 +101,8 @@
                             <TextBlock Classes="help" Text="{Binding LockedHelp}"/>
 
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Classes="Main accent" Content="Save rights" Command="{Binding SaveRightsCommand}"/>
-                                <Button Classes="Plain" Content="Undo changes" Command="{Binding LoadRightsCommand}"/>
+                                <Button Classes="accent" Content="Save rights" Command="{Binding SaveRightsCommand}"/>
+                                <Button Content="Undo changes" Command="{Binding LoadRightsCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -126,11 +113,11 @@
                             <TextBlock Classes="section" Text="Rights for named users and groups"/>
                             <TextBlock Classes="help" Text="{Binding GrantsHelp}"/>
                             <Grid ColumnDefinitions="140,70,70,70,70,70,Auto">
-                                <TextBlock Grid.Column="1" Classes="Head" Text="Read"/>
-                                <TextBlock Grid.Column="2" Classes="Head" Text="Write"/>
-                                <TextBlock Grid.Column="3" Classes="Head" Text="Append"/>
-                                <TextBlock Grid.Column="4" Classes="Head" Text="Common"/>
-                                <TextBlock Grid.Column="5" Classes="Head" Text="Directory"/>
+                                <TextBlock Grid.Column="1" Classes="section" HorizontalAlignment="Center" Text="Read"/>
+                                <TextBlock Grid.Column="2" Classes="section" HorizontalAlignment="Center" Text="Write"/>
+                                <TextBlock Grid.Column="3" Classes="section" HorizontalAlignment="Center" Text="Append"/>
+                                <TextBlock Grid.Column="4" Classes="section" HorizontalAlignment="Center" Text="Common"/>
+                                <TextBlock Grid.Column="5" Classes="section" HorizontalAlignment="Center" Text="Directory"/>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Grants}">
                                 <ItemsControl.ItemTemplate>
@@ -142,7 +129,7 @@
                                             <CheckBox Grid.Column="3" IsChecked="{Binding Append}" HorizontalAlignment="Center" ToolTip.Tip="A: add to the end only"/>
                                             <CheckBox Grid.Column="4" IsChecked="{Binding Common}" HorizontalAlignment="Center" ToolTip.Tip="C: several users may have it open at once"/>
                                             <CheckBox Grid.Column="5" IsChecked="{Binding Directory}" HorizontalAlignment="Center" ToolTip.Tip="D: create, delete, rename and change the rights"/>
-                                            <Button Grid.Column="6" Classes="Plain" Content="Remove"
+                                            <Button Grid.Column="6"  Content="Remove"
                                                     Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext).RemoveGrantCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </Grid>
@@ -158,7 +145,7 @@
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <Button Grid.Column="1" Classes="Plain" Content="Add" Margin="8,0,0,0" Command="{Binding AddGrantCommand}"/>
+                                <Button Grid.Column="1"  Content="Add" Margin="8,0,0,0" Command="{Binding AddGrantCommand}"/>
                             </Grid>
                             <TextBlock Classes="help" Text="Press Save rights above to keep the grants."/>
                         </StackPanel>
@@ -176,7 +163,7 @@
                                             <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Rights}" VerticalAlignment="Center"
                                                        FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
-                                            <Button Grid.Column="2" Classes="Plain" Content="Remove"
+                                            <Button Grid.Column="2"  Content="Remove"
                                                     Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext).RemoveFriendCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </Grid>
@@ -194,9 +181,9 @@
                                 </ComboBox>
                                 <TextBox Grid.Column="1" Text="{Binding FriendToAddRights}" Margin="8,0" Watermark="RWA"
                                          ToolTip.Tip="The letters this friend may have: R W A C D. Empty means RWA."/>
-                                <Button Grid.Column="2" Classes="Plain" Content="Add" Command="{Binding AddFriendCommand}"/>
+                                <Button Grid.Column="2"  Content="Add" Command="{Binding AddFriendCommand}"/>
                             </Grid>
-                            <TextBlock Text="{Binding FriendsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource UiWarningBrush}"/>
+                            <TextBlock Text="{Binding FriendsMessage}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

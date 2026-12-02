@@ -8,7 +8,8 @@
              x:Class="RetroAdmin.Desktop.Views.TnfsMonitorView"
              x:DataType="vm:TnfsMonitorViewModel">
 
-    <ScrollViewer>
+    <!-- Room on the right so the scroll bar does not cover the cards. -->
+    <ScrollViewer Padding="0,0,16,0">
         <StackPanel Spacing="20">
             <!-- Header -->
             <TextBlock Classes="heading" Text="TNFS Server Monitor"/>
@@ -21,8 +22,7 @@
                         <TextBlock Text="Active Connections"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding ActiveConnections}"
-                                   Foreground="{DynamicResource UiSuccessBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding ActiveConnections}"/>
                     </StackPanel>
                 </Border>
 
@@ -32,8 +32,7 @@
                         <TextBlock Text="Total Requests"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding TotalRequests}"
-                                   Foreground="{DynamicResource UiWarningBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding TotalRequests}"/>
                     </StackPanel>
                 </Border>
 
@@ -43,8 +42,7 @@
                         <TextBlock Text="Bytes Transferred"
                                    Foreground="{DynamicResource UiTextSecondaryBrush}"
                                    FontSize="13"/>
-                        <TextBlock Classes="big" Text="{Binding BytesTransferred}"
-                                   Foreground="{DynamicResource UiAccentBrush}"/>
+                        <TextBlock Classes="big" Text="{Binding BytesTransferred}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -54,14 +52,8 @@
                 <TextBlock Text="Time Range:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"
                            VerticalAlignment="Center"/>
-                <ComboBox SelectedItem="{Binding SelectedTimeRange}"
-                          Width="150"
-                          Background="{DynamicResource UiRaisedBrush}"
-                          Foreground="{DynamicResource UiTextBrush}">
-                    <ComboBoxItem Content="Last 12 Hours"/>
-                    <ComboBoxItem Content="Last 1 Week"/>
-                    <ComboBoxItem Content="Last 1 Month"/>
-                </ComboBox>
+                <ComboBox ItemsSource="{Binding TimeRanges}" SelectedItem="{Binding SelectedTimeRange}"
+                          Width="150"/>
             </StackPanel>
 
             <!-- Charts -->
