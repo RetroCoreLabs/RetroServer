@@ -17,4 +17,11 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
     }
+
+    // Close (and Esc, through IsCancel) closes the sign-in window, which ends the program: nothing
+    // else is open before sign-in. Only the window can close itself, so this stays in the view.
+    private void OnCloseClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        Close();
+    }
 }

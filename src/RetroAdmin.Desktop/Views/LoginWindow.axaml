@@ -4,194 +4,101 @@
         x:Class="RetroAdmin.Desktop.Views.LoginWindow"
         x:DataType="vm:LoginViewModel"
         Title="RetroAdmin - Sign in"
-        Width="500" Height="500"
+        Width="440" MinWidth="400"
+        SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         CanResize="False"
         Background="{DynamicResource UiWindowBrush}">
 
   <!--
-    Colour rules for this window, after the first attempt got them wrong:
+    The sign-in window, redone 2026-12-02 to the UI style guide (sections 4, 5, 9 and 10).
 
-    ONE accent colour, on the primary button only. An earlier version painted the "Start a
-    server" button amber, which on a dark background reads as a warning and fights the primary
-    action for attention. It is a solid neutral button now: same shape and weight as the primary,
-    just a surface colour instead of the accent. It is NOT an outline-only button — that version
-    was nearly invisible against the surface and gave no sense of being pressable.
+    What was wrong with the old one, so it does not come back:
+     - It had a FIXED height of 500 with the fields stacked from the top and the status box docked
+       to the bottom. Once the user name and password showed, there was no room, and the status box
+       slid under the Sign in button. The window now sizes itself to its content.
+     - Its status headline was the theme's success green as TEXT on a white window: unreadable in
+       Light. The state is now a status light (a coloured dot) with the words in normal text colour.
+     - Six text styles in one small window (26 bold, capitals labels, three grey sizes). Now: the
+       app name at 20, everything else at 13, hints and build lines at 11.
+     - The same "sign in to RetroServer" said three times (title bar, heading, subtitle).
+     - Commit, branch and "uncommitted changes" printed for everyone. They are still here, for
+       testing and bug reports, but folded away under "About this build".
+     - Full-width 42 px buttons. Buttons are now a right-aligned row in the Windows order: main
+       action first, Close last (section 5).
 
-    Red and green appear ONLY in the status strip, and only to mean failed and succeeded. Nothing
-    else in the window is allowed to be either.
-
-    The status strip is docked to the BOTTOM. Results belong under the controls that produce
-    them, not above the thing you are about to press.
+    Every colour is a theme role; every button style comes from RetroFrame (accent = the one main
+    action). No styles of this window's own.
   -->
-  <Window.Styles>
 
-    <!--
-         NO button styles here. RetroAdmin already defines the canonical dialog buttons in
-         Styles/FluentTheme.axaml: Button.dialog-primary for the confirm action and
-         Button.dialog-secondary for the neutral one. Every other dialog in the app uses them.
+  <StackPanel Margin="24" Spacing="16">
 
-         I invented my own here and got it wrong three times running: an amber secondary that
-         read as a warning, a primary that greyed out while merely busy, and an outline-only
-         button whose border did not render at all because Fluent draws it on
-         PART_ContentPresenter rather than on the Button. The fix is not a fourth attempt at my
-         own styles, it is to use the ones the application already has.
-    -->
-
-    <Style Selector="TextBox">
-      <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
-      <Setter Property="Foreground" Value="{DynamicResource UiTextBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="4"/>
-      <Setter Property="Padding" Value="10,8"/>
-      <Setter Property="CaretBrush" Value="{DynamicResource UiAccentBrush}"/>
-    </Style>
-    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="{DynamicResource UiAccentBrush}"/>
-      <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
-    </Style>
-    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
-    </Style>
-
-    <Style Selector="TextBlock.label">
-      <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Margin" Value="2,0,0,2"/>
-    </Style>
-
-    <!-- Status strip: grey by default. Only a real failure is red, only success is green. -->
-    <Style Selector="Border.status">
-      <Setter Property="Background" Value="{DynamicResource UiPanelBrush}"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource UiLineBrush}"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="4"/>
-      <Setter Property="Padding" Value="12,10"/>
-    </Style>
-    <Style Selector="Border.status.problem">
-      <Setter Property="BorderBrush" Value="{DynamicResource UiFaultBrush}"/>
-    </Style>
-    <Style Selector="Border.status.found">
-      <Setter Property="BorderBrush" Value="{DynamicResource UiSuccessBrush}"/>
-    </Style>
-
-    <Style Selector="TextBlock.headline">
-      <Setter Property="Foreground" Value="{DynamicResource UiTextSecondaryBrush}"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontSize" Value="13"/>
-    </Style>
-    <Style Selector="TextBlock.headline.problem">
-      <Setter Property="Foreground" Value="{DynamicResource UiFaultBrush}"/>
-    </Style>
-    <Style Selector="TextBlock.headline.found">
-      <Setter Property="Foreground" Value="{DynamicResource UiSuccessBrush}"/>
-    </Style>
-
-  </Window.Styles>
-
-  <!-- Enter connects, or signs in once the name and password are showing. Until 2026-11-24 Enter
-       did nothing at all, and a press that does nothing reads as a hung window. -->
-  <Window.KeyBindings>
-    <KeyBinding Gesture="Enter" Command="{Binding EnterCommand}"/>
-  </Window.KeyBindings>
-
-  <DockPanel Margin="28">
-
-    <!-- Status bar, the very bottom: which RetroAdmin this is, from the start, and which
-         RetroServer answered, once one has. -->
-    <StackPanel DockPanel.Dock="Bottom" Spacing="2" Margin="2,10,0,0">
-      <TextBlock Text="{Binding LocalBuild}" FontSize="11" TextWrapping="Wrap"
-                 Foreground="{DynamicResource UiTextMutedBrush}"/>
-      <TextBlock Text="{Binding ServerBuild}" FontSize="11" TextWrapping="Wrap"
-                 Foreground="{DynamicResource UiTextMutedBrush}"/>
+    <!-- The app, once. The title bar already says this is the sign-in window. -->
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <Image Source="/Assets/RetroAdmin-icon.png" Width="32" Height="32" VerticalAlignment="Center"/>
+      <TextBlock Text="RetroAdmin" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"
+                 Foreground="{DynamicResource UiTextBrush}"/>
     </StackPanel>
 
-    <!-- Docked bottom, so the result sits under the controls that produced it. -->
-    <Border DockPanel.Dock="Bottom"
-            Classes="status"
-            Classes.problem="{Binding IsProblem}"
-            Classes.found="{Binding IsFound}"
-            Margin="0,18,0,0">
-      <StackPanel Spacing="3">
-        <TextBlock Text="{Binding StateHeadline}"
-                   Classes="headline"
-                   Classes.problem="{Binding IsProblem}"
-                   Classes.found="{Binding IsFound}"/>
-        <TextBlock Text="{Binding StatusMessage}"
-                   TextWrapping="Wrap"
-                   FontSize="12"
-                   Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-      </StackPanel>
-    </Border>
+    <!-- Server address. Always editable: a changed address sends the window back to Connect
+         (LoginViewModel.OnAddressChanged). -->
+    <StackPanel Spacing="4">
+      <TextBlock Text="Server" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+      <TextBox x:Name="AddressBox" Text="{Binding Address}"/>
+      <TextBlock Text="{Binding ConnectionDescription}" FontSize="11"
+                 Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+    </StackPanel>
 
-    <StackPanel DockPanel.Dock="Top" Spacing="14">
-
-      <StackPanel Spacing="2">
-        <TextBlock Text="RetroAdmin"
-                   FontSize="26" FontWeight="Bold"
-                   Foreground="{DynamicResource UiTextBrush}"/>
-        <TextBlock Text="Sign in to RetroServer"
-                   FontSize="13"
-                   Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-      </StackPanel>
-
+    <!-- Stage two: only once a server has answered. -->
+    <StackPanel Spacing="12" IsVisible="{Binding ShowCredentials}">
       <StackPanel Spacing="4">
-        <TextBlock Text="SERVER ADDRESS" Classes="label"/>
-        <!-- Always editable: a changed address sends the window back to Connect (LoginViewModel). -->
-        <TextBox Text="{Binding Address}"/>
-        <TextBlock Text="{Binding ConnectionDescription}"
-                   FontSize="11"
-                   Foreground="{DynamicResource UiTextMutedBrush}"
-                   Margin="2,2,0,0"/>
+        <TextBlock Text="User name" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <TextBox x:Name="UserBox" Text="{Binding Username}"/>
       </StackPanel>
-
-      <!-- Stage two: only once a server has answered. -->
-      <StackPanel Spacing="8" IsVisible="{Binding ShowCredentials}">
-        <StackPanel Spacing="4">
-          <TextBlock Text="USERNAME" Classes="label"/>
-          <TextBox Text="{Binding Username}"/>
-        </StackPanel>
-        <StackPanel Spacing="4">
-          <TextBlock Text="PASSWORD" Classes="label"/>
-          <TextBox Text="{Binding Password}" PasswordChar="•"/>
-        </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Text="Password" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="•"/>
       </StackPanel>
-
-      <!--
-           Colours, borders and hover/press states all come from dialog-primary and
-           dialog-secondary. Only SIZE is set here: those classes are built for a footer bar
-           where buttons sit side by side next to Cancel (MinWidth 104, Padding 18,7), which in
-           a full width window renders them as small stubs. Stretch and a real height make them
-           the main action of this window without touching the canonical appearance.
-      -->
-      <StackPanel Spacing="10" Margin="0,6,0,0">
-        <Button Content="{Binding ConnectButtonText}"
-                Classes="accent"
-                Command="{Binding ConnectCommand}"
-                IsVisible="{Binding ShowConnect}"
-                HorizontalAlignment="Stretch"
-                Height="42"
-                FontSize="14"/>
-
-        <Button Content="Start a server here"
-                
-                Command="{Binding StartServerCommand}"
-                IsVisible="{Binding ShowStartServer}"
-                HorizontalAlignment="Stretch"
-                Height="42"
-                FontSize="14"/>
-
-        <Button Content="{Binding SignInButtonText}"
-                Classes="accent"
-                Command="{Binding SignInCommand}"
-                IsVisible="{Binding ShowCredentials}"
-                HorizontalAlignment="Stretch"
-                Height="42"
-                FontSize="14"/>
-      </StackPanel>
-
     </StackPanel>
 
-  </DockPanel>
+    <!-- Where things stand: a status light (theme colour, never coloured text), the state in
+         words, and the detail under it. Sits under the fields, above the buttons, with its own
+         space, so it can never cover a button again. -->
+    <StackPanel Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Ellipse x:Name="StateDot" Classes="status-dot"
+                 Classes.fault="{Binding IsProblem}" Classes.on="{Binding IsFound}"/>
+        <TextBlock x:Name="StateLine" Text="{Binding StateHeadline}" FontSize="13" FontWeight="SemiBold"
+                   Foreground="{DynamicResource UiTextBrush}"/>
+      </StackPanel>
+      <TextBlock Text="{Binding StatusMessage}" FontSize="13" TextWrapping="Wrap"
+                 Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+    </StackPanel>
+
+    <!-- Buttons: right-aligned, Windows order, main action first (section 5). Enter presses the
+         main action that is showing (IsDefault; only one of Connect and Sign in is ever visible),
+         Esc presses Close (IsCancel). -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="ConnectButton" Content="{Binding ConnectButtonText}" Classes="accent" IsDefault="True"
+              Command="{Binding ConnectCommand}" IsVisible="{Binding ShowConnect}"/>
+      <Button x:Name="SignInButton" Content="{Binding SignInButtonText}" Classes="accent" IsDefault="True"
+              Command="{Binding SignInCommand}" IsVisible="{Binding ShowCredentials}"/>
+      <Button Content="Start a server here"
+              Command="{Binding StartServerCommand}" IsVisible="{Binding ShowStartServer}"/>
+      <Button x:Name="CloseButton" Content="Close" IsCancel="True" Click="OnCloseClick"/>
+    </StackPanel>
+
+    <!-- Which RetroAdmin this is and which RetroServer answered: for testing and bug reports,
+         folded away so a normal sign-in does not read them. -->
+    <Expander Header="About this build" FontSize="11" HorizontalAlignment="Stretch"
+              Background="Transparent" BorderThickness="0" MinHeight="0" Padding="0,4,0,0">
+      <StackPanel Spacing="2">
+        <SelectableTextBlock Text="{Binding LocalBuild}" FontSize="11" TextWrapping="Wrap"
+                             Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <SelectableTextBlock Text="{Binding ServerBuild}" FontSize="11" TextWrapping="Wrap"
+                             Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+      </StackPanel>
+    </Expander>
+
+  </StackPanel>
 </Window>
