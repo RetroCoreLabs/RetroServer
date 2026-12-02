@@ -35,6 +35,15 @@ public partial class MainWindowViewModel : ViewModelBase
     // and its block is saved whole, so two copies would write back each other's old values.
     private XmsgNodeSettingsViewModel? _nodeSettings;
 
+    // The page on screen whose busy state the bottom row shows.
+    private ViewModelBase? _busyPage;
+
+    /// <summary>
+    /// True while the page on screen waits on the server; the bottom row shows a busy marker.
+    /// </summary>
+    [ObservableProperty]
+    private bool _pageBusy;
+
     // Which modules are on, as last read or saved; a module that is off has no pages in the side panel (Ronny,
     // 2026-12-02).
     [ObservableProperty]
@@ -360,6 +369,24 @@ public partial class MainWindowViewModel : ViewModelBase
         PageError = string.Empty;
         CurrentPage = key ?? string.Empty;
         CurrentView = key != null && _openPages.TryGetValue(key, out object? page) ? page : null;
+
+        // The busy marker follows the page on screen. The COSMOS page's commands are the node settings' own.
+        if (_busyPage != null)
+            _busyPage.PropertyChanged -= OnPageBusyChanged;
+        _busyPage = CurrentView is CosmosFileServerPage cosmos ? cosmos.Node : CurrentView as ViewModelBase;
+        if (_busyPage != null)
+        {
+            _busyPage.WatchCommands();
+            _busyPage.PropertyChanged += OnPageBusyChanged;
+        }
+
+        PageBusy = _busyPage?.IsBusy == true;
+    }
+
+    private void OnPageBusyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModelBase.IsBusy))
+            PageBusy = _busyPage?.IsBusy == true;
     }
 
     /// <summary>

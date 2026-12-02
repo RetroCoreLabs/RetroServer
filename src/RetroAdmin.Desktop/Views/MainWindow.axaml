@@ -104,6 +104,11 @@
              inside RetroAdmin, and the version (section 2). -->
         <rf:AppFrame.BottomRight>
             <StackPanel Orientation="Horizontal" Spacing="16">
+                <!-- Busy marker: the page on screen is waiting on the server (UI style guide, busy state). -->
+                <StackPanel x:Name="BusyMarker" Orientation="Horizontal" Spacing="6" IsVisible="{Binding PageBusy}">
+                    <ProgressBar IsIndeterminate="True" Width="60" MinWidth="60" Height="4" VerticalAlignment="Center"/>
+                    <TextBlock Text="Asking the server..."/>
+                </StackPanel>
                 <TextBlock x:Name="ServerLight" Text="{Binding ServerStatus}" Classes="status-light"
                            Classes.on="{Binding IsServerRunning}" Classes.fault="{Binding IsStopped}"
                            ToolTip.Tip="{Binding ServerStatus}"/>
