@@ -62,8 +62,8 @@
                 <rf:SideNavItem Key="Security" Text="Limits and Audit" Badge="LA" Command="{Binding NavigateCommand}" CommandParameter="Security"/>
 
                 <TextBlock Classes="nav-group" Text="SERVER SET-UP"/>
+                <!-- Settings is not in this list: it opens from the gear at the start of the bottom row (Ronny, 2026-12-02). -->
                 <rf:SideNavItem Key="Startup" Text="Start-up File" Badge="SF" Command="{Binding NavigateCommand}" CommandParameter="Startup"/>
-                <rf:SideNavItem Key="Settings" Text="Settings" Badge="SE" Command="{Binding NavigateCommand}" CommandParameter="Settings"/>
             </StackPanel>
         </rf:AppFrame.SidePanel>
 
