@@ -46,15 +46,6 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public bool IsStopped => !IsServerRunning;
 
-    /// <summary>
-    /// Gets the theme picker in the bottom row: Follow Windows, then every theme. Picking one applies it at once.
-    /// </summary>
-    public ThemeChoice[] ThemeChoices { get; } = ThemeChoice.All();
-
-    // The choice the picker shows; setting it applies the theme and saves it (style guide section 4: theme applies
-    // at once and saves itself, outside any Save/Cancel).
-    [ObservableProperty]
-    private ThemeChoice? _selectedTheme;
 
     // Normal news for the bottom row ("Signed in as ADMIN", "Server started"). Never an error (style guide section 7).
     [ObservableProperty]
@@ -106,13 +97,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
 
         CurrentView = new DashboardViewModel(_connection);
-        _selectedTheme = ThemeChoice.Find(ThemeChoices, RetroFrame.Avalonia.Themes.ThemeManager.Instance.CurrentId);
-    }
-
-    partial void OnSelectedThemeChanged(ThemeChoice? value)
-    {
-        if (value != null)
-            RetroFrame.Avalonia.Themes.ThemeManager.Instance.Apply(value.Id);
     }
 
     /// <summary>Applies a status push from the server.</summary>

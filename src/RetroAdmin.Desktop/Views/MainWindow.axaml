@@ -4,6 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
         xmlns:views="using:RetroAdmin.Desktop.Views"
+        xmlns:rf="using:RetroFrame.Avalonia.Controls"
         mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
         x:Class="RetroAdmin.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -187,16 +188,9 @@
         <!-- Bottom row (style guide section 2): normal status only, never errors. -->
         <Border Grid.Row="2" Classes="bottom-row">
             <Grid ColumnDefinitions="Auto,*">
-                <!-- The theme picker: applies at once and saves itself (style guide sections 4 and 9). -->
-                <ComboBox x:Name="ThemePicker" ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding SelectedTheme}"
-                          MinWidth="170" Height="24" Padding="8,0" FontSize="11" VerticalAlignment="Center"
-                          ToolTip.Tip="Theme" AutomationProperties.Name="Theme">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ThemeChoice">
-                            <TextBlock Text="{Binding Name}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+                <!-- The theme picker from RetroFrame: palette button, pop-up with mode and the light and dark columns;
+                     applies and saves at once (style guide section 9). Settings' gear goes left of it with the frame. -->
+                <rf:ThemePickerButton x:Name="ThemePicker" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" x:Name="StatusText" Text="{Binding StatusMessage}" Margin="12,0,0,0"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </Grid>

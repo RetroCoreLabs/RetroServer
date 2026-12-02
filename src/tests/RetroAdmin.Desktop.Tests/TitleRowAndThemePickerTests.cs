@@ -11,7 +11,7 @@ using Avalonia.VisualTree;
 using RetroAdmin.Desktop.Services.ServerControl;
 using RetroAdmin.Desktop.ViewModels;
 using RetroAdmin.Desktop.Views;
-using RetroFrame.Avalonia.Themes;
+using RetroFrame.Avalonia.Controls;
 
 namespace RetroAdmin.Desktop.Tests;
 
@@ -49,27 +49,38 @@ public class TitleRowAndThemePickerTests
     }
 
     /// <summary>
-    /// The picker lists Follow Windows first, then every light theme, then every dark one, and shows the current
-    /// choice.
+    /// The bottom row has RetroFrame's theme picker (palette button and pop-up, guide section 9), not a drop-down
+    /// list: the drop-down Ronny saw on 2026-12-02 did not match the guide.
     /// </summary>
     [AvaloniaTest]
-    public async Task ThemePicker_ListsEveryThemeInOrder()
+    public async Task BottomRow_HasTheSharedThemePicker()
     {
         await using ManagementConnection connection = Offline();
-        MainWindowViewModel shell = new MainWindowViewModel(connection);
-        ThemeChoice[] choices = shell.ThemeChoices;
-
-        Assert.That(choices[0].Id, Is.EqualTo(ThemeManager.FollowWindowsId));
-        Assert.That(choices.Length, Is.EqualTo(ThemeManager.Instance.Themes.Count + 1));
-        bool seenDark = false;
-        for (int i = 1; i < choices.Length; i++)
+        MainWindow window = new MainWindow { DataContext = new MainWindowViewModel(connection) };
+        window.Show();
+        try
         {
-            bool light = choices[i].Name.StartsWith("Light: ", StringComparison.Ordinal);
-            Assert.That(light && seenDark, Is.False, "A light theme after a dark one: " + choices[i].Name);
-            seenDark |= !light;
-        }
+            ThemePickerButton? picker = null;
+            bool comboBox = false;
+            using IEnumerator<Avalonia.Visual> e = window.GetVisualDescendants().GetEnumerator();
+            while (e.MoveNext())
+            {
+                if (e.Current is ThemePickerButton p)
+                    picker = p;
+                if (e.Current is ComboBox box && box.Name == "ThemePicker")
+                    comboBox = true;
+            }
 
-        Assert.That(shell.SelectedTheme?.Id, Is.EqualTo(ThemeManager.Instance.CurrentId));
+            Assert.That(picker, Is.Not.Null, "No theme picker in the main window");
+            Assert.That(comboBox, Is.False, "The old drop-down is back");
+            picker!.Open();
+            Assert.That(picker.IsOpen, Is.True);
+            picker.Close();
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static TextBlock Find(Window window, string name)
