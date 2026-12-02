@@ -27,6 +27,11 @@ namespace RetroAdmin.Desktop.Themes
         /// </summary>
         public string? Theme { get; set; }
 
+        /// <summary>
+        /// Where the main window was and how big it was when it last closed. Null until the first close.
+        /// </summary>
+        public RetroFrame.Avalonia.Controls.WindowPlacement? MainWindow { get; set; }
+
         // ------------------------------------------------------------------
 
         private static UiSettings? _instance;

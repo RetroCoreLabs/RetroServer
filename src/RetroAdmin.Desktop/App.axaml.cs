@@ -85,6 +85,10 @@ public partial class App : Application
                     DataContext = new MainWindowViewModel(connection)
                 };
 
+                // Opens with its last size, place and monitor (UI style guide). Here, not in the window, so the
+                // tests that build a main window never write the user's settings file.
+                Themes.UiSettings.Instance.MainWindow ??= new RetroFrame.Avalonia.Controls.WindowPlacement();
+                Themes.UiSettings.Instance.MainWindow.Track(shell, _ => Themes.UiSettings.Instance.Save());
                 desktop.MainWindow = shell;
                 shell.Show();
                 loginWindow.Close();

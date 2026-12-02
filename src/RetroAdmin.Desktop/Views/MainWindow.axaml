@@ -10,7 +10,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle}"
         Icon="/Assets/RetroAdmin-icon.png"
-        Width="1400" Height="900"
+        Width="1400" Height="900" MinWidth="900" MinHeight="560"
         Background="{DynamicResource UiWindowBrush}">
 
     <Design.DataContext>
