@@ -213,7 +213,8 @@ public partial class MainWindowViewModel : ViewModelBase
         commands.Add(new UiCommand("ui.tab.close", "Closes the tab on screen, as Ctrl+W does. Overview cannot be closed.", null, null, _ => ClosePage(CurrentPage)));
         commands.Add(new UiCommand("ui.overview.open", "Shows Overview, the all-up monitor.", null, null, _ => OpenPage(OverviewKey)));
         commands.Add(new UiCommand("ui.modules.open", "Opens the Modules page, where modules are switched on and off.", null, null, _ => OpenPage("Modules")));
-        commands.Add(new UiCommand("ui.settings.open", "Opens the server's start-up settings, as the gear in the bottom row does.", null, null, _ => OpenPage("Startup")));
+        commands.Add(new UiCommand("ui.startup.open", "Opens the server's start-up file page (log levels, file storage, management addresses).", null, null, _ => OpenPage("Startup")));
+        commands.Add(new UiCommand("ui.settings.open", "Opens RetroAdmin's own settings (connection, theme, window), as the gear in the bottom row does. The server's start-up file is the page Startup.", null, null, _ => OpenPage("AdminSettings")));
         commands.Add(new UiCommand("ui.error.dismiss", "Hides the red error strip, as its Dismiss button does.", null, null, _ => { DismissError(); return "Done."; }));
         commands.Add(new UiCommand("ui.theme.list", "Lists the themes and says which one is in use.", null, null, _ => ListThemes()));
         commands.Add(new UiCommand("ui.theme.set", "Changes the theme at once and remembers it, as the theme picker in the bottom row does.", "id", "a theme id from ui.theme.list", SetTheme));
@@ -414,7 +415,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private static readonly string[] ServerPages =
     {
         OverviewKey, "Modules", "Users", "Firewall", "Security", "StorageFolders", "FileRights", "CosmosPacks",
-        "Mounts", "Volumes", "Telemetry", "Logs", "Startup",
+        "Mounts", "Volumes", "Telemetry", "Logs", "Startup", "AdminSettings",
     };
     /// <summary>
     /// Opens the server's general settings (the start-up file: logs, storage, management addresses): the gear at the
@@ -557,6 +558,7 @@ public partial class MainWindowViewModel : ViewModelBase
         "Users" => "Users and Groups",
         "Security" => "Limits and Audit",
         "Startup" => "Start-up File",
+        "AdminSettings" => "RetroAdmin Settings",
         _ => key,
     };
 
@@ -576,6 +578,7 @@ public partial class MainWindowViewModel : ViewModelBase
         "CosmosPacks" => new CosmosPacksViewModel(_connection),
         "FileRights" => new FileRightsViewModel(_connection),
         "Startup" => new StartupSettingsViewModel(_connection),
+        "AdminSettings" => new AdminSettingsViewModel(_connection, App.McpStatus),
         "Volumes" => new VolumesViewModel(_connection),
         "Users" => new UsersViewModel(_connection),
 

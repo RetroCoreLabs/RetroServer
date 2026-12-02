@@ -81,6 +81,31 @@ public class WindowCommandsTests
         }
     }
 
+    /// <summary>
+    /// The gear opens RetroAdmin's own settings (Ronny, 2026-12-02), not the server's start-up file.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task Gear_OpensRetroAdminSettings()
+    {
+        await using ManagementConnection connection = new ManagementConnection(new ServerConnectionSettings
+        {
+            Mode = ServerConnectionMode.Remote,
+            Address = "https://localhost:5098",
+            AllowUntrustedCertificate = true,
+        });
+        MainWindowViewModel shell = new MainWindowViewModel(connection);
+        MainWindow window = new MainWindow { DataContext = shell };
+        window.Show();
+        try
+        {
+            shell.OpenSettingsCommand.Execute(null);
+            Assert.That(shell.CurrentView, Is.InstanceOf<AdminSettingsViewModel>());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
     private static Task<CallToolResult> Call(AdminToolCatalog catalog, string tool, string? key)
     {
         Dictionary<string, JsonElement>? arguments = null;

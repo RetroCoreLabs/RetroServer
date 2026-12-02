@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:th="using:RetroFrame.Avalonia.Themes"
+             x:Class="RetroAdmin.Desktop.Views.AdminSettingsView"
+             x:DataType="vm:AdminSettingsViewModel">
+
+    <!-- RetroAdmin's own settings, opened by the gear (Ronny, 2026-12-02). The theme applies at once (UI style guide:
+         theme, zoom and text size do not wait for Save), so there is no Save button. -->
+    <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+        <TextBlock Classes="heading" Text="RetroAdmin Settings"/>
+        <TextBlock Classes="help" Text="Settings of this program. RetroServer's own settings are on the module pages and the Start-up File page."/>
+
+        <Border Classes="card">
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Grid.Row="0" Text="Connected to" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Connection}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="help"
+                           Text="{Binding SettingsFile, StringFormat='Chosen in the sign-in window; kept in {0}.'}"/>
+                <TextBlock Grid.Row="2" Text="MCP server" VerticalAlignment="Center"/>
+                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding McpStatus}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Classes="help"
+                           Text="Its port is chosen when RetroAdmin starts: --mcp-port=N."/>
+            </Grid>
+        </Border>
+
+        <Border Classes="card">
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                <TextBlock Grid.Row="0" Text="Theme" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="220">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="th:ThemeDefinition">
+                            <TextBlock Text="{Binding DisplayName}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="help" Text="Applies at once and is remembered."/>
+            </Grid>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="Window"/>
+                <TextBlock Classes="help" Text="RetroAdmin opens where it was closed, at the same size. Forget that to open it centred next time."/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Forget size and place" Command="{Binding ForgetWindowPlaceCommand}"/>
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
