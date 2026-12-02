@@ -23,12 +23,18 @@
     <rf:AppFrame x:Name="Frame"
                  AppName="RetroAdmin"
                  AppIcon="/Assets/RetroAdmin-icon.png"
-                 Work="{Binding CurrentView}"
+                 WorkMargin="0"
                  SelectedNavKey="{Binding CurrentPage}"
                  ErrorMessage="{Binding PageError}"
                  DismissErrorCommand="{Binding DismissErrorCommand}"
                  SettingsCommand="{Binding OpenSettingsCommand}"
                  StatusText="{Binding StatusMessage}">
+
+        <!-- Pages open as tabs (Ronny, 2026-12-02): Overview first and always there, one tab per page. The window
+             wires the tabs to the view model (MainWindow.axaml.cs). -->
+        <rf:AppFrame.Work>
+            <rf:PageTabs x:Name="Tabs"/>
+        </rf:AppFrame.Work>
 
         <rf:AppFrame.TitleRight>
             <Button Content="{Binding ServerButtonText}" Command="{Binding ToggleServerCommand}"/>
@@ -38,7 +44,7 @@
         <rf:AppFrame.SidePanel>
             <StackPanel>
                 <TextBlock Classes="nav-group" Text="OVERVIEW"/>
-                <rf:SideNavItem Key="Dashboard" Text="Dashboard" Badge="DB" Command="{Binding NavigateCommand}" CommandParameter="Dashboard"/>
+                <rf:SideNavItem Key="Overview" Text="Overview" Badge="OV" Command="{Binding NavigateCommand}" CommandParameter="Overview"/>
                 <rf:SideNavItem Key="Telemetry" Text="Telemetry" Badge="TE" Command="{Binding NavigateCommand}" CommandParameter="Telemetry"/>
                 <rf:SideNavItem Key="Logs" Text="Logs" Badge="LO" Command="{Binding NavigateCommand}" CommandParameter="Logs"/>
 

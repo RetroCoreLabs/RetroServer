@@ -5,6 +5,7 @@
 // RetroFS -- Accessing yesterday's data with today's standards
 //
 
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Media.Imaging;
@@ -44,7 +45,13 @@ public class MainWindowFrameTests
         try
         {
             Assert.That(window.Content, Is.InstanceOf<AppFrame>(), "The main window must be RetroFrame's AppFrame");
+            PageTabs tabs = window.FindControl<PageTabs>("Tabs")!;
+            Assert.That(tabs.Count, Is.EqualTo(1), "The window opens with the Overview tab only");
+            Assert.That(tabs.SelectedKey, Is.EqualTo(MainWindowViewModel.OverviewKey));
             shell.NavigateCommand.Execute("Users");
+            shell.NavigateCommand.Execute("Users");
+            Assert.That(tabs.Count, Is.EqualTo(2), "A page opens as one tab, however often it is picked");
+            Assert.That(tabs.Close(MainWindowViewModel.OverviewKey), Is.False, "Overview cannot be closed");
             Dispatcher.UIThread.RunJobs();
             SideNavItem? users = null;
             int selected = 0;

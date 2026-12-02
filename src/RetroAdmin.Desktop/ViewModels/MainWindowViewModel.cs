@@ -6,6 +6,7 @@
 //
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -31,7 +32,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     // The key of the page showing; the frame marks that side panel entry (RetroFrame AppFrame.SelectedNavKey).
     [ObservableProperty]
-    private string _currentPage = "Dashboard";
+    private string _currentPage = string.Empty;
 
     [ObservableProperty]
     private string _serverStatus = "Disconnected";
@@ -110,7 +111,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _connection.ErrorRaised += message => Dispatcher.UIThread.Post(() => PageError = message);
         _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
 
-        CurrentView = new DashboardViewModel(_connection);
     }
 
     /// <summary>Applies a status push from the server.</summary>
@@ -178,38 +178,130 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void OpenSettings() => Navigate("Settings");
 
-    /// <summary>Switches the main pane.</summary>
-    /// <param name="destination">Name of the view to show.</param>
+    /// <summary>
+    /// Asks the window to open a page as a tab, or to show its tab when it is open.
+    /// </summary>
+    /// <param name="key">
+    /// The page's name.
+    /// </param>
+    /// <param name="title">
+    /// The text on the tab.
+    /// </param>
+    /// <param name="page">
+    /// The page's view model.
+    /// </param>
+    /// <param name="pinned">
+    /// True for the Overview tab, which cannot be closed.
+    /// </param>
+    public delegate void PageOpening(string key, string title, object page, bool pinned);
+
+    /// <summary>
+    /// Raised when a page is opened from the side panel or the gear; the window shows it as a tab.
+    /// </summary>
+    public event PageOpening? PageOpened;
+
+    // The pages open as tabs, by key. A page lives as long as its tab: reopening an open page shows the same one, so
+    // what was typed into it is kept; closing the tab lets it go (PageClosed).
+    private readonly Dictionary<string, object> _openPages = new Dictionary<string, object>();
+
+    /// <summary>
+    /// The page that opens first and stays: the all-up overview (Ronny, 2026-12-02).
+    /// </summary>
+    public const string OverviewKey = "Overview";
+
+    /// <summary>
+    /// Opens or shows a page; the window turns this into a tab.
+    /// </summary>
+    /// <param name="destination">
+    /// Key of the page to show.
+    /// </param>
     [RelayCommand]
     private void Navigate(string destination)
     {
+        if (!_openPages.TryGetValue(destination, out object? page))
+        {
+            page = MakePage(destination);
+            _openPages[destination] = page;
+        }
+
+        PageOpened?.Invoke(destination, TitleOf(destination), page, destination == OverviewKey);
+        PageShown(destination);
+    }
+
+    /// <summary>
+    /// The window shows another tab: that page becomes the current one.
+    /// </summary>
+    /// <param name="key">
+    /// Key of the page now showing, or null when no tab is open.
+    /// </param>
+    public void PageShown(string? key)
+    {
         // An error belongs to the page it happened on.
         PageError = string.Empty;
-        CurrentPage = destination;
-        CurrentView = destination switch
-        {
-            "Dashboard" => new DashboardViewModel(_connection),
-            "TNFS" => new TnfsMonitorViewModel(_connection),
-            "Econet" => new EconetMonitorViewModel(_connection),
-            "XmsgHub" => new XmsgHubViewModel(_connection),
-            "XmsgNode" => new XmsgNodeSettingsViewModel(_connection),
-            "Telemetry" => new TelemetryViewModel(_connection),
-            "DriveWire" => new DriveWireSettingsViewModel(_connection),
-            "Security" => new SecuritySettingsViewModel(_connection),
-            "Mounts" => new MountsViewModel(_connection),
-            "StorageFolders" => new StorageFoldersViewModel(_connection),
-            "CosmosPacks" => new CosmosPacksViewModel(_connection),
-            "FileRights" => new FileRightsViewModel(_connection),
-            "Startup" => new StartupSettingsViewModel(_connection),
-            "Volumes" => new VolumesViewModel(_connection),
-            "Users" => new UsersViewModel(_connection),
-
-            // Kept alive across navigations so its buffer is not thrown away every time the user
-            // looks at another page.
-            "Logs" => _logsViewModel ??= new LogsViewModel(_connection),
-            "Firewall" => new FirewallViewModel(_connection),
-            "Settings" => new SettingsViewModel(_connection),
-            _ => new DashboardViewModel(_connection)
-        };
+        CurrentPage = key ?? string.Empty;
+        CurrentView = key != null && _openPages.TryGetValue(key, out object? page) ? page : null;
     }
-}
+
+    /// <summary>
+    /// The window closed a tab: the page is let go, and opening it again makes a new one.
+    /// </summary>
+    /// <param name="key">
+    /// Key of the page closed.
+    /// </param>
+    public void PageClosed(string key)
+    {
+        // Logs keep their buffer across closes; every other page is let go.
+        if (key != "Logs")
+            _openPages.Remove(key);
+    }
+
+    /// <summary>
+    /// The tab text for a page: the same words as its side panel entry.
+    /// </summary>
+    /// <param name="key">
+    /// Key of the page.
+    /// </param>
+    /// <returns>
+    /// The title.
+    /// </returns>
+    public static string TitleOf(string key) => key switch
+    {
+        OverviewKey => "Overview",
+        "TNFS" => "TNFS Monitor",
+        "Econet" => "Econet Monitor",
+        "XmsgHub" => "XMSG Hub",
+        "XmsgNode" => "XMSG Node",
+        "StorageFolders" => "Who Sees What",
+        "FileRights" => "Files and Rights",
+        "CosmosPacks" => "Norsk Data Disk Packs",
+        "Mounts" => "Mounted Volumes",
+        "Users" => "Users and Groups",
+        "Security" => "Limits and Audit",
+        "Startup" => "Start-up File",
+        _ => key,
+    };
+
+    private object MakePage(string destination) => destination switch
+    {
+        OverviewKey => new DashboardViewModel(_connection),
+        "TNFS" => new TnfsMonitorViewModel(_connection),
+        "Econet" => new EconetMonitorViewModel(_connection),
+        "XmsgHub" => new XmsgHubViewModel(_connection),
+        "XmsgNode" => new XmsgNodeSettingsViewModel(_connection),
+        "Telemetry" => new TelemetryViewModel(_connection),
+        "DriveWire" => new DriveWireSettingsViewModel(_connection),
+        "Security" => new SecuritySettingsViewModel(_connection),
+        "Mounts" => new MountsViewModel(_connection),
+        "StorageFolders" => new StorageFoldersViewModel(_connection),
+        "CosmosPacks" => new CosmosPacksViewModel(_connection),
+        "FileRights" => new FileRightsViewModel(_connection),
+        "Startup" => new StartupSettingsViewModel(_connection),
+        "Volumes" => new VolumesViewModel(_connection),
+        "Users" => new UsersViewModel(_connection),
+
+        // Kept alive even after its tab closes, so its buffer is not thrown away.
+        "Logs" => _logsViewModel ??= new LogsViewModel(_connection),
+        "Firewall" => new FirewallViewModel(_connection),
+        "Settings" => new SettingsViewModel(_connection),
+        _ => throw new ArgumentException("No page called " + destination, nameof(destination)),
+    };}

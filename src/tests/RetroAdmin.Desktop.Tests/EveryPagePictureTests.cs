@@ -30,7 +30,7 @@ public class EveryPagePictureTests
 {
     private static readonly string[] Pages =
     {
-        "Dashboard", "Telemetry", "Logs", "TNFS", "Econet", "XmsgHub", "XmsgNode", "DriveWire",
+        "Overview", "Telemetry", "Logs", "TNFS", "Econet", "XmsgHub", "XmsgNode", "DriveWire",
         "StorageFolders", "FileRights", "CosmosPacks", "Mounts", "Volumes", "Users", "Firewall", "Security",
         "Startup", "Settings",
     };
