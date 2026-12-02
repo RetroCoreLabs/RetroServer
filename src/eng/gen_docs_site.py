@@ -39,9 +39,9 @@ NAV = [
 
 # Tracked Markdown that is NOT on the site, each with the reason. A new .md file that is in
 # neither list makes --check fail, so a page is never left off by accident.
+# src/CLAUDE.md and src/README.template.md are not listed: both are gitignored, so they are never
+# tracked and never reach the site anyway.
 EXCLUDED = {
-    "src/CLAUDE.md": "instructions for the coding assistant, not for readers",
-    "src/README.template.md": "scaffold copied from repo-standards, deleted once used",
 }
 
 # Files copied beside the pages. (source relative to the root, path inside the site)
@@ -146,9 +146,11 @@ def main():
     for rel in in_nav:
         if rel not in tracked:
             errors.append(f"{rel}: in NAV but not tracked by git")
+    # Checked against git, not the disk: a gitignored file exists on a developer's machine but
+    # not in CI's checkout, so a disk check passed locally and failed every CI run (2026-12-02).
     for rel in EXCLUDED:
-        if not os.path.exists(os.path.join(ROOT, rel)):
-            errors.append(f"{rel}: in EXCLUDED but the file does not exist (remove it from the list)")
+        if rel not in tracked:
+            errors.append(f"{rel}: in EXCLUDED but not tracked by git (remove it from the list)")
 
     if not check_only:
         if os.path.isdir(OUT):
