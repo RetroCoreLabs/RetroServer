@@ -17,183 +17,66 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,*,Auto">
-        <!-- Top Menu Bar -->
-        <Border Grid.Row="0" Background="{DynamicResource UiPanelBrush}"
-                BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="0,0,0,1"
-                Padding="10">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <!-- Logo and Title -->
-                <StackPanel Orientation="Horizontal" Grid.Column="0" Spacing="10">
-                    <!-- The app's own icon and name; the window title uses the same name (style guide section 12). -->
-                    <Image Source="/Assets/RetroAdmin-icon.png" Width="20" Height="20" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="AppName" Text="RetroAdmin" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
-                               Foreground="{DynamicResource UiTextBrush}"/>
-                </StackPanel>
+    <!-- The whole frame (title row, side panel with its three states and Ctrl+B, red error strip, bottom row with
+         Settings and the theme picker) comes from RetroFrame's AppFrame. RetroAdmin only fills in what is its own:
+         its pages, its start/stop button, and its status on the right of the bottom row (UI style guide section 2). -->
+    <rf:AppFrame x:Name="Frame"
+                 AppName="RetroAdmin"
+                 AppIcon="/Assets/RetroAdmin-icon.png"
+                 Work="{Binding CurrentView}"
+                 SelectedNavKey="{Binding CurrentPage}"
+                 ErrorMessage="{Binding PageError}"
+                 DismissErrorCommand="{Binding DismissErrorCommand}"
+                 SettingsCommand="{Binding OpenSettingsCommand}"
+                 StatusText="{Binding StatusMessage}">
 
-                <!-- Server Status -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
-                    <!-- The MCP server inside RetroAdmin: its address, or why it is off. -->
-                    <TextBlock Text="{Binding McpStatus}" FontSize="13" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource UiTextSecondaryBrush}" ToolTip.Tip="{Binding McpStatus}"/>
-                    <TextBlock Text="Status:" Foreground="{DynamicResource UiTextSecondaryBrush}" VerticalAlignment="Center"/>
-                    <!-- Running or stopped as a status light: theme colours, and the state in words (section 2). -->
-                    <TextBlock x:Name="ServerLight" Text="{Binding ServerStatus}" Classes="status-light" FontSize="13"
-                               Classes.on="{Binding IsServerRunning}" Classes.fault="{Binding IsStopped}"
-                               VerticalAlignment="Center" ToolTip.Tip="{Binding ServerStatus}"/>
-                    <Button Content="{Binding ServerButtonText}"
-                            Command="{Binding ToggleServerCommand}"
-                            Padding="15,5"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+        <rf:AppFrame.TitleRight>
+            <Button Content="{Binding ServerButtonText}" Command="{Binding ToggleServerCommand}"/>
+        </rf:AppFrame.TitleRight>
 
-        <!-- Main Content Area -->
-        <Grid Grid.Row="1" ColumnDefinitions="200,*">
-            <!-- Side Navigation -->
-            <Border Grid.Column="0" Background="{DynamicResource UiPanelBrush}"
-                    BorderBrush="{DynamicResource UiLineBrush}" BorderThickness="0,0,1,0">
-                <StackPanel Margin="10">
-                    <Button Classes="NavButton"
-                            Content="Dashboard"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Dashboard"
-                            Margin="0,5"/>
+        <!-- Every page: its name, a two-letter badge for the narrow strip, and the key Navigate takes. -->
+        <rf:AppFrame.SidePanel>
+            <StackPanel>
+                <TextBlock Classes="nav-group" Text="OVERVIEW"/>
+                <rf:SideNavItem Key="Dashboard" Text="Dashboard" Badge="DB" Command="{Binding NavigateCommand}" CommandParameter="Dashboard"/>
+                <rf:SideNavItem Key="Telemetry" Text="Telemetry" Badge="TE" Command="{Binding NavigateCommand}" CommandParameter="Telemetry"/>
+                <rf:SideNavItem Key="Logs" Text="Logs" Badge="LO" Command="{Binding NavigateCommand}" CommandParameter="Logs"/>
 
-                    <Button Classes="NavButton"
-                            Content="TNFS Monitor"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="TNFS"
-                            Margin="0,5"/>
+                <TextBlock Classes="nav-group" Text="SERVERS"/>
+                <rf:SideNavItem Key="TNFS" Text="TNFS Monitor" Badge="TN" Command="{Binding NavigateCommand}" CommandParameter="TNFS"/>
+                <rf:SideNavItem Key="Econet" Text="Econet Monitor" Badge="EC" Command="{Binding NavigateCommand}" CommandParameter="Econet"/>
+                <rf:SideNavItem Key="XmsgHub" Text="XMSG Hub" Badge="XH" Command="{Binding NavigateCommand}" CommandParameter="XmsgHub"/>
+                <rf:SideNavItem Key="XmsgNode" Text="XMSG Node" Badge="XN" Command="{Binding NavigateCommand}" CommandParameter="XmsgNode"/>
+                <rf:SideNavItem Key="DriveWire" Text="DriveWire" Badge="DW" Command="{Binding NavigateCommand}" CommandParameter="DriveWire"/>
 
-                    <Button Classes="NavButton"
-                            Content="Econet Monitor"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Econet"
-                            Margin="0,5"/>
+                <TextBlock Classes="nav-group" Text="STORAGE"/>
+                <rf:SideNavItem Key="StorageFolders" Text="Who Sees What" Badge="WS" Command="{Binding NavigateCommand}" CommandParameter="StorageFolders"/>
+                <rf:SideNavItem Key="FileRights" Text="Files and Rights" Badge="FR" Command="{Binding NavigateCommand}" CommandParameter="FileRights"/>
+                <rf:SideNavItem Key="CosmosPacks" Text="Norsk Data Disk Packs" Badge="ND" Command="{Binding NavigateCommand}" CommandParameter="CosmosPacks"/>
+                <rf:SideNavItem Key="Mounts" Text="Mounted Volumes" Badge="MV" Command="{Binding NavigateCommand}" CommandParameter="Mounts"/>
+                <rf:SideNavItem Key="Volumes" Text="Volumes" Badge="VO" Command="{Binding NavigateCommand}" CommandParameter="Volumes"/>
 
-                    <Button Classes="NavButton"
-                            Content="XMSG Hub"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="XmsgHub"
-                            Margin="0,5"/>
+                <TextBlock Classes="nav-group" Text="ACCESS"/>
+                <rf:SideNavItem Key="Users" Text="Users and Groups" Badge="US" Command="{Binding NavigateCommand}" CommandParameter="Users"/>
+                <rf:SideNavItem Key="Firewall" Text="Firewall" Badge="FW" Command="{Binding NavigateCommand}" CommandParameter="Firewall"/>
+                <rf:SideNavItem Key="Security" Text="Limits and Audit" Badge="LA" Command="{Binding NavigateCommand}" CommandParameter="Security"/>
 
-                    <Button Classes="NavButton"
-                            Content="XMSG Node"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="XmsgNode"
-                            Margin="0,5"/>
+                <TextBlock Classes="nav-group" Text="SERVER SET-UP"/>
+                <rf:SideNavItem Key="Startup" Text="Start-up File" Badge="SF" Command="{Binding NavigateCommand}" CommandParameter="Startup"/>
+                <rf:SideNavItem Key="Settings" Text="Settings" Badge="SE" Command="{Binding NavigateCommand}" CommandParameter="Settings"/>
+            </StackPanel>
+        </rf:AppFrame.SidePanel>
 
-                    <Button Classes="NavButton"
-                            Content="Telemetry"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Telemetry"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="DriveWire"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="DriveWire"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Limits and Audit"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Security"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Who Sees What"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="StorageFolders"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Files and Rights"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="FileRights"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Norsk Data Disk Packs"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="CosmosPacks"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Mounted Volumes"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Mounts"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Start-up File"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Startup"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Volumes"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Volumes"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Users &amp; Groups"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Users"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Logs"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Logs"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Firewall"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Firewall"
-                            Margin="0,5"/>
-
-                    <Button Classes="NavButton"
-                            Content="Settings"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Settings"
-                            Margin="0,5"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Content Area: the red error strip on top (style guide section 7), then the page. -->
-            <Grid Grid.Column="1" RowDefinitions="Auto,*">
-                <Border x:Name="ErrorStrip" Grid.Row="0" IsVisible="{Binding HasPageError}"
-                        Background="{DynamicResource UiFaultBackgroundBrush}"
-                        BorderBrush="{DynamicResource UiFaultBrush}" BorderThickness="0,0,0,1"
-                        Padding="12,8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <SelectableTextBlock Text="{Binding PageError}" TextWrapping="Wrap" VerticalAlignment="Center"
-                                             Foreground="{DynamicResource UiFaultTextBrush}"/>
-                        <Button Grid.Column="1" Content="Dismiss" Margin="12,0,0,0" MinWidth="80"
-                                Command="{Binding DismissErrorCommand}"/>
-                    </Grid>
-                </Border>
-                <ContentControl Grid.Row="1"
-                                Content="{Binding CurrentView}"
-                                Margin="20"
-                                VerticalAlignment="Stretch"
-                                HorizontalAlignment="Stretch"/>
-            </Grid>
-        </Grid>
-
-        <!-- Bottom row (style guide section 2): normal status only, never errors. -->
-        <Border Grid.Row="2" Classes="bottom-row">
-            <Grid ColumnDefinitions="Auto,*">
-                <!-- The theme picker from RetroFrame: palette button, pop-up with mode and the light and dark columns;
-                     applies and saves at once (style guide section 9). Settings' gear goes left of it with the frame. -->
-                <rf:ThemePickerButton x:Name="ThemePicker" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" x:Name="StatusText" Text="{Binding StatusMessage}" Margin="12,0,0,0"
-                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            </Grid>
-        </Border>
-    </Grid>
+        <!-- Right of the bottom row: the server's state as a status light (words in the tooltip), the MCP server
+             inside RetroAdmin, and the version (section 2). -->
+        <rf:AppFrame.BottomRight>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock x:Name="ServerLight" Text="{Binding ServerStatus}" Classes="status-light"
+                           Classes.on="{Binding IsServerRunning}" Classes.fault="{Binding IsStopped}"
+                           ToolTip.Tip="{Binding ServerStatus}"/>
+                <TextBlock Text="{Binding McpStatus}" MaxWidth="320" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding McpStatus}"/>
+                <TextBlock Text="{Binding VersionText}" ToolTip.Tip="{Binding BuildText}"/>
+            </StackPanel>
+        </rf:AppFrame.BottomRight>
+    </rf:AppFrame>
 </Window>

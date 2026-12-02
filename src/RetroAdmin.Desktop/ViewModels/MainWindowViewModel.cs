@@ -29,6 +29,10 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private object? _currentView;
 
+    // The key of the page showing; the frame marks that side panel entry (RetroFrame AppFrame.SelectedNavKey).
+    [ObservableProperty]
+    private string _currentPage = "Dashboard";
+
     [ObservableProperty]
     private string _serverStatus = "Disconnected";
 
@@ -86,6 +90,16 @@ public partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>Description of what is being managed, for the status bar.</summary>
     public string ConnectionDescription => _connection.Lifecycle.Description;
+
+    /// <summary>
+    /// Gets the version for the right end of the bottom row.
+    /// </summary>
+    public string VersionText => "v" + RetroServer.Service.BuildIdentity.Version;
+
+    /// <summary>
+    /// Gets the full build line (version, commit, date) for the version's tooltip.
+    /// </summary>
+    public string BuildText => RetroServer.Service.BuildIdentity.Describe("RetroAdmin");
 
     /// <summary>Creates the shell.</summary>
     /// <param name="connection">Connection to the server being managed.</param>
@@ -158,6 +172,12 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void DismissError() => PageError = string.Empty;
 
+    /// <summary>
+    /// Opens the Settings page: the gear at the start of the bottom row.
+    /// </summary>
+    [RelayCommand]
+    private void OpenSettings() => Navigate("Settings");
+
     /// <summary>Switches the main pane.</summary>
     /// <param name="destination">Name of the view to show.</param>
     [RelayCommand]
@@ -165,6 +185,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         // An error belongs to the page it happened on.
         PageError = string.Empty;
+        CurrentPage = destination;
         CurrentView = destination switch
         {
             "Dashboard" => new DashboardViewModel(_connection),
