@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.WindowsServices;
+using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
@@ -54,6 +55,19 @@ public class Program
         // the SCM started us. One binary, both roles, decided at runtime -- there is no flag and
         // no second executable.
         builder.Host.UseWindowsService();
+
+        // The settings file beside the program, at the lowest priority (a file in the start folder, the
+        // environment and the command line all still win). Without it, starting the program from any
+        // other folder loses the file, and with it the log levels: 16,035 log lines in 45 seconds
+        // instead of 135 (2026-12-02).
+        JsonConfigurationSource besideProgram = new JsonConfigurationSource
+        {
+            Path = Path.Combine(AppContext.BaseDirectory, "appsettings.json"),
+            Optional = true,
+            ReloadOnChange = true
+        };
+        besideProgram.ResolveFileProvider();
+        builder.Configuration.Sources.Insert(0, besideProgram);
 
         builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
         string[] managementUrls = ResolveManagementUrls(builder.Configuration);
