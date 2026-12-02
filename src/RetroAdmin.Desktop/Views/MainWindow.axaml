@@ -75,7 +75,7 @@
             <StackPanel>
                 <rf:SideNavItem Key="Overview" Text="Overview" Icon="{x:Static rf:LineIcons.Overview}" Command="{Binding NavigateCommand}" CommandParameter="Overview"/>
                 <rf:SideNavItem Key="Modules" Text="Modules" Icon="{x:Static rf:LineIcons.Modules}" Command="{Binding NavigateCommand}" CommandParameter="Modules"/>
-                <rf:SideNavGroup Text="Modules"/>
+                <rf:SideNavGroup Picture="🧩" Text="Modules"/>
                 <rf:SideNavItem Key="Module.TNFS" Text="TNFS" Kind="Tnfs" Status="{Binding TnfsCard.Status}" StatusText="{Binding TnfsCard.State}"
                                 IsVisible="{Binding TnfsOn}" Command="{Binding NavigateCommand}" CommandParameter="Module.TNFS"/>
                 <rf:SideNavItem Key="Module.Econet" Text="Econet" Kind="Econet" Status="{Binding EconetCard.Status}" StatusText="{Binding EconetCard.State}"
@@ -90,7 +90,7 @@
                                 IsVisible="{Binding CosmosOn}" Command="{Binding NavigateCommand}" CommandParameter="Module.CosmosFileServer"/>
                 <rf:SideNavItem Key="Module.DialUp" Text="Dial-up" Kind="DialUp" Status="{Binding DialUpCard.Status}" StatusText="{Binding DialUpCard.State}"
                                 IsVisible="{Binding DialUpOn}" Command="{Binding NavigateCommand}" CommandParameter="Module.DialUp"/>
-                <rf:SideNavGroup Text="Server"/>
+                <rf:SideNavGroup Picture="🖥️" Text="Server"/>
                 <rf:SideNavItem Key="Users" Text="Users and groups" Icon="{x:Static rf:LineIcons.Users}" Command="{Binding NavigateCommand}" CommandParameter="Users"/>
                 <rf:SideNavItem Key="Firewall" Text="Firewall" Icon="{x:Static rf:LineIcons.Shield}" Command="{Binding NavigateCommand}" CommandParameter="Firewall"/>
                 <rf:SideNavItem Key="Security" Text="Limits and audit" Icon="{x:Static rf:LineIcons.Clipboard}" Command="{Binding NavigateCommand}" CommandParameter="Security"/>
@@ -98,11 +98,11 @@
                 <rf:SideNavItem Key="FileRights" Text="Files and rights" Icon="{x:Static rf:LineIcons.Lock}" Command="{Binding NavigateCommand}" CommandParameter="FileRights"/>
                 <!-- The server's general settings also open from the View menu. -->
                 <rf:SideNavItem Key="Startup" Text="Start-up file" Icon="{x:Static rf:LineIcons.Page}" Command="{Binding NavigateCommand}" CommandParameter="Startup"/>
-                <rf:SideNavGroup Text="Storage"/>
+                <rf:SideNavGroup Picture="💾" Text="Storage"/>
                 <rf:SideNavItem Key="CosmosPacks" Text="ND disk packs" Icon="{x:Static rf:LineIcons.DiskPack}" Command="{Binding NavigateCommand}" CommandParameter="CosmosPacks"/>
                 <rf:SideNavItem Key="Mounts" Text="Mounted volumes" Icon="{x:Static rf:LineIcons.Mount}" Command="{Binding NavigateCommand}" CommandParameter="Mounts"/>
                 <rf:SideNavItem Key="Volumes" Text="Volumes" Icon="{x:Static rf:LineIcons.Volumes}" Command="{Binding NavigateCommand}" CommandParameter="Volumes"/>
-                <rf:SideNavGroup Text="Watch"/>
+                <rf:SideNavGroup Picture="👀" Text="Watch"/>
                 <rf:SideNavItem Key="Telemetry" Text="Telemetry" Icon="{x:Static rf:LineIcons.Chart}" Command="{Binding NavigateCommand}" CommandParameter="Telemetry"/>
                 <rf:SideNavItem Key="Logs" Text="Logs" Icon="{x:Static rf:LineIcons.Lines}" Command="{Binding NavigateCommand}" CommandParameter="Logs"/>
             </StackPanel>
