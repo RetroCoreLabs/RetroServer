@@ -229,6 +229,17 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        // The on/off switch belongs to the Modules page (Ronny, 2026-12-02): send the server's current value, not the
+        // one read when this tab opened, so a change made there since is not undone.
+        ApiResponse<XmsgHubSettingsDto>? now = await _connection.Api.GetXmsgHubSettingsAsync();
+        if (now is not { Success: true, Data: not null })
+        {
+            _connection.RaiseError(now?.Error?.Message ?? "Could not read the current settings from the server.");
+            return;
+        }
+
+        Enabled = now.Data.Enabled;
+
         XmsgHubSettingsDto request = new XmsgHubSettingsDto
         {
             Enabled = Enabled,

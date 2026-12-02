@@ -37,7 +37,7 @@
                 <StackPanel Spacing="6">
                     <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold"
                                Foreground="{DynamicResource UiWarningBrush}"/>
-                    <CheckBox Content="Run the hub" IsChecked="{Binding Enabled}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
                     <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="TCP port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Port}" Margin="0,2" ToolTip.Tip="Machines join on this port. 5010 is what every setup note uses."/>

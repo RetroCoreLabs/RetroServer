@@ -8,18 +8,16 @@
              x:DataType="vm:SettingsViewModel">
 
     <StackPanel Spacing="20">
-        <TextBlock Classes="heading" Text="Server Settings"/>
+        <!-- One module per tab (TNFS or Econet). The on/off switch is on the Modules page, not here (Ronny, 2026-12-02). -->
+        <TextBlock Classes="heading" Text="{Binding Heading}"/>
 
-        <Border Classes="card">
+        <Border Classes="card" IsVisible="{Binding ShowTnfs}">
             <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="TNFS Configuration"
+                <TextBlock Classes="section" Text="Server"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBlock Text="Root Directory:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <CheckBox IsChecked="{Binding TnfsEnabled}"
-                          Content="Run the TNFS server"
-                          Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Text="{Binding TnfsRootDirectory}"
                          Background="{DynamicResource UiWindowBrush}"
@@ -92,16 +90,13 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border Classes="card" IsVisible="{Binding ShowEconet}">
             <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Econet Configuration"
+                <TextBlock Classes="section" Text="Server"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBlock Text="Root Directory:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <CheckBox IsChecked="{Binding EconetEnabled}"
-                          Content="Run the Econet file server"
-                          Foreground="{DynamicResource UiTextBrush}"/>
 
                 <TextBox Text="{Binding EconetRootDirectory}"
                          Background="{DynamicResource UiWindowBrush}"

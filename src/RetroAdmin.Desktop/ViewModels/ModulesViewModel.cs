@@ -1,0 +1,372 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs — https://github.com/RetroCoreLabs
+// RetroFS -- Accessing yesterday's data with today's standards
+//
+
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using RetroIO.Management.Contracts;
+using RetroAdmin.Desktop.Services.ServerControl;
+
+namespace RetroAdmin.Desktop.ViewModels;
+
+/// <summary>
+/// The Modules page: one on/off switch for every module RetroServer can run, saved together with Save, undone with
+/// Cancel (Ronny, 2026-12-02).
+/// </summary>
+/// <remarks>
+/// Each switch is a field of that module's own settings on the server; there is no separate "modules" setting.
+///  - TNFS and Econet take a partial save, so only the switch is sent.
+///  - The XMSG hub, the XMSG node and DriveWire take their whole settings block, so it is read, the switch changed and
+///    the block sent back. The COSMOS file server is a switch inside the XMSG node's block.
+///  - Dial-up takes its whole settings block too (calls added by RetroIO on 2026-12-02, commit d9cfaf8).
+/// The server reads its settings at start, so a change applies after a restart; loading and unloading a module while
+/// the server runs is queued server work. The page says so rather than pretending the module stopped.
+/// </remarks>
+public partial class ModulesViewModel : ViewModelBase
+{
+    /// <summary>
+    /// Key of the TNFS module.
+    /// </summary>
+    public const string Tnfs = "TNFS";
+
+    /// <summary>
+    /// Key of the Econet module.
+    /// </summary>
+    public const string Econet = "Econet";
+
+    /// <summary>
+    /// Key of the DriveWire module.
+    /// </summary>
+    public const string DriveWire = "DriveWire";
+
+    /// <summary>
+    /// Key of the XMSG hub module.
+    /// </summary>
+    public const string XmsgHub = "XmsgHub";
+
+    /// <summary>
+    /// Key of the XMSG node module.
+    /// </summary>
+    public const string XmsgNode = "XmsgNode";
+
+    /// <summary>
+    /// Key of the COSMOS file server module (today a part of the XMSG node).
+    /// </summary>
+    public const string CosmosFileServer = "CosmosFileServer";
+
+    /// <summary>
+    /// Key of the dial-up module.
+    /// </summary>
+    public const string DialUp = "DialUp";
+
+    private readonly ManagementConnection _connection;
+
+    // The last blocks read, sent back with only the switch changed.
+    private XmsgHubSettingsDto? _hub;
+    private XmsgNodeSettingsDto? _node;
+    private DriveWireSettingsDto? _driveWire;
+    private DialUpSettingsDto? _dialUp;
+
+    [ObservableProperty]
+    private string _settingsMessage = string.Empty;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ModulesViewModel"/> class and starts the first read.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
+    public ModulesViewModel(ManagementConnection connection)
+    {
+        _connection = connection;
+        Modules.Add(new ModuleRow(Tnfs, "TNFS", "TNFS file server for 8-bit machines over the network."));
+        Modules.Add(new ModuleRow(Econet, "Econet", "Acorn Econet file server over AUN (BBC Micro, Master)."));
+        Modules.Add(new ModuleRow(DriveWire, "DriveWire", "DriveWire disk server for the Tandy Color Computer."));
+        Modules.Add(new ModuleRow(XmsgHub, "XMSG hub", "The Norsk Data COSMOS Ethernet that ND machines and nodes join."));
+        Modules.Add(new ModuleRow(XmsgNode, "XMSG node", "RetroServer as a Norsk Data XMSG machine on the hub or an HDLC line."));
+        Modules.Add(new ModuleRow(CosmosFileServer, "COSMOS file server", "Serves files to ND machines as *FA-SERVER. Runs inside the XMSG node, so needs it on."));
+        Modules.Add(new ModuleRow(DialUp, "Dial-up", "Dial-up internet for old machines with a modem."));
+        _ = LoadAsync();
+    }
+
+    /// <summary>
+    /// The modules have been saved; the side panel shows the pages of those now on.
+    /// </summary>
+    /// <param name="on">
+    /// Keys of the modules switched on.
+    /// </param>
+    public delegate void ModulesSaved(IReadOnlyCollection<string> on);
+
+    /// <summary>
+    /// Raised after a save the server accepted, and after the first read.
+    /// </summary>
+    public event ModulesSaved? Saved;
+
+    /// <summary>
+    /// Gets every module, in the order shown.
+    /// </summary>
+    public ObservableCollection<ModuleRow> Modules { get; } = new ObservableCollection<ModuleRow>();
+
+    /// <summary>
+    /// Gets the keys of the modules switched on as last read or saved.
+    /// </summary>
+    /// <returns>
+    /// The keys.
+    /// </returns>
+    public List<string> SavedOn()
+    {
+        List<string> on = new List<string>();
+        for (int i = 0; i < Modules.Count; i++)
+        {
+            if (Modules[i].SavedEnabled)
+                on.Add(Modules[i].Key);
+        }
+
+        return on;
+    }
+
+    /// <summary>
+    /// Reads every module's switch from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when every switch is read.
+    /// </returns>
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        if (!_connection.IsAuthenticated)
+        {
+            _connection.RaiseError("Not connected.");
+            return;
+        }
+
+        ApiResponse<TnfsSettingsDto>? tnfs = await _connection.Api.GetTnfsSettingsAsync();
+        ApiResponse<EconetSettingsDto>? econet = await _connection.Api.GetEconetSettingsAsync();
+        ApiResponse<DriveWireSettingsDto>? driveWire = await _connection.Api.GetDriveWireSettingsAsync();
+        ApiResponse<XmsgHubSettingsDto>? hub = await _connection.Api.GetXmsgHubSettingsAsync();
+        ApiResponse<XmsgNodeSettingsDto>? node = await _connection.Api.GetXmsgNodeSettingsAsync();
+        ApiResponse<DialUpSettingsDto>? dialUp = await _connection.Api.GetDialUpSettingsAsync();
+        if (tnfs is not { Success: true, Data: not null } || econet is not { Success: true, Data: not null }
+            || driveWire is not { Success: true, Data: not null } || hub is not { Success: true, Data: not null }
+            || node is not { Success: true, Data: not null } || dialUp is not { Success: true, Data: not null })
+        {
+            _connection.RaiseError("Could not read the module switches from the server.");
+            return;
+        }
+
+        _driveWire = driveWire.Data;
+        _hub = hub.Data;
+        _node = node.Data;
+        _dialUp = dialUp.Data;
+        Find(Tnfs).Read(tnfs.Data.Enabled);
+        Find(Econet).Read(econet.Data.Enabled);
+        Find(DriveWire).Read(driveWire.Data.Enabled);
+        Find(XmsgHub).Read(hub.Data.Enabled);
+        Find(XmsgNode).Read(node.Data.Enabled);
+        Find(CosmosFileServer).Read(node.Data.FileServerEnabled);
+        Find(DialUp).Read(dialUp.Data.Enabled);
+        SettingsMessage = string.Empty;
+        Saved?.Invoke(SavedOn());
+    }
+
+    /// <summary>
+    /// Sends every changed switch to the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered every change.
+    /// </returns>
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        if (!_connection.IsAuthenticated || _hub == null || _node == null || _driveWire == null || _dialUp == null)
+        {
+            _connection.RaiseError("Not connected.");
+            return;
+        }
+
+        ModuleRow fa = Find(CosmosFileServer);
+        if (fa.Enabled && !Find(XmsgNode).Enabled)
+        {
+            _connection.RaiseError("The COSMOS file server runs inside the XMSG node: switch the XMSG node on too, or the file server off.");
+            return;
+        }
+
+        string? failed = null;
+        ModuleRow row = Find(Tnfs);
+        if (row.IsChanged)
+        {
+            ApiResponse<TnfsSettingsDto>? r = await _connection.Api.UpdateTnfsSettingsAsync(new UpdateTnfsSettingsRequest { Enabled = row.Enabled });
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+        }
+
+        row = Find(Econet);
+        if (row.IsChanged)
+        {
+            ApiResponse<EconetSettingsDto>? r = await _connection.Api.UpdateEconetSettingsAsync(new UpdateEconetSettingsRequest { Enabled = row.Enabled });
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+        }
+
+        row = Find(DriveWire);
+        if (row.IsChanged)
+        {
+            _driveWire.Enabled = row.Enabled;
+            ApiResponse<DriveWireSettingsDto>? r = await _connection.Api.UpdateDriveWireSettingsAsync(_driveWire);
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+        }
+
+        row = Find(XmsgHub);
+        if (row.IsChanged)
+        {
+            _hub.Enabled = row.Enabled;
+            ApiResponse<XmsgHubSettingsDto>? r = await _connection.Api.UpdateXmsgHubSettingsAsync(_hub);
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+        }
+
+        // The node and its file server are one settings block: one save carries both switches.
+        row = Find(XmsgNode);
+        if (row.IsChanged || fa.IsChanged)
+        {
+            _node.Enabled = row.Enabled;
+            _node.FileServerEnabled = fa.Enabled;
+            ApiResponse<XmsgNodeSettingsDto>? r = await _connection.Api.UpdateXmsgNodeSettingsAsync(_node);
+            bool ok = r is { Success: true };
+            failed ??= Accept(row, ok, r?.Error?.Message);
+            failed ??= Accept(fa, ok, r?.Error?.Message);
+        }
+
+        row = Find(DialUp);
+        if (row.IsChanged)
+        {
+            _dialUp.Enabled = row.Enabled;
+            ApiResponse<DialUpSettingsDto>? r = await _connection.Api.UpdateDialUpSettingsAsync(_dialUp);
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+        }
+
+        if (failed != null)
+        {
+            _connection.RaiseError(failed);
+            return;
+        }
+
+        SettingsMessage = "Saved. The change takes effect when RetroServer restarts.";
+        Saved?.Invoke(SavedOn());
+    }
+
+    /// <summary>
+    /// Puts every switch back as last read or saved.
+    /// </summary>
+    [RelayCommand]
+    private void Cancel()
+    {
+        for (int i = 0; i < Modules.Count; i++)
+            Modules[i].Enabled = Modules[i].SavedEnabled;
+        SettingsMessage = string.Empty;
+    }
+
+    // A save the server accepted makes the switch the saved state; a refusal leaves it changed and names it.
+    private static string? Accept(ModuleRow row, bool ok, string? error)
+    {
+        if (!ok)
+            return row.Name + ": " + (error ?? "the server refused the change.");
+
+        row.SavedEnabled = row.Enabled;
+        return null;
+    }
+
+    private ModuleRow Find(string key)
+    {
+        for (int i = 0; i < Modules.Count; i++)
+        {
+            if (Modules[i].Key == key)
+                return Modules[i];
+        }
+
+        throw new KeyNotFoundException(key);
+    }
+}
+
+/// <summary>
+/// One module on the Modules page: its switch, and whether it differs from what the server has.
+/// </summary>
+public partial class ModuleRow : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsChanged))]
+    private bool _enabled;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsChanged))]
+    private bool _savedEnabled;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ModuleRow"/> class.
+    /// </summary>
+    /// <param name="key">
+    /// The module's key.
+    /// </param>
+    /// <param name="name">
+    /// The name shown.
+    /// </param>
+    /// <param name="description">
+    /// One line on what the module does.
+    /// </param>
+    public ModuleRow(string key, string name, string description)
+    {
+        Key = key;
+        Name = name;
+        Description = description;
+    }
+
+    /// <summary>
+    /// Gets the module's key.
+    /// </summary>
+    public string Key { get; }
+
+    /// <summary>
+    /// Gets the name shown.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// Gets one line on what the module does.
+    /// </summary>
+    public string Description { get; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the switch can be changed here.
+    /// </summary>
+    public bool CanChange { get; init; } = true;
+
+    /// <summary>
+    /// Gets or sets a note shown under the description, or empty.
+    /// </summary>
+    public string Note { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether the note is shown.
+    /// </summary>
+    public bool HasNote => Note.Length != 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the switch differs from what the server has.
+    /// </summary>
+    public bool IsChanged => Enabled != SavedEnabled;
+
+    /// <summary>
+    /// Sets the switch to what the server has.
+    /// </summary>
+    /// <param name="on">
+    /// Whether the module is on in the server's settings.
+    /// </param>
+    public void Read(bool on)
+    {
+        SavedEnabled = on;
+        Enabled = on;
+    }
+}

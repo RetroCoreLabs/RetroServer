@@ -1,0 +1,102 @@
+//
+// SPDX-License-Identifier: MIT
+// Copyright (c) 1985-2026 Ronny Hansen
+// RetroCore Labs — https://github.com/RetroCoreLabs
+// RetroFS -- Accessing yesterday's data with today's standards
+//
+
+using Avalonia.Controls;
+using Avalonia.Headless.NUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using RetroAdmin.Desktop.Services.ServerControl;
+using RetroAdmin.Desktop.ViewModels;
+using RetroAdmin.Desktop.Views;
+using RetroFrame.Avalonia.Controls;
+
+namespace RetroAdmin.Desktop.Tests;
+
+/// <summary>
+/// The Modules page and the side panel by module (Ronny, 2026-12-02): Cancel puts the switches back, a module that is
+/// off has no side panel entries, and switching it off closes its tabs.
+/// </summary>
+[TestFixture]
+public class ModulesPageTests
+{
+    /// <summary>
+    /// A flipped switch is marked changed; Cancel puts it back as the server has it.
+    /// </summary>
+    [Test]
+    public async Task Cancel_PutsTheSwitchesBack()
+    {
+        await using ManagementConnection connection = Offline();
+        ModulesViewModel modules = new ModulesViewModel(connection);
+        ModuleRow tnfs = modules.Modules[0];
+        tnfs.Read(false);
+        tnfs.Enabled = true;
+        Assert.That(tnfs.IsChanged, Is.True);
+        modules.CancelCommand.Execute(null);
+        Assert.That(tnfs.Enabled, Is.False);
+        Assert.That(tnfs.IsChanged, Is.False);
+
+        ModuleRow dialUp = modules.Modules[modules.Modules.Count - 1];
+        Assert.That(dialUp.Key, Is.EqualTo(ModulesViewModel.DialUp));
+        Assert.That(dialUp.CanChange, Is.True, "Dial-up has its management calls (RetroIO d9cfaf8), so its switch can change");
+    }
+
+    /// <summary>
+    /// Only modules that are on show entries; switching one off closes its open tabs and keeps the server pages.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task ModuleOff_HidesEntriesAndClosesTabs()
+    {
+        await using ManagementConnection connection = Offline();
+        MainWindowViewModel shell = new MainWindowViewModel(connection);
+        MainWindow window = new MainWindow { DataContext = shell };
+        window.Show();
+        try
+        {
+            shell.OnModulesSaved(new[] { ModulesViewModel.Tnfs });
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(IsShown(window, "TnfsSettings"), Is.True, "TNFS is on: its entries show");
+            Assert.That(IsShown(window, "EconetSettings"), Is.False, "Econet is off: no entries");
+            Assert.That(IsShown(window, "Users"), Is.True, "Server pages always show");
+
+            PageTabs tabs = window.FindControl<PageTabs>("Tabs")!;
+            shell.NavigateCommand.Execute("TnfsSettings");
+            shell.NavigateCommand.Execute("Users");
+            Assert.That(tabs.Count, Is.EqualTo(3));
+
+            shell.OnModulesSaved(new string[0]);
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(IsShown(window, "TnfsSettings"), Is.False, "TNFS switched off: its entries go");
+            Assert.That(tabs.Count, Is.EqualTo(2), "TNFS switched off: its tab closes, Overview and Users stay");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static ManagementConnection Offline() => new ManagementConnection(new ServerConnectionSettings
+    {
+        Mode = ServerConnectionMode.Remote,
+        Address = "https://localhost:5098",
+        AllowUntrustedCertificate = true,
+    });
+
+    // True when the entry with that key is visible, with every panel around it visible too.
+    private static bool IsShown(Window window, string key)
+    {
+        using (IEnumerator<Avalonia.Visual> e = window.GetVisualDescendants().GetEnumerator())
+        {
+            while (e.MoveNext())
+            {
+                if (e.Current is SideNavItem item && item.Key == key)
+                    return item.IsEffectivelyVisible;
+            }
+        }
+
+        return false;
+    }
+}

@@ -203,6 +203,17 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             return;
         }
 
+        // The on/off switch belongs to the Modules page (Ronny, 2026-12-02): send the server's current value, not the
+        // one read when this tab opened, so a change made there since is not undone.
+        ApiResponse<XmsgNodeSettingsDto>? now = await _connection.Api.GetXmsgNodeSettingsAsync();
+        if (now is not { Success: true, Data: not null })
+        {
+            _connection.RaiseError(now?.Error?.Message ?? "Could not read the current settings from the server.");
+            return;
+        }
+
+        Enabled = now.Data.Enabled;
+        FileServerEnabled = now.Data.FileServerEnabled;
         ApiResponse<XmsgNodeSettingsDto>? response = await _connection.Api.UpdateXmsgNodeSettingsAsync(new XmsgNodeSettingsDto
         {
             Enabled = Enabled,

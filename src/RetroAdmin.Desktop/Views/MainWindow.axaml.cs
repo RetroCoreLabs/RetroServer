@@ -39,16 +39,26 @@ public partial class MainWindow : Window
     {
         base.OnDataContextChanged(e);
         if (_shell != null)
+        {
             _shell.PageOpened -= OnPageOpened;
+            _shell.AllowedPagesChanged -= OnAllowedPagesChanged;
+        }
 
         _shell = DataContext as MainWindowViewModel;
         if (_shell != null)
         {
             _shell.PageOpened += OnPageOpened;
+            _shell.AllowedPagesChanged += OnAllowedPagesChanged;
 
             // Every start opens with Overview only; tabs are not remembered (Ronny, 2026-12-02).
             _shell.NavigateCommand.Execute(MainWindowViewModel.OverviewKey);
         }
+    }
+
+    // A module was switched off: its tabs close.
+    private void OnAllowedPagesChanged(System.Collections.Generic.ICollection<string> keep)
+    {
+        this.FindControl<PageTabs>("Tabs")!.CloseAllExcept(keep);
     }
 
     private void OnPageOpened(string key, string title, object page, bool pinned)

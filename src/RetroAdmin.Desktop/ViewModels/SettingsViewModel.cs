@@ -118,15 +118,37 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
+    /// <summary>
+    /// Gets the module this page edits.
+    /// </summary>
+    public SettingsSection Section { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the TNFS card is shown.
+    /// </summary>
+    public bool ShowTnfs => Section == SettingsSection.Tnfs;
+
+    /// <summary>
+    /// Gets a value indicating whether the Econet card is shown.
+    /// </summary>
+    public bool ShowEconet => Section == SettingsSection.Econet;
+
+    /// <summary>
+    /// Gets the page heading.
+    /// </summary>
+    public string Heading => ShowTnfs ? "TNFS Settings" : "Econet Settings";
+
     /// <summary>True when this connection mode can restart the server.</summary>
     /// <remarks>Bound by the view so the restart button disables against a remote server.</remarks>
     public bool CanRestartServer => _connection.Lifecycle.SupportsLifecycleControl;
 
     /// <summary>Creates the view model and loads the current settings.</summary>
     /// <param name="connection">Connection to the server being managed.</param>
-    public SettingsViewModel(ManagementConnection connection)
+    /// <param name="section">Which module this page edits: TNFS or Econet. Each has its own tab (Ronny, 2026-12-02).</param>
+    public SettingsViewModel(ManagementConnection connection, SettingsSection section)
     {
         _connection = connection;
+        Section = section;
         _ = LoadSettingsAsync();
     }
 
@@ -208,52 +230,62 @@ public partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        ApiResponse<TnfsSettingsDto>? tnfs = await _connection.Api.UpdateTnfsSettingsAsync(
-            new UpdateTnfsSettingsRequest
-            {
-                Enabled = TnfsEnabled,
-                RootPath = TnfsRootDirectory,
-                UdpPort = UdpPort,
-                TcpPort = TcpPort,
-                UdpEnabled = EnableUdp,
-                TcpEnabled = EnableTcp,
-                MaxConnections = TnfsMaxTcpConnections,
-                MaxSessions = TnfsMaxSessions,
-                MaxSessionsPerIP = TnfsMaxSessionsPerIp,
-                SessionTimeoutSeconds = TnfsSessionTimeoutSeconds,
-                AllowedAddresses = SettingsLines.ParseAddressRanges(TnfsAllowedAddresses),
-                AllowAnonymous = TnfsAllowAnonymous,
-            });
-
-        if (tnfs is not { Success: true })
+        // Only this page's module is saved: the other module may be open in its own tab with newer values. The on/off
+        // switch is sent as null (keep): it belongs to the Modules page, and a value read when this tab opened could
+        // undo a change made there since.
+        if (ShowTnfs)
         {
-            _connection.RaiseError(tnfs?.Error?.Message ?? "Could not save TNFS settings.");
-            return;
+            ApiResponse<TnfsSettingsDto>? tnfs = await _connection.Api.UpdateTnfsSettingsAsync(
+                new UpdateTnfsSettingsRequest
+                {
+                    Enabled = null,
+                    RootPath = TnfsRootDirectory,
+                    UdpPort = UdpPort,
+                    TcpPort = TcpPort,
+                    UdpEnabled = EnableUdp,
+                    TcpEnabled = EnableTcp,
+                    MaxConnections = TnfsMaxTcpConnections,
+                    MaxSessions = TnfsMaxSessions,
+                    MaxSessionsPerIP = TnfsMaxSessionsPerIp,
+                    SessionTimeoutSeconds = TnfsSessionTimeoutSeconds,
+                    AllowedAddresses = SettingsLines.ParseAddressRanges(TnfsAllowedAddresses),
+                    AllowAnonymous = TnfsAllowAnonymous,
+                });
+
+            if (tnfs is not { Success: true })
+            {
+                _connection.RaiseError(tnfs?.Error?.Message ?? "Could not save TNFS settings.");
+                return;
+            }
         }
 
-        ApiResponse<EconetSettingsDto>? econet = await _connection.Api.UpdateEconetSettingsAsync(
-            new UpdateEconetSettingsRequest
-            {
-                RootPath = EconetRootDirectory,
-                DiscName = EconetDiscName,
-                UdpPort = EconetUdpPort,
-                Net = (byte)EconetNet,
-                Station = (byte)EconetStation,
-                UdpEnabled = EconetEnableUdp,
-                RemoteManagement = EconetRemoteManagement,
-                Enabled = EconetEnabled,
-                // Empty text is sent as empty (not null, which would mean "keep").
-                VersionString = EconetVersionString,
-                AunStationOctetIndex = (byte)EconetStationByte,
-                WireProfile = EconetWireProfile,
-                WireProfileOverrides = overrides,
-                Discs = discs
-            });
-
-        if (econet is not { Success: true })
+        if (ShowEconet)
         {
-            _connection.RaiseError(econet?.Error?.Message ?? "Could not save Econet settings.");
-            return;
+
+            ApiResponse<EconetSettingsDto>? econet = await _connection.Api.UpdateEconetSettingsAsync(
+                new UpdateEconetSettingsRequest
+                {
+                    RootPath = EconetRootDirectory,
+                    DiscName = EconetDiscName,
+                    UdpPort = EconetUdpPort,
+                    Net = (byte)EconetNet,
+                    Station = (byte)EconetStation,
+                    UdpEnabled = EconetEnableUdp,
+                    RemoteManagement = EconetRemoteManagement,
+                    Enabled = null,
+                    // Empty text is sent as empty (not null, which would mean "keep").
+                    VersionString = EconetVersionString,
+                    AunStationOctetIndex = (byte)EconetStationByte,
+                    WireProfile = EconetWireProfile,
+                    WireProfileOverrides = overrides,
+                    Discs = discs
+                });
+
+            if (econet is not { Success: true })
+            {
+                _connection.RaiseError(econet?.Error?.Message ?? "Could not save Econet settings.");
+                return;
+            }
         }
 
         StatusMessage = CanRestartServer
@@ -292,4 +324,20 @@ public partial class SettingsViewModel : ViewModelBase
         else
             _connection.RaiseError(start.Message);
     }
+}
+
+/// <summary>
+/// Which module a <see cref="SettingsViewModel"/> page edits.
+/// </summary>
+public enum SettingsSection
+{
+    /// <summary>
+    /// The TNFS server's settings.
+    /// </summary>
+    Tnfs,
+
+    /// <summary>
+    /// The Econet file server's settings.
+    /// </summary>
+    Econet,
 }

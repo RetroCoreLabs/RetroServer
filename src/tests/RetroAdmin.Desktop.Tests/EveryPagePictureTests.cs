@@ -32,7 +32,7 @@ public class EveryPagePictureTests
     {
         "Overview", "Telemetry", "Logs", "TNFS", "Econet", "XmsgHub", "XmsgNode", "DriveWire",
         "StorageFolders", "FileRights", "CosmosPacks", "Mounts", "Volumes", "Users", "Firewall", "Security",
-        "Startup", "Settings",
+        "Startup", "Modules", "TnfsSettings", "EconetSettings", "DialUp",
     };
 
     /// <summary>

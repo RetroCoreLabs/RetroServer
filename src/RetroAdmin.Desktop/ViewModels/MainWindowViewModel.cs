@@ -27,6 +27,42 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly ManagementConnection _connection;
     private LogsViewModel? _logsViewModel;
 
+    // The Modules page lives for the whole run: the side panel needs to know which modules are on before anyone opens
+    // that tab, and its tab shows this same page.
+    private readonly ModulesViewModel _modules;
+
+    // Which modules are on, as last read or saved; a module that is off has no pages in the side panel (Ronny,
+    // 2026-12-02).
+    [ObservableProperty]
+    private bool _tnfsOn;
+
+    [ObservableProperty]
+    private bool _econetOn;
+
+    [ObservableProperty]
+    private bool _driveWireOn;
+
+    [ObservableProperty]
+    private bool _xmsgHubOn;
+
+    [ObservableProperty]
+    private bool _xmsgNodeOn;
+
+    [ObservableProperty]
+    private bool _dialUpOn;
+
+    /// <summary>
+    /// The modules switched on changed: the window closes the tabs whose page now has no place in the side panel.
+    /// </summary>
+    /// <param name="keep">
+    /// Keys of the pages that stay open.
+    /// </param>
+    public delegate void PagesAllowed(ICollection<string> keep);
+
+    /// <summary>
+    /// Raised after the modules are read or saved.
+    /// </summary>
+    public event PagesAllowed? AllowedPagesChanged;
     [ObservableProperty]
     private object? _currentView;
 
@@ -110,6 +146,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _connection.StatusChanged += message => Dispatcher.UIThread.Post(() => StatusMessage = message);
         _connection.ErrorRaised += message => Dispatcher.UIThread.Post(() => PageError = message);
         _connection.Hub.ServerStatusUpdated += OnServerStatusUpdate;
+        _modules = new ModulesViewModel(connection);
+        _modules.Saved += OnModulesSaved;
 
     }
 
@@ -173,10 +211,71 @@ public partial class MainWindowViewModel : ViewModelBase
     private void DismissError() => PageError = string.Empty;
 
     /// <summary>
-    /// Opens the Settings page: the gear at the start of the bottom row.
+    /// Shows only the pages of the modules now on, and closes the tabs of any switched off. Called when the Modules
+    /// page has read or saved the switches.
+    /// </summary>
+    /// <param name="on">
+    /// Keys of the modules switched on.
+    /// </param>
+    public void OnModulesSaved(IReadOnlyCollection<string> on)
+    {
+        TnfsOn = Contains(on, ModulesViewModel.Tnfs);
+        EconetOn = Contains(on, ModulesViewModel.Econet);
+        DriveWireOn = Contains(on, ModulesViewModel.DriveWire);
+        XmsgHubOn = Contains(on, ModulesViewModel.XmsgHub);
+        XmsgNodeOn = Contains(on, ModulesViewModel.XmsgNode);
+        DialUpOn = Contains(on, ModulesViewModel.DialUp);
+
+        HashSet<string> keep = new HashSet<string>(ServerPages);
+        if (TnfsOn)
+        {
+            keep.Add("TnfsSettings");
+            keep.Add("TNFS");
+        }
+
+        if (EconetOn)
+        {
+            keep.Add("EconetSettings");
+            keep.Add("Econet");
+        }
+
+        if (DriveWireOn)
+            keep.Add("DriveWire");
+        if (XmsgHubOn)
+            keep.Add("XmsgHub");
+        if (XmsgNodeOn)
+            keep.Add("XmsgNode");
+        if (DialUpOn)
+            keep.Add("DialUp");
+        AllowedPagesChanged?.Invoke(keep);
+    }
+
+    private static bool Contains(IReadOnlyCollection<string> keys, string key)
+    {
+        using (IEnumerator<string> e = keys.GetEnumerator())
+        {
+            while (e.MoveNext())
+            {
+                if (e.Current == key)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Pages that belong to no module: always in the side panel.
+    private static readonly string[] ServerPages =
+    {
+        OverviewKey, "Modules", "Users", "Firewall", "Security", "StorageFolders", "FileRights", "CosmosPacks",
+        "Mounts", "Volumes", "Telemetry", "Logs", "Startup",
+    };
+    /// <summary>
+    /// Opens the server's general settings (the start-up file: logs, storage, management addresses): the gear at the
+    /// start of the bottom row. The old combined Settings page was split into one settings page per module.
     /// </summary>
     [RelayCommand]
-    private void OpenSettings() => Navigate("Settings");
+    private void OpenSettings() => Navigate("Startup");
 
     /// <summary>
     /// Asks the window to open a page as a tab, or to show its tab when it is open.
@@ -251,12 +350,12 @@ public partial class MainWindowViewModel : ViewModelBase
     public void PageClosed(string key)
     {
         // Logs keep their buffer across closes; every other page is let go.
-        if (key != "Logs")
+        if (key != "Logs" && key != "Modules")
             _openPages.Remove(key);
     }
 
     /// <summary>
-    /// The tab text for a page: the same words as its side panel entry.
+    /// The tab text for a page: its module and its side panel entry, as the tab stands alone.
     /// </summary>
     /// <param name="key">
     /// Key of the page.
@@ -268,9 +367,13 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         OverviewKey => "Overview",
         "TNFS" => "TNFS Monitor",
+        "TnfsSettings" => "TNFS Settings",
+        "EconetSettings" => "Econet Settings",
+        "DriveWire" => "DriveWire Settings",
+        "XmsgNode" => "XMSG Node Settings",
+        "DialUp" => "Dial-up Settings",
         "Econet" => "Econet Monitor",
         "XmsgHub" => "XMSG Hub",
-        "XmsgNode" => "XMSG Node",
         "StorageFolders" => "Who Sees What",
         "FileRights" => "Files and Rights",
         "CosmosPacks" => "Norsk Data Disk Packs",
@@ -302,6 +405,9 @@ public partial class MainWindowViewModel : ViewModelBase
         // Kept alive even after its tab closes, so its buffer is not thrown away.
         "Logs" => _logsViewModel ??= new LogsViewModel(_connection),
         "Firewall" => new FirewallViewModel(_connection),
-        "Settings" => new SettingsViewModel(_connection),
+        "TnfsSettings" => new SettingsViewModel(_connection, SettingsSection.Tnfs),
+        "EconetSettings" => new SettingsViewModel(_connection, SettingsSection.Econet),
+        "Modules" => _modules,
+        "DialUp" => new DialUpSettingsViewModel(_connection),
         _ => throw new ArgumentException("No page called " + destination, nameof(destination)),
     };}

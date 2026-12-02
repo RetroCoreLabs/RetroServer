@@ -26,6 +26,12 @@
         <DataTemplate DataType="vm:FirewallViewModel">
             <views:FirewallView />
         </DataTemplate>
+        <DataTemplate DataType="vm:DialUpSettingsViewModel">
+            <views:DialUpSettingsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ModulesViewModel">
+            <views:ModulesView />
+        </DataTemplate>
         <DataTemplate DataType="vm:DriveWireSettingsViewModel">
             <views:DriveWireSettingsView />
         </DataTemplate>

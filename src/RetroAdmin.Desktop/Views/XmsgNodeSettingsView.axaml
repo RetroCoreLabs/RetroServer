@@ -11,7 +11,7 @@
         <Border Classes="card">
             <StackPanel Spacing="6">
                 <TextBlock Text="Settings (take effect when RetroServer restarts)" FontWeight="Bold" Foreground="{DynamicResource UiWarningBrush}"/>
-                <CheckBox Content="Run the node" IsChecked="{Binding Enabled}" Foreground="{DynamicResource UiTextBrush}"/>
+                <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
@@ -52,8 +52,9 @@
                     <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Motd}" Watermark="empty = the built-in one" Margin="0,2"
                              ToolTip.Tip="The middle line of the banner a SINTRAN user sees on CONNECT-TO this node."/>
                     <TextBlock Grid.Row="10" Text="File server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <CheckBox Grid.Row="10" Grid.Column="1" Content="Serve files as *FA-SERVER" IsChecked="{Binding FileServerEnabled}" Foreground="{DynamicResource UiTextBrush}"
-                              ToolTip.Tip="The COSMOS file server SINTRAN's @LIST-FILES and @COPY-FILE talk to."/>
+                    <!-- The COSMOS file server is its own module: switched on or off on the Modules page (Ronny, 2026-12-02). -->
+                    <TextBlock Grid.Row="10" Grid.Column="1" Classes="help" VerticalAlignment="Center" Text="Switched on or off on the Modules page (COSMOS file server)."
+                               ToolTip.Tip="The COSMOS file server SINTRAN's @LIST-FILES and @COPY-FILE talk to."/>
                     <TextBlock Grid.Row="11" Text="File storage kind" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <ComboBox Grid.Row="11" Grid.Column="1" ItemsSource="{Binding FileServerProviders}" SelectedItem="{Binding FileServerProvider}" Margin="0,2"
                               ToolTip.Tip="native: a folder on the server machine. tnfs: a TNFS server."/>

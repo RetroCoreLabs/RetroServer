@@ -40,35 +40,54 @@
             <Button Content="{Binding ServerButtonText}" Command="{Binding ToggleServerCommand}"/>
         </rf:AppFrame.TitleRight>
 
-        <!-- Every page: its name, a two-letter badge for the narrow strip, and the key Navigate takes. -->
+        <!-- Grouped by module (Ronny, 2026-12-02): Overview and Modules first; then one heading per module that is
+             switched on, with its pages; last the pages that belong to the whole server. A module that is off has no
+             entries. Each entry: its name, a two-letter badge for the narrow strip, and the page key Navigate takes. -->
         <rf:AppFrame.SidePanel>
             <StackPanel>
-                <TextBlock Classes="nav-group" Text="OVERVIEW"/>
                 <rf:SideNavItem Key="Overview" Text="Overview" Badge="OV" Command="{Binding NavigateCommand}" CommandParameter="Overview"/>
-                <rf:SideNavItem Key="Telemetry" Text="Telemetry" Badge="TE" Command="{Binding NavigateCommand}" CommandParameter="Telemetry"/>
-                <rf:SideNavItem Key="Logs" Text="Logs" Badge="LO" Command="{Binding NavigateCommand}" CommandParameter="Logs"/>
+                <rf:SideNavItem Key="Modules" Text="Modules" Badge="MO" Command="{Binding NavigateCommand}" CommandParameter="Modules"/>
 
-                <TextBlock Classes="nav-group" Text="SERVERS"/>
-                <rf:SideNavItem Key="TNFS" Text="TNFS Monitor" Badge="TN" Command="{Binding NavigateCommand}" CommandParameter="TNFS"/>
-                <rf:SideNavItem Key="Econet" Text="Econet Monitor" Badge="EC" Command="{Binding NavigateCommand}" CommandParameter="Econet"/>
-                <rf:SideNavItem Key="XmsgHub" Text="XMSG Hub" Badge="XH" Command="{Binding NavigateCommand}" CommandParameter="XmsgHub"/>
-                <rf:SideNavItem Key="XmsgNode" Text="XMSG Node" Badge="XN" Command="{Binding NavigateCommand}" CommandParameter="XmsgNode"/>
-                <rf:SideNavItem Key="DriveWire" Text="DriveWire" Badge="DW" Command="{Binding NavigateCommand}" CommandParameter="DriveWire"/>
+                <StackPanel IsVisible="{Binding TnfsOn}">
+                    <TextBlock Classes="nav-group" Text="TNFS"/>
+                    <rf:SideNavItem Key="TnfsSettings" Text="Settings" Badge="TS" Command="{Binding NavigateCommand}" CommandParameter="TnfsSettings"/>
+                    <rf:SideNavItem Key="TNFS" Text="Monitor" Badge="TM" Command="{Binding NavigateCommand}" CommandParameter="TNFS"/>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding EconetOn}">
+                    <TextBlock Classes="nav-group" Text="ECONET"/>
+                    <rf:SideNavItem Key="EconetSettings" Text="Settings" Badge="ES" Command="{Binding NavigateCommand}" CommandParameter="EconetSettings"/>
+                    <rf:SideNavItem Key="Econet" Text="Monitor" Badge="EM" Command="{Binding NavigateCommand}" CommandParameter="Econet"/>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding DriveWireOn}">
+                    <TextBlock Classes="nav-group" Text="DRIVEWIRE"/>
+                    <rf:SideNavItem Key="DriveWire" Text="Settings" Badge="DW" Command="{Binding NavigateCommand}" CommandParameter="DriveWire"/>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding XmsgHubOn}">
+                    <TextBlock Classes="nav-group" Text="XMSG HUB"/>
+                    <rf:SideNavItem Key="XmsgHub" Text="Hub" Badge="XH" Command="{Binding NavigateCommand}" CommandParameter="XmsgHub"/>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding XmsgNodeOn}">
+                    <TextBlock Classes="nav-group" Text="XMSG NODE"/>
+                    <rf:SideNavItem Key="XmsgNode" Text="Settings" Badge="XN" Command="{Binding NavigateCommand}" CommandParameter="XmsgNode"/>
+                </StackPanel>
 
-                <TextBlock Classes="nav-group" Text="STORAGE"/>
+                <StackPanel IsVisible="{Binding DialUpOn}">
+                    <TextBlock Classes="nav-group" Text="DIAL-UP"/>
+                    <rf:SideNavItem Key="DialUp" Text="Settings" Badge="DU" Command="{Binding NavigateCommand}" CommandParameter="DialUp"/>
+                </StackPanel>
+
+                <TextBlock Classes="nav-group" Text="SERVER"/>
+                <rf:SideNavItem Key="Users" Text="Users and Groups" Badge="US" Command="{Binding NavigateCommand}" CommandParameter="Users"/>
+                <rf:SideNavItem Key="Firewall" Text="Firewall" Badge="FW" Command="{Binding NavigateCommand}" CommandParameter="Firewall"/>
+                <rf:SideNavItem Key="Security" Text="Limits and Audit" Badge="LA" Command="{Binding NavigateCommand}" CommandParameter="Security"/>
                 <rf:SideNavItem Key="StorageFolders" Text="Who Sees What" Badge="WS" Command="{Binding NavigateCommand}" CommandParameter="StorageFolders"/>
                 <rf:SideNavItem Key="FileRights" Text="Files and Rights" Badge="FR" Command="{Binding NavigateCommand}" CommandParameter="FileRights"/>
                 <rf:SideNavItem Key="CosmosPacks" Text="Norsk Data Disk Packs" Badge="ND" Command="{Binding NavigateCommand}" CommandParameter="CosmosPacks"/>
                 <rf:SideNavItem Key="Mounts" Text="Mounted Volumes" Badge="MV" Command="{Binding NavigateCommand}" CommandParameter="Mounts"/>
                 <rf:SideNavItem Key="Volumes" Text="Volumes" Badge="VO" Command="{Binding NavigateCommand}" CommandParameter="Volumes"/>
-
-                <TextBlock Classes="nav-group" Text="ACCESS"/>
-                <rf:SideNavItem Key="Users" Text="Users and Groups" Badge="US" Command="{Binding NavigateCommand}" CommandParameter="Users"/>
-                <rf:SideNavItem Key="Firewall" Text="Firewall" Badge="FW" Command="{Binding NavigateCommand}" CommandParameter="Firewall"/>
-                <rf:SideNavItem Key="Security" Text="Limits and Audit" Badge="LA" Command="{Binding NavigateCommand}" CommandParameter="Security"/>
-
-                <TextBlock Classes="nav-group" Text="SERVER SET-UP"/>
-                <!-- Settings is not in this list: it opens from the gear at the start of the bottom row (Ronny, 2026-12-02). -->
+                <rf:SideNavItem Key="Telemetry" Text="Telemetry" Badge="TE" Command="{Binding NavigateCommand}" CommandParameter="Telemetry"/>
+                <rf:SideNavItem Key="Logs" Text="Logs" Badge="LO" Command="{Binding NavigateCommand}" CommandParameter="Logs"/>
+                <!-- The server's general settings also open from the gear in the bottom row. -->
                 <rf:SideNavItem Key="Startup" Text="Start-up File" Badge="SF" Command="{Binding NavigateCommand}" CommandParameter="Startup"/>
             </StackPanel>
         </rf:AppFrame.SidePanel>

@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.DialUpSettingsView"
+             x:DataType="vm:DialUpSettingsViewModel">
+
+    <!-- Every key of dialup-config.json except the on/off switch, which is on the Modules page. -->
+    <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+        <TextBlock Classes="heading" Text="Dial-up Settings"/>
+        <TextBlock Classes="help" Text="Dial-up internet for old machines with a modem. Changes take effect when RetroServer restarts."/>
+
+        <Border Classes="card">
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Grid.Row="0" Text="TCP port" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Port}"/>
+                <TextBlock Grid.Row="1" Text="Listen address" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding BindAddress}"
+                         ToolTip.Tip="127.0.0.1 = this computer only. 0.0.0.0 = other computers too."/>
+                <TextBlock Grid.Row="2" Text="Calls at once" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxCalls}"/>
+                <TextBlock Grid.Row="3" Text="Address pool" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Network}"
+                         ToolTip.Tip="The network callers get addresses from, for example 10.42.0.0."/>
+                <TextBlock Grid.Row="4" Text="Pool prefix length" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PrefixLength}"
+                         ToolTip.Tip="8 to 27. 24 gives 254 addresses."/>
+                <TextBlock Grid.Row="5" Text="Greeting" VerticalAlignment="Top" Margin="0,6,0,0"/>
+                <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Greeting}" AcceptsReturn="True" Height="80"
+                         Watermark="empty = no greeting"/>
+            </Grid>
+        </Border>
+
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+    </StackPanel>
+</UserControl>
