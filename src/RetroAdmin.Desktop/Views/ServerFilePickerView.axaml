@@ -59,7 +59,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBox Text="{Binding NewRoot}" Watermark="full path of a folder on the server computer, for example D:\nd"/>
+                        <TextBox Text="{Binding NewRoot}" PlaceholderText="full path of a folder on the server computer, for example D:\nd"/>
                         <Button Grid.Column="1" Content="Allow" Margin="8,0,0,0" Command="{Binding AddRootCommand}"/>
                     </Grid>
                 </StackPanel>

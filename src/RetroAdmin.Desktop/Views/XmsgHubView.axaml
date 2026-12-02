@@ -43,9 +43,9 @@
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding BindAddress}" Margin="0,2" ToolTip.Tip="127.0.0.1 = this computer only. 0.0.0.0 = machines on other computers may join."/>
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Join another hub" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Uplink}" Watermark="host:port, or empty" Margin="0,2"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Uplink}" PlaceholderText="host:port, or empty" Margin="0,2"/>
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Capture file (pcap)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CaptureFile}" Watermark="a file on the server, or empty" Margin="0,2" ToolTip.Tip="Every frame is stored here. The file is replaced each time the hub starts."/>
+                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CaptureFile}" PlaceholderText="a file on the server, or empty" Margin="0,2" ToolTip.Tip="Every frame is stored here. The file is replaced each time the hub starts."/>
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Frames kept" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding FrameBufferSize}" Margin="0,2" ToolTip.Tip="How many recent frames the server keeps for the list below."/>
                         <TextBlock Grid.Row="5" Grid.Column="0" Text="Log lines kept" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -91,7 +91,7 @@
         <Grid Grid.Row="3" RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="*,380">
             <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
                 <TextBlock Classes="section" Text="Frames (each once, as sent to the hub)" VerticalAlignment="Center"/>
-                <TextBox Text="{Binding SystemFilter}" Watermark="system number" Width="130"/>
+                <TextBox Text="{Binding SystemFilter}" PlaceholderText="system number" Width="130"/>
                 <Button Content="Filter" Command="{Binding ApplyFilterCommand}"/>
                 <CheckBox Content="Pause" IsChecked="{Binding Paused}" Foreground="{DynamicResource UiTextBrush}"/>
                 <Button Content="Clear list" Command="{Binding ClearFramesCommand}"/>

@@ -367,7 +367,7 @@ public class PageScreenTests
         Window window = Open(page, height);
         WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.That(frame, Is.Not.Null, name + ": nothing was drawn");
-        frame!.Save(Path.Combine(ScreensFolder(), name + ".png"));
+        frame!.Save(Path.Combine(ScreensFolder(), name + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         window.Close();
     }
 

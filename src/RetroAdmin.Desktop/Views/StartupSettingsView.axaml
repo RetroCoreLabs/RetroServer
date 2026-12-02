@@ -20,7 +20,7 @@
 
                 <TextBlock Classes="help" Text="Log levels, one per line (category = Trace, Debug, Information, Warning, Error, Critical or None)"
                            TextWrapping="Wrap" Margin="0,8,0,0"/>
-                <TextBox Text="{Binding LogLevels}" AcceptsReturn="True" Height="90" Watermark="Default = Information&#10;Microsoft = Warning"/>
+                <TextBox Text="{Binding LogLevels}" AcceptsReturn="True" Height="90" PlaceholderText="Default = Information&#10;Microsoft = Warning"/>
 
                 <TextBlock Classes="section" Text="File storage" Margin="0,8,0,0"/>
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
@@ -29,18 +29,18 @@
                     <TextBlock Grid.Row="1" Text="Azure connection string" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ConnectionStringState}" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                     <TextBlock Grid.Row="2" Text="New connection string" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding NewConnectionString}" PasswordChar="*" Watermark="leave empty to keep the stored one" Margin="0,2"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding NewConnectionString}" PasswordChar="*" PlaceholderText="leave empty to keep the stored one" Margin="0,2"/>
                     <CheckBox Grid.Row="3" Grid.Column="1" Content="Remove the stored connection string" IsChecked="{Binding RemoveConnectionString}" Foreground="{DynamicResource UiTextBrush}"/>
                     <TextBlock Grid.Row="4" Text="Azure container" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AzureContainerName}" Margin="0,2"/>
                     <CheckBox Grid.Row="5" Grid.Column="1" Content="Use this machine's own Azure identity instead of a connection string" IsChecked="{Binding AzureUseManagedIdentity}" Foreground="{DynamicResource UiTextBrush}"/>
                     <TextBlock Grid.Row="6" Text="Storage account address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding AzureStorageAccountUri}" Watermark="https://ACCOUNT.blob.core.windows.net" Margin="0,2"/>
+                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding AzureStorageAccountUri}" PlaceholderText="https://ACCOUNT.blob.core.windows.net" Margin="0,2"/>
                     <CheckBox Grid.Row="7" Grid.Column="1" Content="Make the container when it is missing" IsChecked="{Binding AzureCreateContainerIfNotExists}" Foreground="{DynamicResource UiTextBrush}"/>
                 </Grid>
 
                 <TextBlock Classes="section" Text="Management addresses" Margin="0,8,0,0"/>
-                <TextBox Text="{Binding ManagementUrls}" Watermark="empty = http://localhost:5000;https://localhost:5001"
+                <TextBox Text="{Binding ManagementUrls}" PlaceholderText="empty = http://localhost:5000;https://localhost:5001"
                          ToolTip.Tip="Where RetroAdmin reaches the server, separated by ';'. A wrong address can lock RetroAdmin out after a restart."/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">

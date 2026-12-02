@@ -6,10 +6,8 @@
 //
 
 using System;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using RetroAdmin.Desktop.Services.Mcp;
 using RetroAdmin.Desktop.Services.ServerControl;
@@ -62,9 +60,8 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Avoid duplicate validations from both Avalonia and the CommunityToolkit.
-            // https://docs.avaloniaui.net/docs/guides/development-guides/data-validation
-            DisableAvaloniaDataAnnotationValidation();
+            // Validation is the CommunityToolkit's alone: Avalonia 12 only adds its own data-annotation validator when
+            // the app asks for it (AppBuilder.WithDataAnnotationsValidation), so there is none to take out any more.
 
             ManagementConnection connection = new ManagementConnection();
             Connection = connection;
@@ -124,18 +121,6 @@ public partial class App : Application
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
         {
             McpStatus = ex.Message;
-        }
-    }
-
-    /// <summary>Removes the data-annotation validators Avalonia adds by default.</summary>
-    private void DisableAvaloniaDataAnnotationValidation()
-    {
-        DataAnnotationsValidationPlugin[] toRemove =
-            BindingPlugins.DataValidators.OfType<DataAnnotationsValidationPlugin>().ToArray();
-
-        for (int i = 0; i < toRemove.Length; i++)
-        {
-            BindingPlugins.DataValidators.Remove(toRemove[i]);
         }
     }
 }

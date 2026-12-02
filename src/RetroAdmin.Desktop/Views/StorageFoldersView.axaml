@@ -38,7 +38,7 @@
                 <Border Classes="card" IsVisible="{Binding IsSharedStorage}">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="section" Text="One root folder for every file server"/>
-                        <TextBox Text="{Binding Root}" Watermark="empty = each server keeps its own folder"/>
+                        <TextBox Text="{Binding Root}" PlaceholderText="empty = each server keeps its own folder"/>
                         <TextBlock Classes="help" Text="{Binding RootHelp}"/>
                         <TextBlock Classes="help" Text="To bring existing files over: press Dry run to see every move, then Move files. Nothing is overwritten, disk images are not touched, and the shared Econet USER folder stays. Save, then restart the server."/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -66,14 +66,14 @@
                 <Border Classes="card">
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="section" Text="Every user's own folder"/>
-                        <TextBox Text="{Binding HomeFolderPattern}" Watermark="home/{user}"/>
+                        <TextBox Text="{Binding HomeFolderPattern}" PlaceholderText="home/{user}"/>
                         <TextBlock Text="{Binding HomeFolderExample}" FontStyle="Italic" FontWeight="SemiBold"/>
                         <TextBlock Classes="help" Text="{Binding HomeFolderHelp}"/>
 
                         <Separator Margin="0,6"/>
 
                         <TextBlock Classes="section" Text="Folder everyone sees"/>
-                        <TextBox Text="{Binding PublicFolder}" Watermark="public"/>
+                        <TextBox Text="{Binding PublicFolder}" PlaceholderText="public"/>
                         <TextBlock Classes="help" Text="{Binding PublicFolderHelp}"/>
                     </StackPanel>
                 </Border>
@@ -94,8 +94,8 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:MappedFolderRow">
                                     <Grid ColumnDefinitions="*,2*,Auto" Margin="0,3">
-                                        <TextBox Grid.Column="0" Text="{Binding Name}" Watermark="games"/>
-                                        <TextBox Grid.Column="1" Text="{Binding Path}" Watermark="shared/games" Margin="8,0,0,0"/>
+                                        <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="games"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Path}" PlaceholderText="shared/games" Margin="8,0,0,0"/>
                                         <Button Grid.Column="2" Content="Remove" Margin="8,0,0,0"
                                                 Command="{Binding $parent[UserControl].((vm:StorageFoldersViewModel)DataContext).RemoveMappedFolderCommand}"
                                                 CommandParameter="{Binding}"/>
@@ -122,7 +122,7 @@
                 <Border Classes="card">
                     <StackPanel Spacing="10" IsEnabled="{Binding CanEditFolders}">
                         <TextBlock Classes="section" Text="Machines that give no user name"/>
-                        <TextBox Text="{Binding DefaultUser}" Watermark="guest"/>
+                        <TextBox Text="{Binding DefaultUser}" PlaceholderText="guest"/>
                         <TextBlock Classes="help" Text="{Binding DefaultUserHelp}"/>
                         <TextBlock Text="Their groups" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
                         <ItemsControl ItemsSource="{Binding DefaultUserGroups}">

@@ -16,17 +16,17 @@
                 <TextBlock Classes="section" Text="Create New User"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
-                <TextBox Watermark="Username"
+                <TextBox PlaceholderText="Username"
                          Text="{Binding NewUsername}"/>
 
-                <TextBox Watermark="Password"
+                <TextBox PlaceholderText="Password"
                          Text="{Binding NewPassword}"
                          PasswordChar="*"/>
 
-                <TextBox Watermark="Display name (empty = the username)"
+                <TextBox PlaceholderText="Display name (empty = the username)"
                          Text="{Binding NewDisplayName}"/>
 
-                <TextBox Watermark="E-mail (optional)"
+                <TextBox PlaceholderText="E-mail (optional)"
                          Text="{Binding NewEmail}"/>
 
                 <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -59,7 +59,7 @@
                 <!-- Econet file server limits (RetroIO c4144cd). -->
                 <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding NewAllowEconet}">
                     <TextBox Text="{Binding NewEconetFreeSpace}" Width="260"
-                             Watermark="Econet free space in bytes (empty: 263172)"
+                             PlaceholderText="Econet free space in bytes (empty: 263172)"
                              ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
                     <CheckBox Content="Econet low privilege" IsChecked="{Binding NewEconetLowPrivilege}"
                               ToolTip.Tip="May log in, but may not change the password or the boot option."
@@ -70,22 +70,22 @@
                 </StackPanel>
                 <!-- Econet folders and discs (RetroIO de4f1fa). -->
                 <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding NewAllowEconet}">
-                    <TextBox Grid.Column="0" Text="{Binding NewEconetHome}" Watermark="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="1" Text="{Binding NewEconetLibrary}" Watermark="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="2" Text="{Binding NewEconetHomeDisc}" Watermark="Home disc" Margin="0,0,8,0"
+                    <TextBox Grid.Column="0" Text="{Binding NewEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding NewEconetLibrary}" PlaceholderText="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="2" Text="{Binding NewEconetHomeDisc}" PlaceholderText="Home disc" Margin="0,0,8,0"
                              ToolTip.Tip="The disc number the home folder is on."/>
-                    <TextBox Grid.Column="3" Text="{Binding NewEconetDiscs}" Watermark="Discs the user sees, e.g. 0, 1, 3"
+                    <TextBox Grid.Column="3" Text="{Binding NewEconetDiscs}" PlaceholderText="Discs the user sees, e.g. 0, 1, 3"
                              ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
                 </Grid>
                 <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password. -->
                 <StackPanel Spacing="6" IsVisible="{Binding NewAllowTnfs}">
                     <TextBox Text="{Binding NewTnfsPassword}" PasswordChar="*"
-                             Watermark="TNFS password (empty: this user cannot log in over TNFS by name)"/>
+                             PlaceholderText="TNFS password (empty: this user cannot log in over TNFS by name)"/>
                     <TextBox Text="{Binding NewTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
-                             Watermark="Addresses this user may use TNFS from, one range per line, such as 192.168.1.0/24 (empty: every address)"/>
+                             PlaceholderText="Addresses this user may use TNFS from, one range per line, such as 192.168.1.0/24 (empty: every address)"/>
                 </StackPanel>
 
-                <TextBox Watermark="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
+                <TextBox PlaceholderText="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
                          Text="{Binding NewDialUpAddress}"/>
 
                 <Button Classes="accent" Content="Create User"
@@ -154,16 +154,16 @@
 
                         <!-- Rename (RetroIO 9ca571b): moves users/OLD to users/NEW and rewrites file owners on every storage. -->
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding EditNewName}" Watermark="New user name (a name already taken is refused)"/>
+                            <TextBox Text="{Binding EditNewName}" PlaceholderText="New user name (a name already taken is refused)"/>
                             <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
                                     ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."/>
                         </Grid>
                         <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-                        <TextBox Watermark="Display name"
+                        <TextBox PlaceholderText="Display name"
                                  Text="{Binding EditDisplayName}"/>
 
-                        <TextBox Watermark="E-mail"
+                        <TextBox PlaceholderText="E-mail"
                                  Text="{Binding EditEmail}"/>
 
                         <CheckBox Content="Active (a user who is not active cannot log in)"
@@ -200,7 +200,7 @@
                         <!-- Econet file server limits (RetroIO c4144cd). -->
                         <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding EditAllowEconet}">
                             <TextBox Text="{Binding EditEconetFreeSpace}" Width="260"
-                                     Watermark="Econet free space in bytes (empty: 263172)"
+                                     PlaceholderText="Econet free space in bytes (empty: 263172)"
                                      ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
                             <CheckBox Content="Econet low privilege" IsChecked="{Binding EditEconetLowPrivilege}"
                                       ToolTip.Tip="May log in, but may not change the password or the boot option."
@@ -211,29 +211,29 @@
                         </StackPanel>
                         <!-- Econet folders and discs (RetroIO de4f1fa). -->
                         <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding EditAllowEconet}">
-                            <TextBox Grid.Column="0" Text="{Binding EditEconetHome}" Watermark="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
-                            <TextBox Grid.Column="1" Text="{Binding EditEconetLibrary}" Watermark="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
-                            <TextBox Grid.Column="2" Text="{Binding EditEconetHomeDisc}" Watermark="Home disc" Margin="0,0,8,0"
+                            <TextBox Grid.Column="0" Text="{Binding EditEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" Text="{Binding EditEconetLibrary}" PlaceholderText="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="2" Text="{Binding EditEconetHomeDisc}" PlaceholderText="Home disc" Margin="0,0,8,0"
                                      ToolTip.Tip="The disc number the home folder is on."/>
-                            <TextBox Grid.Column="3" Text="{Binding EditEconetDiscs}" Watermark="Discs the user sees, e.g. 0, 1, 3"
+                            <TextBox Grid.Column="3" Text="{Binding EditEconetDiscs}" PlaceholderText="Discs the user sees, e.g. 0, 1, 3"
                                      ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
                         </Grid>
                         <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password; it is never read back. -->
                         <StackPanel Spacing="6" IsVisible="{Binding EditAllowTnfs}">
                             <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                             <TextBox Text="{Binding EditTnfsPassword}" PasswordChar="*"
-                                     Watermark="New TNFS password (empty: keep the one set)"/>
+                                     PlaceholderText="New TNFS password (empty: keep the one set)"/>
                             <CheckBox Content="Remove the TNFS password" IsChecked="{Binding EditClearTnfsPassword}"
                                       ToolTip.Tip="The user can then no longer log in over TNFS by name. Ignored when a new TNFS password is typed."
                                       Foreground="{DynamicResource UiTextBrush}"/>
                             <TextBox Text="{Binding EditTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
-                                     Watermark="Addresses this user may use TNFS from, one range per line (empty: every address)"/>
+                                     PlaceholderText="Addresses this user may use TNFS from, one range per line (empty: every address)"/>
                         </StackPanel>
 
-                        <TextBox Watermark="Fixed dial-up address (empty: one from the pool)"
+                        <TextBox PlaceholderText="Fixed dial-up address (empty: one from the pool)"
                                  Text="{Binding EditDialUpAddress}"/>
 
-                        <TextBox Watermark="New password (leave blank to keep current)"
+                        <TextBox PlaceholderText="New password (leave blank to keep current)"
                                  Text="{Binding EditPassword}"
                                  PasswordChar="*"/>
 
@@ -250,7 +250,7 @@
                 <TextBlock Classes="section" Text="Create New Group"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
-                <TextBox Watermark="Group Name"
+                <TextBox PlaceholderText="Group Name"
                          Text="{Binding NewGroupName}"/>
 
                 <Button Classes="accent" Content="Create Group"

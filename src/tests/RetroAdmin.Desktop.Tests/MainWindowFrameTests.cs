@@ -79,7 +79,7 @@ public class MainWindowFrameTests
                 Dispatcher.UIThread.RunJobs();
                 WriteableBitmap? frame = window.CaptureRenderedFrame();
                 Assert.That(frame, Is.Not.Null);
-                frame!.Save(Path.Combine(PageScreenTests.ScreensFolder(), "main-window-" + themes[i] + ".png"));
+                frame!.Save(Path.Combine(PageScreenTests.ScreensFolder(), "main-window-" + themes[i] + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             }
         }
         finally

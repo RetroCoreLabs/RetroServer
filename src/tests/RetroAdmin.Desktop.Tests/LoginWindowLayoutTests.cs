@@ -74,7 +74,7 @@ public class LoginWindowLayoutTests
 
                         WriteableBitmap? frame = window.CaptureRenderedFrame();
                         Assert.That(frame, Is.Not.Null, name + ": nothing was drawn");
-                        frame!.Save(Path.Combine(PageScreenTests.ScreensFolder(), name + ".png"));
+                        frame!.Save(Path.Combine(PageScreenTests.ScreensFolder(), name + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                     }
                     finally
                     {

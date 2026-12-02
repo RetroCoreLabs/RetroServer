@@ -21,12 +21,12 @@
                     <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TransactionTimeoutMilliseconds}" Margin="0,2" ToolTip.Tip="How long to wait for the next byte inside one request before giving it up."/>
                     <TextBlock Grid.Row="3" Text="Drives" VerticalAlignment="Top" Margin="0,6,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Drives}" AcceptsReturn="True" Height="120" Margin="0,2"
-                             Watermark="0 = /disks/boot.dsk&#10;1 = /disks/games.dsk, read-only"
+                             PlaceholderText="0 = /disks/boot.dsk&#10;1 = /disks/games.dsk, read-only"
                              ToolTip.Tip="One drive per line: number = image file. Add ', read-only' to refuse writes."/>
                     <TextBlock Grid.Row="4" Text="Named object folder" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding NamedObjectDirectory}" Watermark="a folder on the server, or empty" Margin="0,2"/>
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding NamedObjectDirectory}" PlaceholderText="a folder on the server, or empty" Margin="0,2"/>
                     <TextBlock Grid.Row="5" Text="Print folder" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding PrintDirectory}" Watermark="a folder on the server, or empty" Margin="0,2"/>
+                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding PrintDirectory}" PlaceholderText="a folder on the server, or empty" Margin="0,2"/>
                 </Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                     <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>

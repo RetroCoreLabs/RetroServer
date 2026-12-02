@@ -70,7 +70,7 @@
 
                             <TextBlock Text="Rename" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBox Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).NewName}" Width="220" Watermark="P-ONE"/>
+                                <TextBox Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).NewName}" Width="220" PlaceholderText="P-ONE"/>
                                 <Button Content="Rename" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).RenameCommand}"/>
                             </StackPanel>
 
@@ -102,7 +102,7 @@
                         <TextBlock Classes="help"
                                    Text="Search by pack name, image name or product number. Pick one and press Mount. It is downloaded once and is always read-only."/>
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding SearchText}" Watermark="for example SINTRAN, COBOL or ND-250306">
+                            <TextBox Text="{Binding SearchText}" PlaceholderText="for example SINTRAN, COBOL or ND-250306">
                                 <TextBox.KeyBindings>
                                     <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
                                 </TextBox.KeyBindings>
@@ -122,7 +122,7 @@
                         </ListBox>
                         <Grid ColumnDefinitions="Auto,220,Auto,*,Auto" IsVisible="{Binding SelectedImage, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBox Grid.Column="1" Text="{Binding MountName}" Watermark="the name in the image" ToolTip.Tip="{Binding MountNameHelp}"/>
+                            <TextBox Grid.Column="1" Text="{Binding MountName}" PlaceholderText="the name in the image" ToolTip.Tip="{Binding MountNameHelp}"/>
                             <CheckBox Grid.Column="2" Content="Known users only" IsChecked="{Binding MountSecurity}" Margin="16,0,0,0"
                                       Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
                             <Button Grid.Column="4" Classes="accent" Content="Mount" Command="{Binding MountCommand}"/>
@@ -139,7 +139,7 @@
                             <RadioButton Content="A folder" IsChecked="{Binding !AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource UiTextBrush}"/>
                         </StackPanel>
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding AddPath}" Watermark="{Binding AddPathWatermark}"/>
+                            <TextBox Text="{Binding AddPath}" PlaceholderText="{Binding AddPathWatermark}"/>
                             <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Command="{Binding BrowseCommand}"
                                     ToolTip.Tip="Pick the folder or disk image on the server computer, like Explorer."/>
                         </Grid>
@@ -147,7 +147,7 @@
                         <TextBlock Classes="help" Text="{Binding AddPathHelp}"/>
                         <Grid ColumnDefinitions="Auto,220,*">
                             <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBox Grid.Column="1" Text="{Binding AddName}" Watermark="PACK-TWO"/>
+                            <TextBox Grid.Column="1" Text="{Binding AddName}" PlaceholderText="PACK-TWO"/>
                         </Grid>
                         <TextBlock Classes="help" Text="{Binding NameHelp}"/>
                         <StackPanel Orientation="Horizontal" Spacing="16">

@@ -21,17 +21,17 @@
                     <TextBlock Grid.Row="2" Text="Connections to the ND" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,2">
                         <CheckBox Content="Ethernet hub" IsChecked="{Binding EthernetEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding Ethernet}" Watermark="tcp:127.0.0.1:5010" IsVisible="{Binding EthernetEnabled}" Margin="24,0,0,0" ToolTip.Tip="The hub to join."/>
+                        <TextBox Text="{Binding Ethernet}" PlaceholderText="tcp:127.0.0.1:5010" IsVisible="{Binding EthernetEnabled}" Margin="24,0,0,0" ToolTip.Tip="The hub to join."/>
                         <CheckBox Content="HDLC line over TCP" IsChecked="{Binding HdlcTcpEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcTcpEnabled}">
                             <ComboBox ItemsSource="{Binding HdlcTcpModes}" SelectedItem="{Binding HdlcTcpMode}"
                                       ToolTip.Tip="tcp_client: RetroServer connects to the emulator. tcp_server: RetroServer waits on 127.0.0.1 for it."/>
-                            <TextBox Text="{Binding HdlcHost}" Watermark="127.0.0.1" IsVisible="{Binding ShowsHdlcHost}" ToolTip.Tip="The host to connect to."/>
-                            <TextBox Text="{Binding HdlcPort}" Watermark="10362" ToolTip.Tip="The TCP port of the HDLC line."/>
+                            <TextBox Text="{Binding HdlcHost}" PlaceholderText="127.0.0.1" IsVisible="{Binding ShowsHdlcHost}" ToolTip.Tip="The host to connect to."/>
+                            <TextBox Text="{Binding HdlcPort}" PlaceholderText="10362" ToolTip.Tip="The TCP port of the HDLC line."/>
                         </StackPanel>
                         <CheckBox Content="HDLC line on a serial port" IsChecked="{Binding HdlcSerialEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcSerialEnabled}">
-                            <TextBox Text="{Binding SerialPort}" Watermark="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
+                            <TextBox Text="{Binding SerialPort}" PlaceholderText="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
                             <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" ToolTip.Tip="Bits per second."/>
                         </StackPanel>
                         <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -43,13 +43,13 @@
                     <TextBlock Grid.Row="5" Text="Program token" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TokenState}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"/>
                     <TextBlock Grid.Row="6" Text="New token" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding NewToken}" PasswordChar="*" Watermark="leave empty to keep the one set" Margin="0,2"/>
+                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding NewToken}" PasswordChar="*" PlaceholderText="leave empty to keep the one set" Margin="0,2"/>
                     <CheckBox Grid.Row="7" Grid.Column="1" Content="Remove the token" IsChecked="{Binding RemoveToken}" Foreground="{DynamicResource UiTextBrush}"/>
                     <TextBlock Grid.Row="8" Text="Program log level" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding LogLevels}" SelectedItem="{Binding ProgramLogMinimum}" Margin="0,2"
                               ToolTip.Tip="Log lines sent by programs below this level are dropped."/>
                     <TextBlock Grid.Row="9" Text="Login banner line" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Motd}" Watermark="empty = the built-in one" Margin="0,2"
+                    <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Motd}" PlaceholderText="empty = the built-in one" Margin="0,2"
                              ToolTip.Tip="The middle line of the banner a SINTRAN user sees on CONNECT-TO this node."/>
                     <!-- The COSMOS file server's settings (storage kind, place, mount, image folder) are on its own page since
                          2026-12-02 (Ronny: the file server is its own module). That page edits the same settings as this one. -->
@@ -59,7 +59,7 @@
                         <CheckBox Content="Write every frame to a log file" IsChecked="{Binding FrameLogEnabled}" Foreground="{DynamicResource UiTextBrush}"
                                   ToolTip.Tip="One line per frame: time (UTC), link, sent or received, length, bytes in hex. If the file cannot be opened, the node does not start."/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding FrameLogEnabled}">
-                            <TextBox Text="{Binding FrameLogPath}" Watermark="empty = xmsg-frames.log in the node's state folder"/>
+                            <TextBox Text="{Binding FrameLogPath}" PlaceholderText="empty = xmsg-frames.log in the node's state folder"/>
                             <TextBox Text="{Binding FrameLogMaxBytes}" ToolTip.Tip="Largest size of one file in bytes before the next is started; at least 4096."/>
                             <TextBox Text="{Binding FrameLogFiles}" ToolTip.Tip="How many files are kept, 1 to 100."/>
                         </StackPanel>

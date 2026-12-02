@@ -143,7 +143,7 @@
                 <TextBox Text="{Binding EconetWireOverrides}"
                          AcceptsReturn="True"
                          Height="70"
-                         Watermark="1.100 = Classic1983"/>
+                         PlaceholderText="1.100 = Classic1983"/>
 
                 <TextBlock Text="Discs from their own storage, one per line. Empty: every folder in the root is a disc."
                            TextWrapping="Wrap"
@@ -151,7 +151,7 @@
                 <TextBox Text="{Binding EconetDiscs}"
                          AcceptsReturn="True"
                          Height="90"
-                         Watermark="0 | Games | native:/discs/games&#10;1 | Work | mount:work-volume | read-only, folder=1Work"
+                         PlaceholderText="0 | Games | native:/discs/games&#10;1 | Work | mount:work-volume | read-only, folder=1Work"
                          ToolTip.Tip="number | disc name | native:ADDRESS, tnfs:ADDRESS or mount:VOLUME-ID | options (read-only, folder=NAME)"/>
             </StackPanel>
         </Border>

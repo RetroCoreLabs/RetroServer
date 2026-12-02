@@ -15,7 +15,7 @@
 
         <!-- Filters -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
-            <TextBox Watermark="Search logs..."
+            <TextBox PlaceholderText="Search logs..."
                      Text="{Binding FilterText}"
                      Width="300"/>
 

@@ -14,7 +14,7 @@
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"
                            Text="id | storage kind | address | options. Options, separated by commas: read-only, fs=TYPE, user=NAME, password=SECRET. A stored password shows as password=(kept); leave it to keep the password, take it out to remove it. A password may not contain a comma or a '|'."/>
                 <TextBox Text="{Binding Mounts}" AcceptsReturn="True" Height="240"
-                         Watermark="work | tnfs | tnfs://host:16384/work | read-only&#10;games | native | /discs/games"/>
+                         PlaceholderText="work | tnfs | tnfs://host:16384/work | read-only&#10;games | native | /discs/games"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                     <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
                     <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>

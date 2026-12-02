@@ -65,7 +65,7 @@ public class EveryPagePictureTests
                     Dispatcher.UIThread.RunJobs();
                     WriteableBitmap? frame = window.CaptureRenderedFrame();
                     Assert.That(frame, Is.Not.Null, Pages[i] + ": nothing was drawn");
-                    frame!.Save(Path.Combine(folder, (i + 1).ToString("00") + "-" + Pages[i] + "-" + themes[t] + ".png"));
+                    frame!.Save(Path.Combine(folder, (i + 1).ToString("00") + "-" + Pages[i] + "-" + themes[t] + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                 }
             }
         }

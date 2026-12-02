@@ -26,7 +26,7 @@
                          ToolTip.Tip="8 to 27. 24 gives 254 addresses."/>
                 <TextBlock Grid.Row="5" Text="Greeting" VerticalAlignment="Top" Margin="0,6,0,0"/>
                 <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Greeting}" AcceptsReturn="True" Height="80"
-                         Watermark="empty = no greeting"/>
+                         PlaceholderText="empty = no greeting"/>
             </Grid>
         </Border>
 

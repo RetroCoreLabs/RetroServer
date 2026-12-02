@@ -68,10 +68,10 @@
                 <TextBlock Classes="section" Text="Add Firewall Rule"
                            Foreground="{DynamicResource UiTextBrush}"/>
 
-                <TextBox Watermark="Rule Name"
+                <TextBox PlaceholderText="Rule Name"
                          Text="{Binding NewRuleName}"/>
 
-                <TextBox Watermark="IP Pattern (e.g., 192.168.1.0/24)"
+                <TextBox PlaceholderText="IP Pattern (e.g., 192.168.1.0/24)"
                          Text="{Binding NewIpAddress}"/>
 
                 <!-- ItemsSource of plain strings: SelectedItem then IS the text sent. With

@@ -70,7 +70,7 @@
 
                             <Grid ColumnDefinitions="Auto,200">
                                 <TextBlock Text="Owner" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource UiTextBrush}"/>
-                                <TextBox Grid.Column="1" Text="{Binding Owner}" Watermark="no owner"/>
+                                <TextBox Grid.Column="1" Text="{Binding Owner}" PlaceholderText="no owner"/>
                             </Grid>
                             <TextBlock Classes="help" Text="{Binding OwnerHelp}"/>
 
@@ -179,7 +179,7 @@
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <TextBox Grid.Column="1" Text="{Binding FriendToAddRights}" Margin="8,0" Watermark="RWA"
+                                <TextBox Grid.Column="1" Text="{Binding FriendToAddRights}" Margin="8,0" PlaceholderText="RWA"
                                          ToolTip.Tip="The letters this friend may have: R W A C D. Empty means RWA."/>
                                 <Button Grid.Column="2"  Content="Add" Command="{Binding AddFriendCommand}"/>
                             </Grid>
