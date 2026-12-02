@@ -5,18 +5,17 @@
 // RetroFS -- Accessing yesterday's data with today's standards
 //
 
-using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RetroAdmin.Desktop.Services.ServerControl;
 using RetroAdmin.Desktop.Themes;
-using RetroFrame.Avalonia.Themes;
+using RetroServer.Service;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
-/// RetroAdmin's own settings, the page the gear opens: which server it is connected to, the theme, the MCP server,
-/// and the remembered window place.
+/// RetroAdmin's own settings, the page the gear opens: the theme (drawn by RetroFrame's settings page), which server it
+/// is connected to, the MCP server, the remembered window place, and about this build.
 /// </summary>
 /// <remarks>
 /// Ronny, 2026-12-02: the gear opens RetroAdmin's own settings; the server's settings are on the module pages and the
@@ -26,9 +25,6 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// </remarks>
 public sealed partial class AdminSettingsViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    private ThemeDefinition? _theme;
-
     [ObservableProperty]
     private string _message = string.Empty;
 
@@ -46,15 +42,6 @@ public sealed partial class AdminSettingsViewModel : ViewModelBase
         Connection = connection.Lifecycle.Description;
         SettingsFile = ServerConnectionSettings.GetSettingsPath();
         McpStatus = mcpStatus;
-        List<ThemeDefinition> themes = new List<ThemeDefinition>();
-        for (int i = 0; i < ThemeManager.Instance.Themes.Count; i++)
-        {
-            themes.Add(ThemeManager.Instance.Themes[i]);
-            if (ThemeManager.Instance.Themes[i].Id == ThemeManager.Instance.ActiveThemeId)
-                _theme = ThemeManager.Instance.Themes[i];
-        }
-
-        Themes = themes;
     }
 
     /// <summary>
@@ -73,16 +60,9 @@ public sealed partial class AdminSettingsViewModel : ViewModelBase
     public string McpStatus { get; }
 
     /// <summary>
-    /// Gets every theme.
+    /// Gets which RetroAdmin this is: version, commit and build date, for the About section.
     /// </summary>
-    public IReadOnlyList<ThemeDefinition> Themes { get; }
-
-    // A theme applies at once and remembers itself.
-    partial void OnThemeChanged(ThemeDefinition? value)
-    {
-        if (value != null && value.Id != ThemeManager.Instance.ActiveThemeId)
-            ThemeManager.Instance.SetTheme(value.Id);
-    }
+    public string About { get; } = BuildIdentity.Describe("RetroAdmin");
 
     /// <summary>
     /// Forgets the main window's remembered size and place; the next start opens centred at the normal size.

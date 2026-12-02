@@ -8,6 +8,7 @@
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
+using Avalonia.VisualTree;
 using Avalonia.Threading;
 using ModelContextProtocol.Protocol;
 using RetroAdmin.Desktop.Services.Mcp;
@@ -100,6 +101,22 @@ public class WindowCommandsTests
         {
             shell.OpenSettingsCommand.Execute(null);
             Assert.That(shell.CurrentView, Is.InstanceOf<AdminSettingsViewModel>());
+
+            // The shared settings page: About is the last section and says which build this is.
+            Dispatcher.UIThread.RunJobs();
+            SettingsTab? tab = window.FindDescendantOfType<SettingsTab>();
+            Assert.That(tab, Is.Not.Null);
+            Assert.That(tab!.Sections.Count, Is.EqualTo(2), "Connection and Window");
+            tab.SelectedSection = SettingsTab.AboutTitle;
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(tab.About, Does.Contain(RetroServer.Service.BuildIdentity.Version));
+            tab.SelectedSection = "Connection";
+            Dispatcher.UIThread.RunJobs();
+            List<Avalonia.Visual> all = new List<Avalonia.Visual>(tab.GetVisualDescendants());
+            bool shown = false;
+            for (int i = 0; i < all.Count; i++)
+                shown |= all[i] is SelectableTextBlock text && text.Text == connection.Lifecycle.Description;
+            Assert.That(shown, Is.True, "The section's bindings work");
         }
         finally
         {
