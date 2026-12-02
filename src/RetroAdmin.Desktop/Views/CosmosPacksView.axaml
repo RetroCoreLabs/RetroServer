@@ -86,7 +86,8 @@
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <Button Classes="danger" Content="Yes, remove it"
                                                 Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).RemoveCommand}"/>
-                                        <Button Content="Keep it" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).CancelRemoveCommand}"/>
+                                        <!-- Esc keeps the pack; Enter is not bound here, so a stray Enter never removes one. -->
+                                        <Button Content="Keep it" IsCancel="True" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext).CancelRemoveCommand}"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
