@@ -365,7 +365,8 @@ public class PageScreenTests
         first.Close();
 
         Window window = Open(page, height);
-        WriteableBitmap? frame = window.CaptureRenderedFrame();
+        // Released once saved: each picture holds native memory, and one per page per theme (22 themes) ran out.
+        using WriteableBitmap? frame = window.CaptureRenderedFrame();
         Assert.That(frame, Is.Not.Null, name + ": nothing was drawn");
         frame!.Save(Path.Combine(ScreensFolder(), name + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         window.Close();

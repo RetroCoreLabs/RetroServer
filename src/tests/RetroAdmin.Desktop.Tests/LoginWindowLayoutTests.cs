@@ -72,7 +72,8 @@ public class LoginWindowLayoutTests
                         Point buttonBottom = main.TranslatePoint(new Point(0, main.Bounds.Height), window)!.Value;
                         Assert.That(buttonBottom.Y, Is.LessThanOrEqualTo(window.ClientSize.Height), name + ": button cut off");
 
-                        WriteableBitmap? frame = window.CaptureRenderedFrame();
+                        // Released once saved: each picture holds native memory, and one per page per theme (22 themes) ran out.
+                        using WriteableBitmap? frame = window.CaptureRenderedFrame();
                         Assert.That(frame, Is.Not.Null, name + ": nothing was drawn");
                         frame!.Save(Path.Combine(PageScreenTests.ScreensFolder(), name + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                     }

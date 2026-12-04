@@ -54,6 +54,8 @@ public class MonitorChartTests
             {
                 Dispatcher.UIThread.RunJobs();
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                // The picture before is released: each one holds native memory.
+                frame?.Dispose();
                 frame = window.CaptureRenderedFrame();
                 lime = frame == null ? 0 : CountLime(frame);
                 await Task.Delay(50);
@@ -61,6 +63,7 @@ public class MonitorChartTests
 
             frame?.Save(Path.Combine(PageScreenTests.ScreensFolder(), "tnfs-monitor-with-data.png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             Assert.That(lime, Is.GreaterThanOrEqualTo(100), "Pixels of the lime line");
+            frame?.Dispose();
         }
         finally
         {

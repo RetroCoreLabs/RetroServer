@@ -77,7 +77,8 @@ public class MainWindowFrameTests
             {
                 ThemeManager.Instance.Apply(themes[i], persist: false);
                 Dispatcher.UIThread.RunJobs();
-                WriteableBitmap? frame = window.CaptureRenderedFrame();
+                // Released once saved: each picture holds native memory, and one per page per theme (22 themes) ran out.
+                using WriteableBitmap? frame = window.CaptureRenderedFrame();
                 Assert.That(frame, Is.Not.Null);
                 frame!.Save(Path.Combine(PageScreenTests.ScreensFolder(), "main-window-" + themes[i] + ".png"), global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             }
