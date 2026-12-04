@@ -106,7 +106,9 @@ public class WindowCommandsTests
             Dispatcher.UIThread.RunJobs();
             SettingsTab? tab = window.FindDescendantOfType<SettingsTab>();
             Assert.That(tab, Is.Not.Null);
-            Assert.That(tab!.Sections.Count, Is.EqualTo(2), "Connection and Window");
+            Assert.That(tab!.Sections.Count, Is.EqualTo(3), "Connection, Window and Storage");
+            Assert.That(tab.Sections[2].Title, Is.EqualTo("Storage"));
+            Assert.That(tab.Sections[2].Content, Is.InstanceOf<RetroFrame.Avalonia.Controls.StorageSettings>(), "The shared Storage page");
             tab.SelectedSection = SettingsTab.AboutTitle;
             Dispatcher.UIThread.RunJobs();
             Assert.That(tab.About, Does.Contain(RetroServer.Service.BuildIdentity.Version));

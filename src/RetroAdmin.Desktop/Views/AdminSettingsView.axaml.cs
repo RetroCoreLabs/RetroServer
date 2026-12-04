@@ -20,5 +20,13 @@ public partial class AdminSettingsView : UserControl
     public AdminSettingsView()
     {
         InitializeComponent();
+
+        // Storage (UI style guide section 17): RetroAdmin's folders, their sizes, and Move home folder. Made here, as
+        // the page needs the app's folders, which a XAML line cannot give.
+        Tab.Sections.Add(new RetroFrame.Avalonia.Controls.SettingsSection
+        {
+            Title = "Storage",
+            Content = new RetroFrame.Avalonia.Controls.StorageSettings(RetroAdmin.Desktop.Services.ServerControl.SettingsFolder.Folders),
+        });
     }
 }

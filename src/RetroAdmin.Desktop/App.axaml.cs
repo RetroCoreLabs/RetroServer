@@ -53,6 +53,42 @@ public partial class App : Application
     /// <inheritdoc/>
     public override void OnFrameworkInitializationCompleted()
     {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            && SettingsFolder.Folders.State == RetroFrame.Storage.HomeState.Missing)
+        {
+            // The home folder was moved to a place that is not there now (a drive unplugged). Nothing may be read from
+            // it until the user chooses (UI style guide section 17): the question is asked with the theme started
+            // without a saved choice, and the app goes on, or ends, when it is answered. The question is a window of its
+            // own, so the app must not end when it closes.
+            RetroFrame.Avalonia.Themes.ThemeManager.Instance.Initialize(this, null, null);
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+            _ = AskForHomeThenStartAsync(desktop);
+            base.OnFrameworkInitializationCompleted();
+            return;
+        }
+
+        Start();
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    // The missing home folder settled (found, chosen, or back to the default), then the normal start; Quit ends here.
+    private async System.Threading.Tasks.Task AskForHomeThenStartAsync(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        if (!await RetroFrame.Avalonia.Controls.HomeFolderCheck.ResolveMissingHomeAsync(SettingsFolder.Folders))
+        {
+            desktop.Shutdown();
+            return;
+        }
+
+        Start();
+        desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnLastWindowClose;
+    }
+
+    // The normal start, once the home folder is there: its folders, the theme with the saved choice, sign-in.
+    private void Start()
+    {
+        SettingsFolder.Folders.Create();
+
         // Register every theme's brush dictionary and apply the saved choice. This must run
         // BEFORE the first window is shown, or the window paints once with no brushes at all.
         // RetroFrame's theme manager, with this app's saved choice (ui-settings.json). The first run follows Windows.
@@ -83,7 +119,6 @@ public partial class App : Application
             };
         }
 
-        base.OnFrameworkInitializationCompleted();
     }
 
     // The sign-in window; signing in opens the main window. Used at start, and again to manage another server.

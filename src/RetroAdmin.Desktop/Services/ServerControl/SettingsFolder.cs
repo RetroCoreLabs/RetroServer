@@ -7,47 +7,59 @@
 
 using System;
 using System.IO;
+using RetroFrame.Storage;
 
 namespace RetroAdmin.Desktop.Services.ServerControl;
 
 /// <summary>
-/// Where RetroAdmin keeps its own settings files: %APPDATA%\RetroAdmin.
+/// Where RetroAdmin keeps its own settings files: the Settings folder in its home folder, %USERPROFILE%\RetroAdmin
+/// (UI style guide section 17, RetroFrame's AppFolders).
 /// </summary>
 /// <remarks>
-/// The program used to be called RetroServe and kept them in %APPDATA%\RetroServe. Renamed
-/// 2026-11-24. A file that exists only in the old folder is copied to the new one the first time it
-/// is asked for, so the saved server address and theme are kept; the old folder is left as it was.
+/// They used to be in %APPDATA%\RetroAdmin, and before 2026-11-24, when the program was called RetroServe, in
+/// %APPDATA%\RetroServe. A file that exists only in an old folder is copied to the new one the first time it is asked
+/// for, so the saved server address and theme are kept; the old folders are left as they were. When a file does not fit
+/// in the free space, the old one stays in use.
 /// </remarks>
 public static class SettingsFolder
 {
     /// <summary>The folder name under %APPDATA% before 2026-11-24.</summary>
     public const string OldName = "RetroServe";
 
-    /// <summary>The folder name under %APPDATA%.</summary>
+    /// <summary>The app's name: its home folder and its hidden local folder.</summary>
     public const string Name = "RetroAdmin";
 
-    /// <summary>The full path of one settings file, copied over from the old folder if only that has it.</summary>
+    /// <summary>Gets or sets the app's folders; set once at start, a test gives its own.</summary>
+    public static AppFolders Folders { get; set; } = AppFolders.For(Name);
+
+    /// <summary>The full path of one settings file, copied over from an old folder if only that has it.</summary>
     /// <param name="fileName">The file name, for example ui-settings.json.</param>
-    /// <returns>The path in %APPDATA%\RetroAdmin.</returns>
+    /// <returns>The path in the home folder's Settings folder, or the old one when the file did not fit.</returns>
     public static string PathOf(string fileName)
     {
-        return PathOf(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), fileName);
+        return PathOf(Folders, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), fileName);
     }
 
-    /// <summary>The same, under a given folder instead of %APPDATA% (for the tests).</summary>
-    /// <param name="appData">The folder that holds the RetroAdmin and RetroServe folders.</param>
+    /// <summary>The same, with given folders (for the tests).</summary>
+    /// <param name="folders">The app's folders; their old folder is %APPDATA%\RetroAdmin.</param>
+    /// <param name="appData">The folder that holds the RetroServe folder from before 2026-11-24.</param>
     /// <param name="fileName">The file name.</param>
-    /// <returns>The path in appData\RetroAdmin.</returns>
-    public static string PathOf(string appData, string fileName)
+    /// <returns>The path to read and write.</returns>
+    public static string PathOf(AppFolders folders, string appData, string fileName)
     {
-        string file = Path.Combine(appData, Name, fileName);
-        string old = Path.Combine(appData, OldName, fileName);
+        string file = Path.Combine(folders.Settings, fileName);
         try
         {
-            if (!File.Exists(file) && File.Exists(old))
+            if (File.Exists(file))
+                return file;
+            CopyResult copied = folders.CopyOld(fileName, folders.Settings);
+            if (copied.Outcome != CopyOutcome.NoOldFile)
+                return copied.UsePath;
+            string oldest = Path.Combine(appData, OldName, fileName);
+            if (File.Exists(oldest))
             {
-                Directory.CreateDirectory(Path.Combine(appData, Name));
-                File.Copy(old, file);
+                Directory.CreateDirectory(folders.Settings);
+                File.Copy(oldest, file);
             }
         }
         catch (IOException)

@@ -8,7 +8,7 @@
     <!-- RetroAdmin's own settings, opened by the gear (Ronny, 2026-12-02), on RetroFrame's settings page: Appearance
          first, About last. The theme applies at once (UI style guide: theme, zoom and text size do not wait for Save),
          so there is no Save button. -->
-    <rf:SettingsTab About="{Binding About}">
+    <rf:SettingsTab x:Name="Tab" About="{Binding About}">
         <rf:SettingsTab.Sections>
             <rf:SettingsSection Title="Connection">
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
