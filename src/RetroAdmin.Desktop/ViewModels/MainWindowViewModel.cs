@@ -296,6 +296,14 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         return "The sign-in window is open.";
     }
 
+    private static string SetTabStyle(string? value)
+    {
+        if (value != "twolines" && value != "card")
+            throw new ArgumentException("value is twolines or card.");
+        ThemeManager.Instance.SetTabLook(value == "card" ? RetroFrame.Avalonia.Controls.TabLook.Card : RetroFrame.Avalonia.Controls.TabLook.TwoLines);
+        return "The tabs are shown " + (value == "card" ? "as cards." : "with two lines.");
+    }
+
     private static string SetColouredIcons(string? value)
     {
         if (value != "on" && value != "off")
@@ -351,6 +359,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         commands.Add(new UiCommand("ui.error.dismiss", "Hides the red error strip, as its Dismiss button does.", null, null, _ => { DismissError(); return "Done."; }));
         commands.Add(new UiCommand("ui.theme.list", "Lists the themes and says which one is in use.", null, null, _ => ListThemes()));
         commands.Add(new UiCommand("ui.theme.set", "Changes the theme at once and remembers it, as the theme picker in the bottom row does.", "id", "a theme id from ui.theme.list", SetTheme));
+        commands.Add(new UiCommand("ui.tabs.style", "Shows the tabs with two lines (name and detail) or as cards (one line) at once and remembers it, as the Tab style choice in RetroAdmin Settings does.", "value", "twolines or card", SetTabStyle));
         commands.Add(new UiCommand("ui.icons.coloured", "Switches coloured icons on or off at once and remembers it, as the box in RetroAdmin Settings does.", "value", "on or off", SetColouredIcons));
         commands.Add(new UiCommand("ui.server.switch", "Closes this window and shows the sign-in window, to manage another server. What was typed on open pages and not saved is lost.", null, null, _ => SwitchServer()));
         return commands;

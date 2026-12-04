@@ -164,6 +164,42 @@ public class ModulePageTests
         }
     }
 
+    /// <summary>
+    /// The tab style command and the Tab style choice in RetroAdmin Settings change the same setting, and the page tabs
+    /// follow it.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task TabStyle_CommandAndChoiceAgree()
+    {
+        TabLook before = ThemeManager.Instance.TabLook;
+        await using ManagementConnection connection = Offline();
+        using MainWindowViewModel shell = new MainWindowViewModel(connection);
+        MainWindow window = new MainWindow { DataContext = shell };
+        window.Show();
+        try
+        {
+            shell.NavigateCommand.Execute("AdminSettings");
+            Dispatcher.UIThread.RunJobs();
+            Button? card = Find<Button>(window, b => b.Name == "TabLookCard");
+            PageTabs? tabs = Find<PageTabs>(window, _ => true);
+            Assert.That(card, Is.Not.Null);
+            Assert.That(tabs, Is.Not.Null);
+            shell.Commands.Run("ui.tabs.style", "card");
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(card!.Classes.Contains("chosen"), Is.True, "The choice shows the command's style");
+            Assert.That(tabs!.Look, Is.EqualTo(TabLook.Card), "The tabs follow");
+            shell.Commands.Run("ui.tabs.style", "twolines");
+            Dispatcher.UIThread.RunJobs();
+            Assert.That(card.Classes.Contains("chosen"), Is.False);
+            Assert.That(tabs.Look, Is.EqualTo(TabLook.TwoLines));
+        }
+        finally
+        {
+            ThemeManager.Instance.SetTabLook(before);
+            window.Close();
+        }
+    }
+
     private delegate bool Wanted<T>(T control);
 
     private static T? Find<T>(Window window, Wanted<T> wanted)
