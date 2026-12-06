@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase 1, first todo - the restart test over HDLC: restart our node on an HDLC line to D100 and read `LIST-SYSTEMS`, to see whether D100 starts counting from 0 again as it does on Ethernet. That needs D100 running; until then the next item that needs no machine is Phase 14, the load and memory tests.
+**Next:** Phase 1 - Ronny decides whether the restart announcement on HDLC becomes the default (measured 2026-12-06, see below); meanwhile Phase 14, the load and memory tests.
 
 ## Goal
 
@@ -78,12 +78,11 @@ Rules that hold everywhere:
 Measured 2026-11-21 (capture RetroIO `src/DOC/captures/2026-11-21-xmsg-restart-d102-over-ethernet-hub.pcap`):
 a restarting SINTRAN closes its Ethernet connection (`60` / `7F`), opens a new one (`0F` / `1F`) and sends the
 XMSG INIT first; the other machine then counts from 0. Our node now does the same, and D100 accepted it.
-- [ ] Restart test over HDLC with RetroServer's own node. Measured 2026-12-06 with the COSMOS file source (its own
-      node, empty state, 3 runs): over HDLC it sends the XMSG restart announcement, starts at Flags1 0x0000, and
-      D100 ACKed every message. RetroServer's node sends NO announcement on HDLC (harmful against D100 on
-      2026-08-04, `XmsgNodeService` remarks); the two measurements disagree, so run the node both ways on D100.
-- [ ] Live check of RetroServer's own node: it now reopens and sends the INIT at every start (`XmsgNodeService`,
-      built and unit tested 2026-11-22, not yet run against D100; RetroServer must be restarted for it).
+- [ ] Make the restart announcement on HDLC the default, or not (queued for Ronny). Measured 2026-12-06 on D100
+      with RetroServer's node (RetroIO f26d5c0, switch `HdlcAnnounceRestart`), empty state each time: WITHOUT the
+      announcement, after an earlier run, D100 carried on at Flags1 0x0019, the node answered at 0x0000 and the copy
+      ended "NO ANSWER FROM REMOTE SYSTEM"; WITH it, 2 of 2 runs, D100 counted from 0 and the whole 12,690-byte copy
+      arrived with no error. The 2026-08-04 harm was not seen.
 - [ ] Then: drop the message-number file if HDLC needs none either, else keep it under
       `<data>/xmsg/peers/<machine>/`. The link header number and the sync list are kept in any case.
 - [ ] After our restart D100 reuses its old file-access connection and the listing hangs (RetroIO `src/BUGS.md`,
