@@ -2,17 +2,6 @@
 
 **Next:** answer these when the loop stops. Each item says what waits on it. Items are deleted once answered.
 
-## 2. HDLC listener and the firewall
-
-The node's HDLC listener (`tcp_server`) only listens on 127.0.0.1. Should the RetroIO firewall rules also cover it, so
-it can later listen on other addresses? Waits on it: the Phase 5 firewall item in PLAN-XMSG-X25.md.
-
-## 3. The old link keys `XmsgNode:Link` and `XmsgNode:HdlcMode`
-
-The loader still reads these two old keys and turns them into the three link switches (`ApplyOldLinkChoice`).
-The memory note says RetroIO is unreleased and needs no backward-compatible paths. They are not in `--help`.
-Remove them, or keep them? Nothing waits on it.
-
 ## 4. Files in the real data folder written during a test start
 
 While a test start of RetroServer was being checked on 2026-12-06 at about 11:12, the start was made with a wrong
