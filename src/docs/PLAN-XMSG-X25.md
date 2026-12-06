@@ -134,8 +134,6 @@ the UA to our SABM, the peer's window, services 69 and 75 on our own next Flags 
 
 - [ ] Live test with two emulated machines at once (D100 and D102), each on its own link, and a datagram relayed
       between them through RetroServer.
-- [ ] HDLC listener and the firewall: the listener only listens on 127.0.0.1 today; whether the RetroIO firewall rules
-      should cover it is not decided.
 - [ ] Node defects in RetroIO `src/BUGS.md` that wait on measurements: our own resends (a capture of a peer that never
       ACKs, run until D100 gives up), repeated requests (waits on the resends), a letter to a full name, XEPCL on port
       close.
