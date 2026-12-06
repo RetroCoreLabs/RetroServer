@@ -78,8 +78,10 @@ Rules that hold everywhere:
 Measured 2026-11-21 (capture RetroIO `src/DOC/captures/2026-11-21-xmsg-restart-d102-over-ethernet-hub.pcap`):
 a restarting SINTRAN closes its Ethernet connection (`60` / `7F`), opens a new one (`0F` / `1F`) and sends the
 XMSG INIT first; the other machine then counts from 0. Our node now does the same, and D100 accepted it.
-- [ ] Restart test over HDLC, where there is no such connection layer: does D100 reset? If not, capture a D102
-      XMSG restart on an HDLC line and read what SINTRAN sends.
+- [ ] Restart test over HDLC with RetroServer's own node. Measured 2026-12-06 with the COSMOS file source (its own
+      node, empty state, 3 runs): over HDLC it sends the XMSG restart announcement, starts at Flags1 0x0000, and
+      D100 ACKed every message. RetroServer's node sends NO announcement on HDLC (harmful against D100 on
+      2026-08-04, `XmsgNodeService` remarks); the two measurements disagree, so run the node both ways on D100.
 - [ ] Live check of RetroServer's own node: it now reopens and sends the INIT at every start (`XmsgNodeService`,
       built and unit tested 2026-11-22, not yet run against D100; RetroServer must be restarted for it).
 - [ ] Then: drop the message-number file if HDLC needs none either, else keep it under
