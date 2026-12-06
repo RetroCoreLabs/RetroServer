@@ -84,6 +84,24 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _hdlcPort = 10362;
 
+    /// <summary>
+    /// How many HDLC lines may call the node at once when it waits (tcp_server), 1 to 256; each line is one machine.
+    /// </summary>
+    [ObservableProperty]
+    private int _hdlcMaxLines = 16;
+
+    /// <summary>
+    /// How many seconds a line that called the node has to bring its link up before it is closed, 1 to 3600.
+    /// </summary>
+    [ObservableProperty]
+    private int _hdlcIdleSeconds = 60;
+
+    /// <summary>
+    /// Machines reached through a neighbour, as machine:neighbour pairs separated by commas (102:100). Empty for none.
+    /// </summary>
+    [ObservableProperty]
+    private string _reachedThrough = string.Empty;
+
     [ObservableProperty]
     private string _serialPort = string.Empty;
 
@@ -226,6 +244,9 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             HdlcTcpMode = HdlcTcpMode,
             HdlcHost = string.IsNullOrWhiteSpace(HdlcHost) ? null : HdlcHost.Trim(),
             HdlcPort = HdlcPort,
+            HdlcMaxLines = HdlcMaxLines,
+            HdlcIdleSeconds = HdlcIdleSeconds,
+            ReachedThrough = ReachedThrough.Trim(),
             // Empty removes the stored port name (the server's rule).
             SerialPort = SerialPort.Trim(),
             SerialSpeed = SerialSpeed,
@@ -284,6 +305,9 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         HdlcTcpMode = string.IsNullOrEmpty(s.HdlcTcpMode) ? "tcp_client" : s.HdlcTcpMode;
         HdlcHost = s.HdlcHost ?? "127.0.0.1";
         HdlcPort = s.HdlcPort == 0 ? 10362 : s.HdlcPort;
+        HdlcMaxLines = s.HdlcMaxLines == 0 ? 16 : s.HdlcMaxLines;
+        HdlcIdleSeconds = s.HdlcIdleSeconds == 0 ? 60 : s.HdlcIdleSeconds;
+        ReachedThrough = s.ReachedThrough ?? string.Empty;
         SerialPort = s.SerialPort ?? string.Empty;
         SerialSpeed = s.SerialSpeed == 0 ? 115200 : s.SerialSpeed;
         FrameLogEnabled = s.FrameLogEnabled ?? false;

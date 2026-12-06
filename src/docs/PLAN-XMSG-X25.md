@@ -124,17 +124,19 @@ Today `ChatServer` answers join, say, rename, leave, who, trunk hello and trunk 
 
 ### Phase 5 - many links on one node
 
-- [ ] `XmsgLinkTable`: N `XmsgNodeHost`s with one shared server set and one shared port / number allocator.
-- [ ] HDLC listener that keeps accepting (`TcpBridgeTransport.ListenAsync` takes one); limits, idle timeout, firewall.
-- [ ] Ethernet: a link per peer on one backend (`EthernetLink` binds one peer), and a receive queue so only the
-      pump thread touches node state (the receive thread runs server code today, read 2026-11-08).
-- [ ] A second live link claiming the same system number is refused and logged.
-- [ ] Routes from the topology plus the links that came up; direct and indirect shown with link state.
-- [ ] Relay between links (`DatagramRelay`); hub <-> HDLC relay changes hop byte 13 to 12 and the checksum,
-      keeps Flags1 and the destination.
-- [ ] Node rules from live work: link up on our SABM's UA; obey the peer's window (LAPB address byte); XROUT services 75 and 69 answered on our own next Flags1; connect letters to the target system.
-- [ ] Node defects dated 2026-11-10 in RetroIO `src/BUGS.md` (our own resends, name lookup, kernel
-      bridge, repeats).
+Built 2026-12-06 (RetroIO 57e7753): one node over a table of machines (`PeerLinkTable`), not N copies of the node as
+first written here; the node already keeps its sequence, sessions and ports per remote machine, so one node with one
+server set and one port allocator is what the item asked for. HDLC listener with limits, Ethernet link per station on
+one hub, `ReachedThrough`, relay between machines, `GET api/v1/XmsgNode/routes`. Rules already in the code: LAPB up on
+the UA to our SABM, the peer's window, services 69 and 75 on our own next Flags 1. Left:
+
+- [ ] Live test with two emulated machines at once (D100 and D102), each on its own link, and a datagram relayed
+      between them through RetroServer.
+- [ ] HDLC listener and the firewall: the listener only listens on 127.0.0.1 today; whether the RetroIO firewall rules
+      should cover it is not decided.
+- [ ] Node defects in RetroIO `src/BUGS.md` that wait on measurements: our own resends (a capture of a peer that never
+      ACKs, run until D100 gives up), repeated requests (waits on the resends), a letter to a full name, XEPCL on port
+      close.
 
 ### Phase 6 - COSMOS file server with per-user folders
 
@@ -152,6 +154,8 @@ Today `ChatServer` answers join, say, rename, leave, who, trunk hello and trunk 
 - [ ] Login with RetroServer users; menu `systems`, `connect <name|number> [server]`, `who`, `status`, `quit`;
       `^]` logs the remote session out and returns to the menu.
 - [ ] One `TadAskerSession` per console user with its own port; a test with several sessions on one link.
+- [ ] Connect letters go to the TARGET system (rule from live work): the asker takes its destination from the caller,
+      so the gateway must pass the machine named in `connect`, not the neighbour that relays.
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server
       statistics, who, route table; more commands through the toolkit.
 - [ ] Later: SSH console; an `ssh` command out of the SINTRAN terminal (own right; SSH.NET client, not checked).

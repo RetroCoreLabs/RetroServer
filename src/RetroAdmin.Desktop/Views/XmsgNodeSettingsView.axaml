@@ -28,12 +28,18 @@
                                       ToolTip.Tip="tcp_client: RetroServer connects to the emulator. tcp_server: RetroServer waits on 127.0.0.1 for it."/>
                             <TextBox Text="{Binding HdlcHost}" PlaceholderText="127.0.0.1" IsVisible="{Binding ShowsHdlcHost}" ToolTip.Tip="The host to connect to."/>
                             <TextBox Text="{Binding HdlcPort}" PlaceholderText="10362" ToolTip.Tip="The TCP port of the HDLC line."/>
+                            <StackPanel Spacing="4" IsVisible="{Binding !ShowsHdlcHost}">
+                                <TextBox Text="{Binding HdlcMaxLines}" PlaceholderText="16" ToolTip.Tip="How many machines may call at once, 1 to 256. Each line is one machine; a caller over the limit is closed at once."/>
+                                <TextBox Text="{Binding HdlcIdleSeconds}" PlaceholderText="60" ToolTip.Tip="Seconds a calling line has to bring its link up before it is closed, 1 to 3600."/>
+                            </StackPanel>
                         </StackPanel>
                         <CheckBox Content="HDLC line on a serial port" IsChecked="{Binding HdlcSerialEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
                         <StackPanel Spacing="4" Margin="24,0,0,0" IsVisible="{Binding HdlcSerialEnabled}">
                             <TextBox Text="{Binding SerialPort}" PlaceholderText="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
                             <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" ToolTip.Tip="Bits per second."/>
                         </StackPanel>
+                        <TextBox Text="{Binding ReachedThrough}" PlaceholderText="Machines reached through another, such as 102:100"
+                                 ToolTip.Tip="Machines that have no link of their own, as machine:neighbour pairs separated by commas. 102:100 means machine 102 is reached through machine 100, which passes the datagrams on. Empty for none."/>
                         <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     </StackPanel>
                     <TextBlock Grid.Row="3" Text="Program listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
