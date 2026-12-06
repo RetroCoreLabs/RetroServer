@@ -2,13 +2,6 @@
 
 **Next:** answer these when the loop stops. Each item says what waits on it. Items are deleted once answered.
 
-## 1. A RetroServer started on 2026-12-05 holds its Debug folder
-
-`dotnet run --no-build --project RetroServer.Service` has been running since 2026-12-05 11:26. Neither this session nor
-its agents started it. While it runs, a build cannot replace its DLLs, so the Debug folder now holds DLLs from two
-RetroIO package builds. The 10 RetroAdmin tests that start a real RetroServer from that folder then time out.
-Waits on it: a full green RetroAdmin test run for commit 2e3d93c. Choice: you close it, or you allow it to be stopped.
-
 ## 2. HDLC listener and the firewall
 
 The node's HDLC listener (`tcp_server`) only listens on 127.0.0.1. Should the RetroIO firewall rules also cover it, so
