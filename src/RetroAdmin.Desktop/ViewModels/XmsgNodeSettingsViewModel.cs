@@ -85,6 +85,30 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     private int _hdlcPort = 10362;
 
     /// <summary>
+    /// Whether the node tells an HDLC peer it has restarted, so the peer counts from 0 again (on by default).
+    /// </summary>
+    [ObservableProperty]
+    private bool _hdlcAnnounceRestart = true;
+
+    /// <summary>
+    /// The telnet port of the login console; 0 = no console.
+    /// </summary>
+    [ObservableProperty]
+    private int _consolePort;
+
+    /// <summary>
+    /// The address the login console listens on.
+    /// </summary>
+    [ObservableProperty]
+    private string _consoleBindAddress = "127.0.0.1";
+
+    /// <summary>
+    /// How many console users may be connected at once, 1 to 64.
+    /// </summary>
+    [ObservableProperty]
+    private int _consoleMaxUsers = 8;
+
+    /// <summary>
     /// How many HDLC lines may call the node at once when it waits (tcp_server), 1 to 256; each line is one machine.
     /// </summary>
     [ObservableProperty]
@@ -246,6 +270,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             HdlcPort = HdlcPort,
             HdlcMaxLines = HdlcMaxLines,
             HdlcIdleSeconds = HdlcIdleSeconds,
+            HdlcAnnounceRestart = HdlcAnnounceRestart,
             ReachedThrough = ReachedThrough.Trim(),
             // Empty removes the stored port name (the server's rule).
             SerialPort = SerialPort.Trim(),
@@ -256,6 +281,9 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             FrameLogFiles = FrameLogFiles,
             ProgramBindAddress = ProgramBindAddress,
             ProgramPort = ProgramPort,
+            ConsolePort = ConsolePort,
+            ConsoleBindAddress = ConsoleBindAddress.Trim(),
+            ConsoleMaxUsers = ConsoleMaxUsers,
             // The server's rule: null keeps the stored token, empty removes it.
             NewProgramToken = RemoveToken ? string.Empty : (NewToken.Length == 0 ? null : NewToken),
             ProgramLogMinimum = ProgramLogMinimum,
@@ -307,6 +335,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         HdlcPort = s.HdlcPort == 0 ? 10362 : s.HdlcPort;
         HdlcMaxLines = s.HdlcMaxLines == 0 ? 16 : s.HdlcMaxLines;
         HdlcIdleSeconds = s.HdlcIdleSeconds == 0 ? 60 : s.HdlcIdleSeconds;
+        HdlcAnnounceRestart = s.HdlcAnnounceRestart ?? true;
         ReachedThrough = s.ReachedThrough ?? string.Empty;
         SerialPort = s.SerialPort ?? string.Empty;
         SerialSpeed = s.SerialSpeed == 0 ? 115200 : s.SerialSpeed;
@@ -316,6 +345,9 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         FrameLogFiles = s.FrameLogFiles == 0 ? 3 : s.FrameLogFiles;
         ProgramBindAddress = s.ProgramBindAddress;
         ProgramPort = s.ProgramPort;
+        ConsolePort = s.ConsolePort ?? 0;
+        ConsoleBindAddress = string.IsNullOrEmpty(s.ConsoleBindAddress) ? "127.0.0.1" : s.ConsoleBindAddress;
+        ConsoleMaxUsers = s.ConsoleMaxUsers is int max && max > 0 ? max : 8;
         TokenState = s.ProgramTokenSet
             ? "A token is set: programs must give it to connect."
             : "No token is set: any program that can reach the port may connect.";

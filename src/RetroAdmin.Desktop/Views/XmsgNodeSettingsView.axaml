@@ -12,7 +12,7 @@
             <StackPanel Spacing="6">
                 <TextBlock Classes="section" Text="Settings (take effect when RetroServer restarts)"/>
                 <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
-                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
                     <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -38,6 +38,8 @@
                             <TextBox Text="{Binding SerialPort}" PlaceholderText="COM3" ToolTip.Tip="The serial port name. 8 data bits, no parity, 1 stop bit."/>
                             <ComboBox ItemsSource="{Binding SerialSpeeds}" SelectedItem="{Binding SerialSpeed}" ToolTip.Tip="Bits per second."/>
                         </StackPanel>
+                        <CheckBox Content="Tell an HDLC machine when this node has restarted" IsChecked="{Binding HdlcAnnounceRestart}" Foreground="{DynamicResource UiTextBrush}"
+                                  ToolTip.Tip="After a restart the node sends the restart message on each HDLC line, so the machine counts its messages from 0 again. On by default."/>
                         <TextBox Text="{Binding ReachedThrough}" PlaceholderText="Machines reached through another, such as 102:100"
                                  ToolTip.Tip="Machines that have no link of their own, as machine:neighbour pairs separated by commas. 102:100 means machine 102 is reached through machine 100, which passes the datagrams on. Empty for none."/>
                         <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -60,6 +62,15 @@
                     <!-- The COSMOS file server's settings (storage kind, place, mount, image folder) are on its own page since
                          2026-12-02 (Ronny: the file server is its own module). That page edits the same settings as this one. -->
                     <!-- Frame log: every frame on every link, one line each (RetroIO 7c07514). -->
+                    <TextBlock Grid.Row="16" Text="Console port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <TextBox Grid.Row="16" Grid.Column="1" Text="{Binding ConsolePort}" PlaceholderText="0 = no console" Margin="0,2"
+                             ToolTip.Tip="Telnet port of the login console, where a RetroServer user logs in and reaches the SINTRAN machines. 0 = no console."/>
+                    <TextBlock Grid.Row="17" Text="Console listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <TextBox Grid.Row="17" Grid.Column="1" Text="{Binding ConsoleBindAddress}" PlaceholderText="127.0.0.1" Margin="0,2"
+                             ToolTip.Tip="Where the console listens. 127.0.0.1 = this computer only."/>
+                    <TextBlock Grid.Row="18" Text="Console users at once" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <TextBox Grid.Row="18" Grid.Column="1" Text="{Binding ConsoleMaxUsers}" PlaceholderText="8" Margin="0,2"
+                             ToolTip.Tip="How many users may be on the console at once, 1 to 64."/>
                     <TextBlock Grid.Row="15" Text="Frame log" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="15" Grid.Column="1" Spacing="4" Margin="0,2">
                         <CheckBox Content="Write every frame to a log file" IsChecked="{Binding FrameLogEnabled}" Foreground="{DynamicResource UiTextBrush}"
