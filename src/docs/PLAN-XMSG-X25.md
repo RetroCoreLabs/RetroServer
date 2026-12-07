@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A: try the console's `connect` live on D100/D102 (needs a machine running); meanwhile connect letters to the TARGET system.
+**Next:** Phase A: try the console's `connect` live on D100/D102 (needs a machine running); it now opens the link to any machine on the route table first (RetroIO, after cf540ca).
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
@@ -13,7 +13,6 @@
       77df98d console command, c574476 gateway in the node; checked on a running node only for "cannot reach").
       Still to do: try it LIVE on D100 or D102 (no machine was running 2026-12-07 19:20); connect by NAME and the
       `[server]` part; the machine ending a session itself is not noticed by the asker yet.
-- [ ] Connect letters go to the TARGET system named in `connect`, not the neighbour that relays.
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
       who, route table.
 
