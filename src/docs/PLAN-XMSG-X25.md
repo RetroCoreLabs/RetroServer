@@ -1,6 +1,29 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase 1 - Ronny decides whether the restart announcement on HDLC becomes the default (measured 2026-12-06, see below); meanwhile Phase 14, the load and memory tests.
+**Next:** Order step 2, chat trunks with nd-lang in ndchat. Step 1 is checked (RetroIO af4e746: friend entry
+not needed, receive types and lengths match lane 2, five more send role bytes); left from it: WHEN the reachability
+request goes out on HDLC differs from lane 2 (RetroIO BUGS.md, Q group) - a lane-2 run for both restart cases is
+under way in the sintranx session; match it when it reports.
+
+**Order (Ronny, 2026-12-07, aligned with what sintranx needs).** The phases below keep their numbers; work them
+in this order:
+1. sintranx's link peer: RetroServer as an HDLC-over-TCP XMSG peer sintranx links to. Check link start-up and
+   reachability against nd-lang (new-planc) `docs/measurements/xmsg-remote-hdlc-2026-12-06.md` and
+   `xmsg-remote-hdlc-2-2026-12-06.md` (DEF-REMOTE, START-LINK, DEFINE-FRIEND-SYSTEM, XSDSY, SINTRAN's own
+   reachability request, letters to a held name). Answer sintranx's open point: does RetroServer check a friend
+   entry? Open from the role-byte work: which option bits make role bits 40h and 20h (a lane-2 probe was asked).
+2. Phase 4, chat trunks, server side only, with a step-by-step trunk setup guide. The C# chat moves to the ndchat
+   repository, owned by nd-lang (Ronny, 2026-12-05): done there with nd-lang; RetroServer hosts it. Chat clients
+   come later.
+3. Phase 5, many machines on one node (sintranx as a peer beside D100, three-way tests).
+4. Kernel matches real SINTRAN (Ronny, 2026-12-07): the random-number seed from the 20 ms clock cell, and the
+   magic-number hash XFRCV returns, (system shifted left 11) XOR low word. Source: sintranx
+   `docs-site/pages/xmsg/alignment.md`; read the carved code before changing.
+5. Phase 7, the console / connect-to gateway (TAD), as a second implementation for sintranx's TADADM and
+   CONNECT-TO (sintranx `src/docs/analysis-tadadm-connect-to.md`).
+6. Phase 11, protocols off by default; users and rights.
+7. Then the rest: Phases 1 (remaining), 2, 3, 6, 8, 9, 10, 12, 13, 14, 15. sintranx needs none of per-user
+   folders, TLS for the hub or X.25 routing.
 
 ## Goal
 
@@ -78,11 +101,6 @@ Rules that hold everywhere:
 Measured 2026-11-21 (capture RetroIO `src/DOC/captures/2026-11-21-xmsg-restart-d102-over-ethernet-hub.pcap`):
 a restarting SINTRAN closes its Ethernet connection (`60` / `7F`), opens a new one (`0F` / `1F`) and sends the
 XMSG INIT first; the other machine then counts from 0. Our node now does the same, and D100 accepted it.
-- [ ] Make the restart announcement on HDLC the default, or not (queued for Ronny). Measured 2026-12-06 on D100
-      with RetroServer's node (RetroIO f26d5c0, switch `HdlcAnnounceRestart`), empty state each time: WITHOUT the
-      announcement, after an earlier run, D100 carried on at Flags1 0x0019, the node answered at 0x0000 and the copy
-      ended "NO ANSWER FROM REMOTE SYSTEM"; WITH it, 2 of 2 runs, D100 counted from 0 and the whole 12,690-byte copy
-      arrived with no error. The 2026-08-04 harm was not seen.
 - [ ] Then: drop the message-number file if HDLC needs none either, else keep it under
       `<data>/xmsg/peers/<machine>/`. The link header number and the sync list are kept in any case.
 - [ ] After our restart D100 reuses its old file-access connection and the listing hangs (RetroIO `src/BUGS.md`,
