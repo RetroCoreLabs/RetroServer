@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A: the telnet listener in RetroIO (TadServer reads the connect request since RetroIO d043dc9).
+**Next:** Phase A: the console in RetroServer (log-in and menu) on RetroIO's `TelnetListener` (RetroIO 570cd8b).
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
@@ -9,7 +9,6 @@
 - [ ] When an asked-for TAD is in use, TADADM first checks its owner is still there and takes the TAD over if not
       (read by a helper session, NOT VALIDATED); our TadServer always refuses with code 5. Also: what TADADM sends
       for a request that is not a 7CORQ (bytes not known). Both need Ghidra - ask Ronny before opening it.
-- [ ] `RetroIO.Protocols.Telnet`: the telnet listener moved from RetroTerm (RetroIO must not depend on RetroTerm).
 - [ ] Console login with RetroServer users; menu `systems`, `connect <name|number> [server]`, `who`, `status`,
       `quit`; `^]` logs the remote session out and returns to the menu.
 - [ ] One `TadAskerSession` per console user with its own port; a test with several sessions on one link.
