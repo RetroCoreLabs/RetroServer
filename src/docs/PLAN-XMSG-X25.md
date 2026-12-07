@@ -18,7 +18,6 @@
 
 ### Phase B - protocols off by default; users, groups and rights (old Phase 11)
 
-- [ ] `RetroServerOptions.Enable*` are never set by the host (RetroIO BUGS.md).
 - [ ] `RetroUser`: XMSG rights (file server, gateway, sync, console) and X.25 call; groups carry rights.
 - [ ] Force the default admin password `retroadmin` to be changed.
 - [ ] REST and RetroAdmin pages for users, groups and rights.
