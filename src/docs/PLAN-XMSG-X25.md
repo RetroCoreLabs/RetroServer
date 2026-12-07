@@ -1,10 +1,12 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** step 2 (chat trunks) waits on Ronny's answer to nd-lang about moving the C# chat to ndchat; step 3's live
-test is written (RetroIO 6f634e2, D100 on HDLC + D102 on a hub the test runs on 5010) and waits until fewer sessions
-use D100 and D102 (Ronny, 2026-12-07); the relay test comes later. So: step 5, the TAD connect-to gateway. Also
-open: WHEN the reachability request goes out on HDLC (RetroIO BUGS.md, Q group) - match the lane-2 run sintranx is
-making when it reports.
+**Next:** step 5, the TAD connect-to gateway, is under way: what the real TADADM does with a connect request is
+read and documented (RetroIO b9318b3, 6460e64). Next in step 5: our TadServer reads the request (short form: any
+free TAD of the wanted terminal type; full form: one named TAD, only with the right password word), then the telnet
+console and its `connect` command. Waiting, not blocking: step 2 (chat trunks) on Ronny's answer to nd-lang about
+moving the C# chat to ndchat; step 3's live test (RetroIO 6f634e2) until fewer sessions use D100 and D102; WHEN the
+reachability request goes out on HDLC (RetroIO BUGS.md, Q group) on sintranx's lane-2 run. Where TADADM's expected
+password word comes from is not known yet.
 
 **Order (Ronny, 2026-12-07, aligned with what sintranx needs).** The phases below keep their numbers; work them
 in this order:
