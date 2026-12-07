@@ -43,8 +43,6 @@
       server answers to a request on a connection it does not know.
 - [ ] Drop the message-number file if HDLC needs none, else keep it under `<data>/xmsg/peers/<machine>/`.
 - [ ] Live check: RetroServer serving a folder to D100 (`@LIST-FILES`), then a TNFS server.
-- [ ] USER from each request -> `<root>/<USER>/`, name checks, no path escape; no folder = "no such user".
-- [ ] Password word checked against RetroServer users ("WRONG PASSWORD").
 
 ### Phase E - clear out xmsgrunner, toolkit, sync
 
