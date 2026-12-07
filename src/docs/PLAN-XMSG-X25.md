@@ -1,9 +1,10 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Order step 2, chat trunks with nd-lang in ndchat. Step 1 is checked (RetroIO af4e746: friend entry
-not needed, receive types and lengths match lane 2, five more send role bytes); left from it: WHEN the reachability
-request goes out on HDLC differs from lane 2 (RetroIO BUGS.md, Q group) - a lane-2 run for both restart cases is
-under way in the sintranx session; match it when it reports.
+**Next:** step 2 (chat trunks) waits on Ronny's answer to nd-lang about moving the C# chat to ndchat; step 3's live
+test is written (RetroIO 6f634e2, D100 on HDLC + D102 on a hub the test runs on 5010) and waits until fewer sessions
+use D100 and D102 (Ronny, 2026-12-07); the relay test comes later. So: step 5, the TAD connect-to gateway. Also
+open: WHEN the reachability request goes out on HDLC (RetroIO BUGS.md, Q group) - match the lane-2 run sintranx is
+making when it reports.
 
 **Order (Ronny, 2026-12-07, aligned with what sintranx needs).** The phases below keep their numbers; work them
 in this order:
@@ -16,9 +17,6 @@ in this order:
    repository, owned by nd-lang (Ronny, 2026-12-05): done there with nd-lang; RetroServer hosts it. Chat clients
    come later.
 3. Phase 5, many machines on one node (sintranx as a peer beside D100, three-way tests).
-4. Kernel matches real SINTRAN (Ronny, 2026-12-07): the random-number seed from the 20 ms clock cell, and the
-   magic-number hash XFRCV returns, (system shifted left 11) XOR low word. Source: sintranx
-   `docs-site/pages/xmsg/alignment.md`; read the carved code before changing.
 5. Phase 7, the console / connect-to gateway (TAD), as a second implementation for sintranx's TADADM and
    CONNECT-TO (sintranx `src/docs/analysis-tadadm-connect-to.md`).
 6. Phase 11, protocols off by default; users and rights.
