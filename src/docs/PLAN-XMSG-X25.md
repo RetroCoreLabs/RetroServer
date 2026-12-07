@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A: the console's `connect`: one `TadAskerSession` per console user on the node, its own port, frames through the node's pump.
+**Next:** Phase A: try the console's `connect` live on D100/D102 (needs a machine running); meanwhile connect letters to the TARGET system and several sessions on one link.
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
@@ -9,21 +9,10 @@
 - [ ] When an asked-for TAD is in use, TADADM first checks its owner is still there and takes the TAD over if not
       (read by a helper session, NOT VALIDATED); our TadServer always refuses with code 5. Also: what TADADM sends
       for a request that is not a 7CORQ (bytes not known). Both need Ghidra - ask Ronny before opening it.
-- [ ] Console `connect <name|number> [server]`: today it says "not built yet". `^]` logs the remote session out and
-      returns to the menu. (Login, `systems`, `who`, `status`, `help`, `quit` are built: RetroIO 9790581, 494c3c0,
-      2b00ec7, d4476a6; RetroAdmin fields RetroServer 28fa6e2; checked live on port 2323 on 2026-12-07.)
-- [ ] Design found 2026-12-07 for `connect`: a gateway registered as one of the node's `ExtraServers` (an
-      `IXmsgServer`). It owns one asker per console user: `OwnsPort` claims the asker's port (drawn with
-      `AllocateSessionPort`), `Handle` gives the machine's frames to that asker, `DrainPending` sends what the console
-      queued (start, typed lines, hang-up) on the pump thread. THE ASKER MUST NOT NUMBER ITS OWN FRAMES:
-      `TadConnectClient.Assemble` keeps its own Flags 1 counter and the superseded seed model, while the node keeps
-      one counter per machine; two counters to one machine repeat numbers, and a machine drops a repeated number in
-      silence. So the asker's frames are built through the node's `IXmsgServerTransport.BuildDatagram`; where the
-      secure-ACK channel and counter: READ 2026-12-07 - the node itself acknowledges every datagram to a port a
-      server owns (`ClientPortOwner` remarks in RetroIO Hosting, measured on D100 2026-11-29), so inside the node
-      the asker sends NO acknowledgement of its own. Work: give `TadConnectClient` / `TadAskerSession` a way to
-      build frames through the transport and to leave the ACK out, keeping today's stand-alone form for its tests. `^]` (0x1D) must reach the console: `TelnetServerConnection` drops control
-      characters now.
+- [ ] Console `connect N` is BUILT (RetroIO 066ecf4 asker inside the node, bf0d09e gateway, 8856173 telnet Ctrl+],
+      77df98d console command, c574476 gateway in the node; checked on a running node only for "cannot reach").
+      Still to do: try it LIVE on D100 or D102 (no machine was running 2026-12-07 19:20); connect by NAME and the
+      `[server]` part; the machine ending a session itself is not noticed by the asker yet.
 - [ ] One `TadAskerSession` per console user with its own port; a test with several sessions on one link.
 - [ ] Connect letters go to the TARGET system named in `connect`, not the neighbour that relays.
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
