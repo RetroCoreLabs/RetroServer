@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A: the console in RetroServer (log-in and menu) on RetroIO's `TelnetListener` (RetroIO 570cd8b).
+**Next:** Phase A: the console's `connect`: one `TadAskerSession` per console user on the node, its own port, frames through the node's pump.
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
@@ -9,8 +9,9 @@
 - [ ] When an asked-for TAD is in use, TADADM first checks its owner is still there and takes the TAD over if not
       (read by a helper session, NOT VALIDATED); our TadServer always refuses with code 5. Also: what TADADM sends
       for a request that is not a 7CORQ (bytes not known). Both need Ghidra - ask Ronny before opening it.
-- [ ] Console login with RetroServer users; menu `systems`, `connect <name|number> [server]`, `who`, `status`,
-      `quit`; `^]` logs the remote session out and returns to the menu.
+- [ ] Console `connect <name|number> [server]`: today it says "not built yet". `^]` logs the remote session out and
+      returns to the menu. (Login, `systems`, `who`, `status`, `help`, `quit` are built: RetroIO 9790581, 494c3c0,
+      2b00ec7, d4476a6; RetroAdmin fields RetroServer 28fa6e2; checked live on port 2323 on 2026-12-07.)
 - [ ] One `TadAskerSession` per console user with its own port; a test with several sessions on one link.
 - [ ] Connect letters go to the TARGET system named in `connect`, not the neighbour that relays.
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
