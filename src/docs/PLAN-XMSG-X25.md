@@ -12,6 +12,16 @@
 - [ ] Console `connect <name|number> [server]`: today it says "not built yet". `^]` logs the remote session out and
       returns to the menu. (Login, `systems`, `who`, `status`, `help`, `quit` are built: RetroIO 9790581, 494c3c0,
       2b00ec7, d4476a6; RetroAdmin fields RetroServer 28fa6e2; checked live on port 2323 on 2026-12-07.)
+- [ ] Design found 2026-12-07 for `connect`: a gateway registered as one of the node's `ExtraServers` (an
+      `IXmsgServer`). It owns one asker per console user: `OwnsPort` claims the asker's port (drawn with
+      `AllocateSessionPort`), `Handle` gives the machine's frames to that asker, `DrainPending` sends what the console
+      queued (start, typed lines, hang-up) on the pump thread. THE ASKER MUST NOT NUMBER ITS OWN FRAMES:
+      `TadConnectClient.Assemble` keeps its own Flags 1 counter and the superseded seed model, while the node keeps
+      one counter per machine; two counters to one machine repeat numbers, and a machine drops a repeated number in
+      silence. So the asker's frames are built through the node's `IXmsgServerTransport.BuildDatagram`; where the
+      secure-ACK channel and counter then come from must be read before coding (they derive from the connect
+      letter's Flags 1 today). `^]` (0x1D) must reach the console: `TelnetServerConnection` drops control
+      characters now.
 - [ ] One `TadAskerSession` per console user with its own port; a test with several sessions on one link.
 - [ ] Connect letters go to the TARGET system named in `connect`, not the neighbour that relays.
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
