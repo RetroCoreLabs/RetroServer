@@ -19,8 +19,10 @@
       `TadConnectClient.Assemble` keeps its own Flags 1 counter and the superseded seed model, while the node keeps
       one counter per machine; two counters to one machine repeat numbers, and a machine drops a repeated number in
       silence. So the asker's frames are built through the node's `IXmsgServerTransport.BuildDatagram`; where the
-      secure-ACK channel and counter then come from must be read before coding (they derive from the connect
-      letter's Flags 1 today). `^]` (0x1D) must reach the console: `TelnetServerConnection` drops control
+      secure-ACK channel and counter: READ 2026-12-07 - the node itself acknowledges every datagram to a port a
+      server owns (`ClientPortOwner` remarks in RetroIO Hosting, measured on D100 2026-11-29), so inside the node
+      the asker sends NO acknowledgement of its own. Work: give `TadConnectClient` / `TadAskerSession` a way to
+      build frames through the transport and to leave the ACK out, keeping today's stand-alone form for its tests. `^]` (0x1D) must reach the console: `TelnetServerConnection` drops control
       characters now.
 - [ ] One `TadAskerSession` per console user with its own port; a test with several sessions on one link.
 - [ ] Connect letters go to the TARGET system named in `connect`, not the neighbour that relays.
