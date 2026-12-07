@@ -1,14 +1,14 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A, step 1: TadServer reads the connect request.
+**Next:** Phase A: the telnet listener in RetroIO (TadServer reads the connect request since RetroIO d043dc9).
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
 ### Phase A - connect-to gateway and the SINTRAN terminal (old Phase 7)
 
-- [ ] TadServer reads the connect request: short form = any free TAD of the wanted terminal type (or type FF);
-      full form (18 bytes) = the one named TAD, only if free and the password word matches. Find where TADADM's
-      expected password word comes from.
+- [ ] When an asked-for TAD is in use, TADADM first checks its owner is still there and takes the TAD over if not
+      (read by a helper session, NOT VALIDATED); our TadServer always refuses with code 5. Also: what TADADM sends
+      for a request that is not a 7CORQ (bytes not known). Both need Ghidra - ask Ronny before opening it.
 - [ ] `RetroIO.Protocols.Telnet`: the telnet listener moved from RetroTerm (RetroIO must not depend on RetroTerm).
 - [ ] Console login with RetroServer users; menu `systems`, `connect <name|number> [server]`, `who`, `status`,
       `quit`; `^]` logs the remote session out and returns to the menu.
