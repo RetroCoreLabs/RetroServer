@@ -19,8 +19,8 @@
 ### Phase B - protocols off by default; users, groups and rights (old Phase 11)
 
 - [ ] Rights are built (RetroIO a85d7cfe, 5eb13015; RetroAdmin 0ec0245, 7d9913a) and the console login checks its
-      right. Still to do: the XMSG file server checks its right (waits on Ronny: should it apply to packs with
-      security off, where any name gets in today?); sync and X.25 check theirs once they exist.
+      right, and the file server on secured packs (Ronny: open packs stay open). Still to do: sync and X.25 check
+      theirs once they exist.
 - [ ] One login for all protocols (XMSG file server, console, hub, dial-up PAP/CHAP, TNFS, Econet); per-protocol
       details in the user profile.
 - [ ] RetroAdmin's Telemetry page seen working live.
