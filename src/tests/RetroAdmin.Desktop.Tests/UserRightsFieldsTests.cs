@@ -39,6 +39,50 @@ public class UserRightsFieldsTests
     }
 
     /// <summary>
+    /// A group that grants the console right shows a ticked box in its row of the Groups table, and only that one.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task AGroupsGrants_ShowAsTicksInItsRow()
+    {
+        await using ManagementConnection connection = Offline();
+        UsersViewModel page = new UsersViewModel(connection);
+        page.Groups.Add(new GroupInfo { GroupId = "g1", GroupName = "ND", GrantsXmsgConsole = true });
+        Avalonia.Controls.Window window = new Avalonia.Controls.Window
+        {
+            Width = 1400,
+            Height = 2000,
+            Content = new RetroAdmin.Desktop.Views.UsersView { DataContext = page },
+        };
+        window.Show();
+        try
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            int ticked = 0;
+            int unticked = 0;
+            using (IEnumerator<Avalonia.Visual> e = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).GetEnumerator())
+            {
+                while (e.MoveNext())
+                {
+                    if (e.Current is Avalonia.Controls.CheckBox box && box.DataContext is GroupInfo)
+                    {
+                        if (box.IsChecked == true)
+                            ticked++;
+                        else
+                            unticked++;
+                    }
+                }
+            }
+
+            Assert.That(ticked, Is.EqualTo(1), "The console grant");
+            Assert.That(unticked, Is.EqualTo(3), "File server, sync and X.25 are not granted");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
     /// The choices are the three words the server takes, groups first.
     /// </summary>
     [Test]

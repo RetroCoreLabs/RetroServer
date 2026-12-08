@@ -294,6 +294,47 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Group Name" Binding="{Binding GroupName}" Width="*"/>
                         <DataGridTextColumn Header="Members" Binding="{Binding MemberCount}" Width="100"/>
+                        <!-- The rights a group grants (Ronny, 2026-12-08: a group only grants, never refuses). -->
+                        <DataGridTemplateColumn Header="File server" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="services:GroupInfo">
+                                    <CheckBox IsChecked="{Binding GrantsXmsgFileServer}" HorizontalAlignment="Center"
+                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Console" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="services:GroupInfo">
+                                    <CheckBox IsChecked="{Binding GrantsXmsgConsole}" HorizontalAlignment="Center"
+                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Sync" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="services:GroupInfo">
+                                    <CheckBox IsChecked="{Binding GrantsXmsgSync}" HorizontalAlignment="Center"
+                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="X.25" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="services:GroupInfo">
+                                    <CheckBox IsChecked="{Binding GrantsX25Call}" HorizontalAlignment="Center"
+                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTemplateColumn Header="Actions" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate x:DataType="services:GroupInfo">

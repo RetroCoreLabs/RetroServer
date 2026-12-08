@@ -396,7 +396,11 @@ public partial class UsersViewModel : ViewModelBase
                 {
                     GroupId = group.GroupId,
                     GroupName = group.GroupName,
-                    MemberCount = group.MemberCount
+                    MemberCount = group.MemberCount,
+                    GrantsXmsgFileServer = group.GrantsXmsgFileServer,
+                    GrantsXmsgConsole = group.GrantsXmsgConsole,
+                    GrantsXmsgSync = group.GrantsXmsgSync,
+                    GrantsX25Call = group.GrantsX25Call,
                 });
             }
 
@@ -677,6 +681,30 @@ public partial class UsersViewModel : ViewModelBase
         catch (Exception ex)
         {
             LogUi("Error", $"Error deleting group: {ex.Message}");
+        }
+    }
+
+    // A tick in a group's row saves that group's four grants at once (Ronny, 2026-12-08: groups only grant).
+    [RelayCommand]
+    private async Task SaveGroupRightsAsync(GroupInfo row)
+    {
+        try
+        {
+            ApiResponse<GroupDto>? saved = await _connection.Api.SetGroupRightsAsync(row.GroupId, new GroupRightsRequest
+            {
+                GrantsXmsgFileServer = row.GrantsXmsgFileServer,
+                GrantsXmsgConsole = row.GrantsXmsgConsole,
+                GrantsXmsgSync = row.GrantsXmsgSync,
+                GrantsX25Call = row.GrantsX25Call,
+            });
+            if (saved is not { Success: true })
+                LogUi("Warning", saved?.Error?.Message ?? "Could not save the group's rights.");
+            else
+                LogUi("Info", "Rights saved for group " + row.GroupName + ".");
+        }
+        catch (Exception ex)
+        {
+            LogUi("Error", $"Error saving the group's rights: {ex.Message}");
         }
     }
 

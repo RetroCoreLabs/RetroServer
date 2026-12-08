@@ -164,6 +164,18 @@ public class GroupInfo : ConfirmableRow
 
     public int MemberCount { get; set; }
 
+    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    public bool GrantsXmsgFileServer { get; set; }
+
+    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    public bool GrantsXmsgConsole { get; set; }
+
+    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    public bool GrantsXmsgSync { get; set; }
+
+    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    public bool GrantsX25Call { get; set; }
+
 }
 
 /// <summary>
