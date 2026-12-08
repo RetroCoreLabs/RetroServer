@@ -18,8 +18,11 @@
 
 ### Phase B - protocols off by default; users, groups and rights (old Phase 11)
 
-- [ ] `RetroUser`: XMSG rights (file server, gateway, sync, console) and X.25 call; groups carry rights.
-- [ ] Force the default admin password `retroadmin` to be changed.
+- [ ] `RetroUser`: XMSG rights (file server, gateway, sync, console) and X.25 call; groups carry rights. Ronny
+      2026-12-08: new rights OFF until granted; a group can only GRANT (any group allows = allowed, the user's own
+      setting can still switch it off for that user); groups never deny.
+- [ ] Default admin password `retroadmin`: WARN ONLY (Ronny 2026-12-08) - red warning in the start-up log, the
+      banner and RetroAdmin until it is changed; nothing is blocked.
 - [ ] REST and RetroAdmin pages for users, groups and rights.
 - [ ] One login for all protocols (XMSG file server, console, hub, dial-up PAP/CHAP, TNFS, Econet); per-protocol
       details in the user profile.
