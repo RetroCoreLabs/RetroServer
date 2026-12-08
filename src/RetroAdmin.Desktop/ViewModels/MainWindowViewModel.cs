@@ -536,7 +536,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         string text = "SECURITY: " + string.Join(" and ", names)
             + (names.Length == 1 ? " still has" : " still have")
-            + " the default password retroadmin. Anyone who can reach this server can log in as an administrator. Change it.";
+            + " the default password retroadmin. Anyone who can reach this server can log in as an administrator. Change it on the Users and Groups page.";
         Dispatcher.UIThread.Post(() => ShowServerWarning(text));
     }
 
