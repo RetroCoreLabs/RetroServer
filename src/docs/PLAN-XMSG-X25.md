@@ -18,10 +18,9 @@
 
 ### Phase B - protocols off by default; users, groups and rights (old Phase 11)
 
-- [ ] `RetroUser`: XMSG rights (file server, gateway, sync, console) and X.25 call; groups carry rights. Ronny
-      2026-12-08: new rights OFF until granted; a group can only GRANT (any group allows = allowed, the user's own
-      setting can still switch it off for that user); groups never deny.
-- [ ] REST and RetroAdmin pages for users, groups and rights.
+- [ ] Rights are built (RetroIO a85d7cfe, 5eb13015; RetroAdmin 0ec0245, 7d9913a) and the console login checks its
+      right. Still to do: the XMSG file server checks its right (waits on Ronny: should it apply to packs with
+      security off, where any name gets in today?); sync and X.25 check theirs once they exist.
 - [ ] One login for all protocols (XMSG file server, console, hub, dial-up PAP/CHAP, TNFS, Econet); per-protocol
       details in the user profile.
 - [ ] RetroAdmin's Telemetry page seen working live.
