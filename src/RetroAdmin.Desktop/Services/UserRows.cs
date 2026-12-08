@@ -98,6 +98,18 @@ public class UserInfo : ConfirmableRow
     /// <summary>Whether the user may dial in to the emulated ISP.</summary>
     public bool AllowDialUp { get; set; }
 
+    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    public string XmsgFileServer { get; set; } = "groups";
+
+    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    public string XmsgConsole { get; set; } = "groups";
+
+    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    public string XmsgSync { get; set; } = "groups";
+
+    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    public string X25Call { get; set; } = "groups";
+
     /// <summary>The fixed dial-up address, or empty for one from the pool.</summary>
     public string DialUpAddress { get; set; } = string.Empty;
 

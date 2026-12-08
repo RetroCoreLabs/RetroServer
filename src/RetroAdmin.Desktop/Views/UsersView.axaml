@@ -197,6 +197,31 @@
                                       Foreground="{DynamicResource UiTextBrush}"/>
                         </StackPanel>
 
+                        <!-- The user's own right settings (Ronny, 2026-12-08): groups = the user's groups decide (off when
+                             none grants it); allow and refuse decide for this user whatever the groups say. -->
+                        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+                            <TextBlock Grid.Row="0" Text="XMSG file server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" Name="EditXmsgFileServerChoice" Margin="0,2"
+                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                      SelectedItem="{Binding EditXmsgFileServer}"
+                                      ToolTip.Tip="Use RetroServer's file server from a SINTRAN machine. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                            <TextBlock Grid.Row="1" Text="XMSG console" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="1" Grid.Column="1" Name="EditXmsgConsoleChoice" Margin="0,2"
+                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                      SelectedItem="{Binding EditXmsgConsole}"
+                                      ToolTip.Tip="Log in to the XMSG node's console and connect to SINTRAN machines. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                            <TextBlock Grid.Row="2" Text="XMSG sync" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" Name="EditXmsgSyncChoice" Margin="0,2"
+                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                      SelectedItem="{Binding EditXmsgSync}"
+                                      ToolTip.Tip="Use file sync between RetroServer and SINTRAN machines. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                            <TextBlock Grid.Row="3" Text="X.25 calls" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="3" Grid.Column="1" Name="EditX25CallChoice" Margin="0,2"
+                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                      SelectedItem="{Binding EditX25Call}"
+                                      ToolTip.Tip="Make X.25 calls. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                        </Grid>
+
                         <!-- Econet file server limits (RetroIO c4144cd). -->
                         <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding EditAllowEconet}">
                             <TextBox Text="{Binding EditEconetFreeSpace}" Width="260"

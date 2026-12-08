@@ -79,6 +79,24 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private bool _editAllowDialUp;
 
+    /// <summary>
+    /// The choices for a user's own right setting (Ronny, 2026-12-08): groups lets the user's groups decide and is
+    /// off when none grants it; allow and refuse decide for this user whatever the groups say.
+    /// </summary>
+    public static string[] RightChoices { get; } = { "groups", "allow", "refuse" };
+
+    [ObservableProperty]
+    private string _editXmsgFileServer = "groups";
+
+    [ObservableProperty]
+    private string _editXmsgConsole = "groups";
+
+    [ObservableProperty]
+    private string _editXmsgSync = "groups";
+
+    [ObservableProperty]
+    private string _editX25Call = "groups";
+
     [ObservableProperty]
     private string _editDialUpAddress = string.Empty;
 
@@ -177,6 +195,10 @@ public partial class UsersViewModel : ViewModelBase
             EditAllowTnfs = true;
             EditAllowEconet = false;
             EditAllowDialUp = false;
+            EditXmsgFileServer = "groups";
+            EditXmsgConsole = "groups";
+            EditXmsgSync = "groups";
+            EditX25Call = "groups";
             EditDialUpAddress = string.Empty;
             EditPassword = string.Empty;
             EditDisplayName = string.Empty;
@@ -201,6 +223,10 @@ public partial class UsersViewModel : ViewModelBase
             EditAllowTnfs = value.AllowTnfs;
             EditAllowEconet = value.AllowEconet;
             EditAllowDialUp = value.AllowDialUp;
+            EditXmsgFileServer = value.XmsgFileServer;
+            EditXmsgConsole = value.XmsgConsole;
+            EditXmsgSync = value.XmsgSync;
+            EditX25Call = value.X25Call;
             EditDialUpAddress = value.DialUpAddress;
             EditPassword = string.Empty;
             EditDisplayName = value.DisplayName;
@@ -464,6 +490,10 @@ public partial class UsersViewModel : ViewModelBase
                 AllowTnfs = EditAllowTnfs,
                 AllowEconet = EditAllowEconet,
                 AllowDialUp = EditAllowDialUp,
+                XmsgFileServer = EditXmsgFileServer,
+                XmsgConsole = EditXmsgConsole,
+                XmsgSync = EditXmsgSync,
+                X25Call = EditX25Call,
                 // Empty clears a fixed address: the pool is used again.
                 DialUpAddress = EditDialUpAddress.Trim(),
                 DisplayName = EditDisplayName,
@@ -732,6 +762,10 @@ public partial class UsersViewModel : ViewModelBase
             TnfsPasswordSet = user.TnfsPasswordSet,
             TnfsAllowedAddresses = user.TnfsAllowedAddresses,
             AllowDialUp = user.AllowDialUp,
+            XmsgFileServer = user.XmsgFileServer,
+            XmsgConsole = user.XmsgConsole,
+            XmsgSync = user.XmsgSync,
+            X25Call = user.X25Call,
             DialUpAddress = user.DialUpAddress ?? string.Empty,
             LastLoginDialUpAt = user.LastLoginDialUpAt,
             LastLoginAt = user.LastLoginAt,
