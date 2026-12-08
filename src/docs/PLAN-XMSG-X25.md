@@ -21,8 +21,9 @@
 - [ ] `RetroUser`: XMSG rights (file server, gateway, sync, console) and X.25 call; groups carry rights. Ronny
       2026-12-08: new rights OFF until granted; a group can only GRANT (any group allows = allowed, the user's own
       setting can still switch it off for that user); groups never deny.
-- [ ] Default admin password `retroadmin`: WARN ONLY (Ronny 2026-12-08) - red warning in the start-up log, the
-      banner and RetroAdmin until it is changed; nothing is blocked.
+- [ ] RetroAdmin's Users page sets a NEW user's password and any user's TNFS password, but no field to change an
+      existing user's main password was found (read UsersView.axaml 2026-12-08; NOT VALIDATED that no other page
+      has it). The default-password warning (RetroIO bc1ef767, RetroServer 537c0a9) can only say "change it".
 - [ ] REST and RetroAdmin pages for users, groups and rights.
 - [ ] One login for all protocols (XMSG file server, console, hub, dial-up PAP/CHAP, TNFS, Econet); per-protocol
       details in the user profile.
