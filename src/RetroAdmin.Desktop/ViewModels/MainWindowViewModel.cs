@@ -30,6 +30,9 @@ namespace RetroAdmin.Desktop.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
     private readonly ManagementConnection _connection;
+
+    // A warning about the whole server (the default password), shown again on every page until dismissed.
+    private string _serverWarning = string.Empty;
     private LogsViewModel? _logsViewModel;
 
     // The live connection this window follows; switching server replaces the connection's own.
@@ -490,7 +493,52 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// Hides the red error strip.
     /// </summary>
     [RelayCommand]
-    private void DismissError() => PageError = string.Empty;
+    private void DismissError()
+    {
+        // Dismissing also hides the server warning until the next sign-in: the user has read it.
+        _serverWarning = string.Empty;
+        PageError = string.Empty;
+    }
+
+    /// <summary>
+    /// Shows a warning about the whole server in the red strip. Unlike a page error it comes back on every page until
+    /// it is dismissed.
+    /// </summary>
+    /// <param name="text">
+    /// The warning.
+    /// </param>
+    public void ShowServerWarning(string text)
+    {
+        _serverWarning = text ?? string.Empty;
+        if (PageError.Length == 0)
+        {
+            PageError = _serverWarning;
+        }
+    }
+
+    /// <summary>
+    /// Asks the server whether a built-in account still has the public default password, and warns if so.
+    /// </summary>
+    /// <remarks>
+    /// Ronny, 2026-12-08: warn only, nothing is blocked. A server too old to answer, or a failed call, shows nothing.
+    /// </remarks>
+    /// <returns>
+    /// A task that completes when the answer is in.
+    /// </returns>
+    public async Task CheckDefaultPasswordAsync()
+    {
+        ApiResponse<string[]>? answer = await _connection.Api.GetDefaultPasswordAccountsAsync().ConfigureAwait(false);
+        string[]? names = answer?.Data;
+        if (names == null || names.Length == 0)
+        {
+            return;
+        }
+
+        string text = "SECURITY: " + string.Join(" and ", names)
+            + (names.Length == 1 ? " still has" : " still have")
+            + " the default password retroadmin. Anyone who can reach this server can log in as an administrator. Change it.";
+        Dispatcher.UIThread.Post(() => ShowServerWarning(text));
+    }
 
     /// <summary>
     /// Shows only the pages of the modules now on, and closes the tabs of any switched off. Called when the Modules
@@ -686,8 +734,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// </param>
     public void PageShown(string? key)
     {
-        // An error belongs to the page it happened on.
-        PageError = string.Empty;
+        // An error belongs to the page it happened on; a warning about the whole server stays.
+        PageError = _serverWarning;
         CurrentTab = key ?? string.Empty;
         object? page = key != null && _openPages.TryGetValue(key, out object? found) ? found : null;
         ModulePageViewModel? module = page as ModulePageViewModel;

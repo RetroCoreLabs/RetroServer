@@ -148,6 +148,16 @@ public class Program
             }
 
             ConsoleBox.LabelValue("  Swagger UI:        ", managementUrls[^1] + "/swagger");
+
+            // Warn, never block (Ronny, 2026-12-08): a built-in account that still takes the public
+            // default password is named here for as long as it does.
+            string[] open = await RetroIdpBootstrap.AccountsWithDefaultPasswordAsync(
+                app.Services.GetRequiredService<RetroIO.Identity.IRetroIDP>());
+            for (int i = 0; i < open.Length; i++)
+            {
+                ConsoleBox.LabelValue("  WARNING:           ", open[i] + " still has the default password");
+            }
+
             ConsoleBox.Bottom();
         }
 

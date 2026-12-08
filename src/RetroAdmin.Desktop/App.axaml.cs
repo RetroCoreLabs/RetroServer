@@ -131,6 +131,9 @@ public partial class App : Application
             MainWindowViewModel viewModel = new MainWindowViewModel(connection);
             MainWindow shell = new MainWindow { DataContext = viewModel };
 
+            // Warn in the red strip when a built-in account still has the default password (warn only).
+            _ = viewModel.CheckDefaultPasswordAsync();
+
             // Opens with its last size, place and monitor (UI style guide). Here, not in the window, so the
             // tests that build a main window never write the user's settings file.
             Themes.UiSettings.Instance.MainWindow ??= new RetroFrame.Avalonia.Controls.WindowPlacement();

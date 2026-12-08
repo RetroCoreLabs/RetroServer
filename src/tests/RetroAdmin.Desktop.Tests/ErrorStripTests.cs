@@ -72,6 +72,33 @@ public class ErrorStripTests
         Assert.That(shell.HasPageError, Is.False);
     }
 
+    /// <summary>
+    /// A warning about the whole server (the default password, warn only - Ronny 2026-12-08) stays on every page and
+    /// goes only when dismissed; a page error shown over it gives way to it again on the next page.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task ServerWarning_StaysOnEveryPage_UntilDismissed()
+    {
+        await using ManagementConnection connection = Offline();
+        MainWindowViewModel shell = new MainWindowViewModel(connection);
+        shell.ShowServerWarning("SECURITY: admin still has the default password retroadmin.");
+        Assert.That(shell.PageError, Does.StartWith("SECURITY"));
+
+        shell.NavigateCommand.Execute("Logs");
+        Assert.That(shell.PageError, Does.StartWith("SECURITY"), "Moving to another page keeps the server warning");
+
+        connection.RaiseError("Could not read the logs.");
+        Dispatcher.UIThread.RunJobs();
+        Assert.That(shell.PageError, Is.EqualTo("Could not read the logs."));
+
+        shell.NavigateCommand.Execute("Firewall");
+        Assert.That(shell.PageError, Does.StartWith("SECURITY"), "The page error goes with its page; the warning comes back");
+
+        shell.DismissErrorCommand.Execute(null);
+        shell.NavigateCommand.Execute("Logs");
+        Assert.That(shell.HasPageError, Is.False, "Dismissed: gone until the next sign-in");
+    }
+
     private static T Find<T>(Window window, string name)
         where T : Control
     {
