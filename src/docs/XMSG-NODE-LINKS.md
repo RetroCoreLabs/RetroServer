@@ -24,9 +24,12 @@ Entries are separated by commas. Each entry is one of:
 
 | Entry | What happens |
 |---|---|
-| `in MACHINE` | Machine number `MACHINE` dials in to the node's HDLC port (`HdlcPort`, on this computer only). |
+| `in MACHINE` | Machine number `MACHINE` dials in to the node's HDLC port (`HdlcPort` on `HdlcBindAddress`, `127.0.0.1` by default). |
+| `in MACHINE tls` | The same, inside TLS: the listener shows the node's certificate. |
 | `out MACHINE HOST:PORT` | The node dials out to `HOST:PORT`, where machine `MACHINE` waits. If the line closes, or the machine is not up yet, the node dials again every few seconds. |
 | `out MACHINE HOST:PORT plain` | The same. The last word is the link security; `plain` is the default. |
+| `out MACHINE HOST:PORT tls` | The same, inside TLS. The far end's certificate must be one this computer trusts, issued for `HOST`. |
+| `out MACHINE HOST:PORT tls:PIN` | The same, inside TLS, accepting exactly the certificate whose SHA-256 thumbprint is `PIN` (64 hex digits). For a self-signed certificate. |
 
 Rules:
 
@@ -40,16 +43,24 @@ Rules:
 
 ### Link security
 
-Only `plain` is built: the HDLC bytes go over ordinary TCP, the way an emulator's HDLC line bridge sends them
-(nd100x `--hdlc`). The words `tls`, `ssh` and `telnet` are refused by name, because nothing carries an HDLC line over
-them yet. A setting that is accepted and then does nothing would look secure when it is not. What is planned:
-
-- TLS on the HDLC listener and the hub, with its own port and switch, off by default, and a login before the first
-  frame (`PLAN-XMSG-X25.md`, Phase F).
-- TLS on a dial-out line, and SSH or telnet as a carrier for a line, are not planned yet (listed in Phase F as open).
-
-Until then, the dial-in port listens on this computer only. To reach a machine on another computer, dial out to it
-over a network you trust.
+- `plain`: the HDLC bytes go over ordinary TCP, the way an emulator's HDLC line bridge sends them (nd100x
+  `--hdlc`). A plain listener listens on `127.0.0.1` only; the node does not start if `HdlcBindAddress` says
+  otherwise.
+- `tls`: the same bytes inside TLS. The listener needs `TlsCertificatePath` (a `.pfx` file with its key) and
+  `TlsCertificatePassword`; the node logs the certificate's SHA-256 thumbprint at start, which is the `PIN` a far
+  node gives. The dial-in lines all say `plain` or all say `tls`: one port speaks one way.
+- Another address for the listener (`HdlcBindAddress`, such as `0.0.0.0`) is taken only with `tls` and RetroServer
+  users. A line from another computer must log in with a RetroServer user that has the console right before its
+  first HDLC byte; a line from `127.0.0.1` need not. The exact bytes are in the RetroIO protocol reference ("HDLC
+  line login"). The node logs in on its own `tls` dial-out lines with `HdlcLoginUser` and `HdlcLoginPassword`, a
+  user on the far server.
+- `ssh` is refused by name: SSH as a carrier is a plan item (`PLAN-XMSG-X25.md`, Phase F, "SSH carrier for host
+  links"). `telnet` is refused and not planned. A setting that is accepted and then does nothing would look secure
+  when it is not.
+- An emulated ND machine (nd100x `--hdlc`) speaks plain TCP only; a TLS line is for a RetroServer, or another
+  program that speaks TLS, at the far end. NOT VERIFIED: two RetroServer nodes on one `tls` line to each other. The
+  tests run the node against stations that start the link themselves (they send the first SABM); the node waits for
+  the far end to start it, so two nodes may each wait for the other.
 
 ## Example: a relay
 
@@ -79,6 +90,29 @@ RetroServer --XmsgNode:Enabled=true --XmsgNode:SystemNumber=200 --XmsgNode:PeerS
 
 D100 and D101 point their HDLC line at this computer's port 10364. A datagram from D100 to D103 arrives on D100's
 line and is passed on over the line the node dialled to D103, with its hop count one lower.
+
+## Example: TLS to another computer
+
+RetroServer A (machine 200) lets machine 103 on another computer dial in over TLS. Its file:
+
+```json
+{
+  "Enabled": true,
+  "SystemNumber": 200,
+  "PeerSystemNumber": 103,
+  "EthernetEnabled": false,
+  "HdlcPort": 10364,
+  "HdlcBindAddress": "0.0.0.0",
+  "HdlcLinks": "in 103 tls",
+  "TlsCertificatePath": "certs/node.pfx",
+  "TlsCertificatePassword": "the-pfx-password"
+}
+```
+
+At start A logs `TLS certificate CN=..., SHA-256 3F2A...` - the 64 hex digits are its pin. The far side dials A with
+`out 200 a.example:10364 tls:3F2A...` (the whole thumbprint), and logs in with `HdlcLoginUser` /
+`HdlcLoginPassword`, a user on A with the console right. With a certificate from an authority the far computer
+trusts, `tls` without the pin is enough.
 
 `PeerSystemNumber` is still required. It names the machine the older single-line settings are for. With only the
 list in use, set it to one of the listed machines.

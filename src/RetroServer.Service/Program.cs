@@ -425,7 +425,13 @@ public class Program
         Console.WriteLine("  --XmsgNode:HdlcIdleSeconds=<n>              Seconds a caller has to bring its link up, 1-3600. (default 60)");
         Console.WriteLine("  --XmsgNode:HdlcLinks=<list>                 More HDLC lines over TCP, any number at once:");
         Console.WriteLine("                                              'in 100, out 103 10.0.0.5:10362' - 100 dials in to HdlcPort,");
-        Console.WriteLine("                                              we dial 103. Only plain TCP is built. (default none)");
+        Console.WriteLine("                                              we dial 103. End an entry with plain (default), tls, or");
+        Console.WriteLine("                                              tls:PIN (dial-out: the far certificate's SHA-256). (default none)");
+        Console.WriteLine("  --XmsgNode:HdlcBindAddress=<address>        Address the HDLC listener waits on; not 127.0.0.1 only with tls lines. (default 127.0.0.1)");
+        Console.WriteLine("  --XmsgNode:HdlcLoginUser=<name>             User this node logs in as on its tls dial-out lines. (default none)");
+        Console.WriteLine("  --XmsgNode:HdlcLoginPassword=<password>     That user's password.");
+        Console.WriteLine("  --XmsgNode:TlsCertificatePath=<file.pfx>    The node's TLS certificate with its key. (default none)");
+        Console.WriteLine("  --XmsgNode:TlsCertificatePassword=<password> The certificate file's password.");
         Console.WriteLine("  --XmsgNode:HdlcSerialEnabled=<true|false>   Use an HDLC line on a serial port. (default false)");
         Console.WriteLine("  --XmsgNode:SerialPort=<name>                Serial port, such as COM3 (8N1).");
         Console.WriteLine("  --XmsgNode:SerialSpeed=<bits per second>    9600 to 921600.              (default 115200)");
@@ -434,7 +440,8 @@ public class Program
         Console.WriteLine("  --XmsgNode:FrameLogPath=<file>              Where the frame log goes.");
         Console.WriteLine("  --XmsgNode:FrameLogMaxBytes=<n>             Size before the log starts a new file. (default 10485760)");
         Console.WriteLine("  --XmsgNode:FrameLogFiles=<n>                Old frame log files kept.    (default 3)");
-        Console.WriteLine("  --XmsgNode:ProgramBindAddress=<address>     Address programs connect to. (default 127.0.0.1)");
+        Console.WriteLine("  --XmsgNode:ProgramBindAddress=<address>     Address programs connect to; not 127.0.0.1 only with TLS. (default 127.0.0.1)");
+        Console.WriteLine("  --XmsgNode:ProgramTlsEnabled=<true|false>   TLS on the program port; programs on other computers log in. (default false)");
         Console.WriteLine("  --XmsgNode:ProgramPort=<port>               Port programs connect to.    (default 5011)");
         Console.WriteLine("  --XmsgNode:ProgramToken=<secret>            Secret programs must send.   (default none = insecure)");
         Console.WriteLine("  --XmsgNode:ProgramLogMinimum=<level>        Lowest program log level kept. (default Information)");

@@ -83,14 +83,18 @@
 
 ### Phase F - internet links and plug-ins
 
-- [ ] TLS on the hub and HDLC listeners (own port and switch, off by default).
-- [ ] Link security on the node's list of HDLC lines (`HdlcLinks`, RetroIO 2026-12-09; see `XMSG-NODE-LINKS.md`):
-      only `plain` is built; `tls`, `ssh` and `telnet` are refused by name. Not planned yet, ask Ronny: TLS on a
-      dial-out line (certificate checks for the far end), SSH as a carrier, telnet as a carrier.
-- [ ] RetroAdmin field for `HdlcLinks` on the XMSG node page: waits for the next RetroIO package (Ronny, 2026-12-09:
-      no package while other uncommitted work is in the RetroIO tree). `EverySettingHasAPageFieldTests` will fail
-      on that package until the field is added.
-- [ ] Login before joining the hub / before the first 7E on HDLC; clients in RetroCore, RetroIO, nd100x.
+- [ ] TLS on the Ethernet hub (own port and switch, off by default), and a login before joining it.
+- [ ] SSH carrier for host links: `ssh` as the link security of an `HdlcLinks` entry (Ronny, 2026-12-09: "do tls now
+      and add an option for ssh later"). Refused by name today, naming this item. Telnet as a carrier: not planned.
+- [ ] Two RetroServer nodes on one `tls` HDLC line to each other, measured: the node waits for the far end to send
+      the first SABM on both its dial-in and its dial-out lines, so two nodes may each wait for the other. NOT
+      VERIFIED either way; the RetroIO tests use stations that start the link.
+- [ ] RetroAdmin fields on the XMSG node page for `HdlcLinks`, `HdlcBindAddress`, `HdlcLoginUser`, the login
+      password, `TlsCertificatePath`, the certificate password and `ProgramTlsEnabled`: wait for the next RetroIO
+      package (Ronny, 2026-12-09: no package while other uncommitted work is in the RetroIO tree).
+      `EverySettingHasAPageFieldTests` will fail on that package until the fields are added.
+- [ ] Login clients for HDLC lines in RetroCore and nd100x (the bytes: RetroIO protocol reference, "HDLC line
+      login"), so an emulator on another computer can dial a TLS listener.
 - [ ] Plug-in servers over gRPC (one stream per program, chat as the first); find how long a SINTRAN client waits.
 - [ ] Later: SSH console; `ssh` out of the SINTRAN terminal.
 

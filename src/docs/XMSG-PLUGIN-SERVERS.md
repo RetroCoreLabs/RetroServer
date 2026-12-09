@@ -29,7 +29,8 @@ In `xmsgnode-config.json` in RetroServer's data folder (RetroAdmin's XMSG node p
 |---|---|---|
 | `Enabled` | Runs the node | `false` |
 | `SystemNumber`, `PeerSystemNumber` | RetroServer's own XMSG number, and the machine it talks to | none, both required |
-| `ProgramBindAddress`, `ProgramPort` | Where programs connect | `127.0.0.1`, `5011` |
+| `ProgramBindAddress`, `ProgramPort` | Where programs connect. Anything but `127.0.0.1` only with `ProgramTlsEnabled` and RetroServer users | `127.0.0.1`, `5011` |
+| `ProgramTlsEnabled` | TLS on the program port, with `TlsCertificatePath` / `TlsCertificatePassword` (a `.pfx` file). A program from another computer must then log in with a RetroServer user that has the console right (`Hello.user`, `Hello.password`; `PluginConnection.CreateChannel` + `ConnectAsync` with user and password in RetroIO). The node logs its certificate's SHA-256 thumbprint at start, for a program to pin | `false` |
 | `ProgramToken` | The secret every program must send; empty means any program that reaches the port may connect | empty |
 | `ProgramLogMinimum` | The lowest level of program log line kept | `Information` |
 
@@ -136,8 +137,11 @@ messages), RetroIO `src/BUGS.md` says so.
 ## Still open
 
 - **How long a SINTRAN client waits for an answer.** Not measured; it decides a sensible time limit for programs.
-- **Programs on another computer.** The port listens on this computer only by default and has no TLS. A program
-  elsewhere needs TLS and a login, the same rules as the hub over the internet (`PLAN-XMSG-X25.md`).
+- **Programs on another computer** (built in RetroIO, 2026-12-09, waits for the next RetroIO package): with
+  `ProgramTlsEnabled` and `ProgramBindAddress` such as `0.0.0.0`, a program connects over TLS and logs in with a
+  RetroServer user; one on this computer needs no login. Example program side:
+  `PluginConnection.CreateChannel("https://server.example:5011", pin)` then
+  `PluginConnection.ConnectAsync(channel, "sync", "1.0", token, user, password)`.
 - **Admin UI:** a page listing the connected programs, their names, seats, ports and counters.
 - **A program in a language other than C# and Python, run against RetroServer.** The commands for Go, Java and
   C++ in RetroIO's `other-languages.md` are each language's standard tools, not yet run against this contract.
