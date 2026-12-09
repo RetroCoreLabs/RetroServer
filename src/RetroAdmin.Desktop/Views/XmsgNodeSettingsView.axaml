@@ -63,6 +63,33 @@
                              ToolTip.Tip="The middle line of the banner a SINTRAN user sees on CONNECT-TO this node."/>
                     <!-- The COSMOS file server's settings (storage kind, place, mount, image folder) are on its own page since
                          2026-12-02 (Ronny: the file server is its own module). That page edits the same settings as this one. -->
+                    <!-- The list of HDLC lines over TCP and their security (RetroIO 4421a263, 92a62ce2). -->
+                    <TextBlock Grid.Row="10" Text="HDLC lines" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <StackPanel Grid.Row="10" Grid.Column="1" Spacing="4" Margin="0,2">
+                        <TextBox Text="{Binding HdlcLinks}" PlaceholderText="such as in 100, in 101, out 103 10.0.0.5:10362 tls"
+                                 ToolTip.Tip="HDLC lines over TCP, separated by commas: 'in MACHINE' (the machine dials in to this computer) or 'out MACHINE HOST:PORT' (the node dials out). An entry may end with plain, tls, or on a dial-out line tls:PIN (the SHA-256 thumbprint of the far certificate). Empty for none."/>
+                        <TextBox Text="{Binding HdlcBindAddress}" PlaceholderText="127.0.0.1"
+                                 ToolTip.Tip="The address the dial-in lines listen on. 127.0.0.1 = this computer only. Another address needs every dial-in line to say tls, a certificate, and RetroServer users."/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="11" Text="Dial-out login user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding HdlcLoginUser}" PlaceholderText="empty = no login" Margin="0,2"
+                             ToolTip.Tip="The user this node logs in as on its TLS dial-out lines: a user on the FAR server with the console right there."/>
+                    <TextBlock Grid.Row="12" Text="Dial-out login password" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <StackPanel Grid.Row="12" Grid.Column="1" Spacing="4" Margin="0,2">
+                        <TextBlock Text="{Binding HdlcLoginPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"/>
+                        <TextBox Text="{Binding NewHdlcLoginPasswordText}" PasswordChar="*" PlaceholderText="leave empty to keep the one set"/>
+                        <CheckBox Content="Remove the password" IsChecked="{Binding RemoveHdlcLoginPassword}" Foreground="{DynamicResource UiTextBrush}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="13" Text="TLS certificate" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                    <StackPanel Grid.Row="13" Grid.Column="1" Spacing="4" Margin="0,2">
+                        <TextBox Text="{Binding TlsCertificatePath}" PlaceholderText="a .pfx file; empty = none"
+                                 ToolTip.Tip="The node's certificate with its private key, shown to TLS dial-in lines and to programs when the program port speaks TLS. The node logs its SHA-256 thumbprint at start: the PIN for a self-signed one."/>
+                        <TextBlock Text="{Binding TlsCertificatePasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"/>
+                        <TextBox Text="{Binding NewTlsCertificatePasswordText}" PasswordChar="*" PlaceholderText="certificate password; leave empty to keep the one set"/>
+                        <CheckBox Content="Remove the certificate password" IsChecked="{Binding RemoveTlsCertificatePassword}" Foreground="{DynamicResource UiTextBrush}"/>
+                    </StackPanel>
+                    <CheckBox Grid.Row="14" Grid.Column="1" Content="Program port speaks TLS" IsChecked="{Binding ProgramTlsEnabled}" Foreground="{DynamicResource UiTextBrush}"
+                              ToolTip.Tip="Programs connect over TLS with the certificate above, also on this computer. Needed for a program listen address other than 127.0.0.1; a program on another computer must then log in with a RetroServer user that has the console right."/>
                     <!-- Frame log: every frame on every link, one line each (RetroIO 7c07514). -->
                     <TextBlock Grid.Row="16" Text="Console port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="16" Grid.Column="1" Text="{Binding ConsolePort}" PlaceholderText="0 = no console" Margin="0,2"

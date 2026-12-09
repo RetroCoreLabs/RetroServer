@@ -136,6 +136,61 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _remoteNames = string.Empty;
 
+    /// <summary>
+    /// The list of HDLC lines over TCP: "in MACHINE" (the machine dials in) and "out MACHINE HOST:PORT" (the node dials
+    /// out), separated by commas, each optionally ending with its link security (plain, tls, tls:PIN). Empty for none.
+    /// </summary>
+    [ObservableProperty]
+    private string _hdlcLinks = string.Empty;
+
+    /// <summary>
+    /// The address the HDLC listener of the dial-in lines listens on; 127.0.0.1 is this computer only.
+    /// </summary>
+    [ObservableProperty]
+    private string _hdlcBindAddress = "127.0.0.1";
+
+    /// <summary>
+    /// The user this node logs in as on its TLS dial-out lines (a user on the far server). Empty for no login.
+    /// </summary>
+    [ObservableProperty]
+    private string _hdlcLoginUser = string.Empty;
+
+    /// <summary>Says whether a password for the dial-out login is stored. The password itself is never sent back.</summary>
+    [ObservableProperty]
+    private string _hdlcLoginPasswordState = string.Empty;
+
+    /// <summary>A new password for the dial-out login typed in; left empty, the stored one is kept.</summary>
+    [ObservableProperty]
+    private string _newHdlcLoginPasswordText = string.Empty;
+
+    /// <summary>Ticked: the stored dial-out login password is removed on save.</summary>
+    [ObservableProperty]
+    private bool _removeHdlcLoginPassword;
+
+    /// <summary>
+    /// The node's TLS certificate with its private key (a .pfx file). Empty for none.
+    /// </summary>
+    [ObservableProperty]
+    private string _tlsCertificatePath = string.Empty;
+
+    /// <summary>Says whether a password for the certificate file is stored. The password itself is never sent back.</summary>
+    [ObservableProperty]
+    private string _tlsCertificatePasswordState = string.Empty;
+
+    /// <summary>A new password for the certificate file typed in; left empty, the stored one is kept.</summary>
+    [ObservableProperty]
+    private string _newTlsCertificatePasswordText = string.Empty;
+
+    /// <summary>Ticked: the stored certificate password is removed on save.</summary>
+    [ObservableProperty]
+    private bool _removeTlsCertificatePassword;
+
+    /// <summary>
+    /// Ticked: the port XMSG programs connect to speaks TLS with the certificate above.
+    /// </summary>
+    [ObservableProperty]
+    private bool _programTlsEnabled;
+
     [ObservableProperty]
     private string _serialPort = string.Empty;
 
@@ -283,6 +338,15 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             HdlcAnnounceRestart = HdlcAnnounceRestart,
             ReachedThrough = ReachedThrough.Trim(),
             RemoteNames = RemoteNames.Trim(),
+            HdlcLinks = HdlcLinks.Trim(),
+            HdlcBindAddress = HdlcBindAddress.Trim(),
+            // Empty removes the stored login user and the stored certificate path (the server's rule).
+            HdlcLoginUser = HdlcLoginUser.Trim(),
+            TlsCertificatePath = TlsCertificatePath.Trim(),
+            // The server's rule for both passwords: null keeps the stored one, empty removes it.
+            NewHdlcLoginPassword = RemoveHdlcLoginPassword ? string.Empty : (NewHdlcLoginPasswordText.Length == 0 ? null : NewHdlcLoginPasswordText),
+            NewTlsCertificatePassword = RemoveTlsCertificatePassword ? string.Empty : (NewTlsCertificatePasswordText.Length == 0 ? null : NewTlsCertificatePasswordText),
+            ProgramTlsEnabled = ProgramTlsEnabled,
             // Empty removes the stored port name (the server's rule).
             SerialPort = SerialPort.Trim(),
             SerialSpeed = SerialSpeed,
@@ -349,6 +413,17 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         HdlcAnnounceRestart = s.HdlcAnnounceRestart ?? true;
         ReachedThrough = s.ReachedThrough ?? string.Empty;
         RemoteNames = s.RemoteNames ?? string.Empty;
+        HdlcLinks = s.HdlcLinks ?? string.Empty;
+        HdlcBindAddress = string.IsNullOrEmpty(s.HdlcBindAddress) ? "127.0.0.1" : s.HdlcBindAddress;
+        HdlcLoginUser = s.HdlcLoginUser ?? string.Empty;
+        HdlcLoginPasswordState = s.HdlcLoginPasswordSet ? "A password is set." : "No password is set.";
+        NewHdlcLoginPasswordText = string.Empty;
+        RemoveHdlcLoginPassword = false;
+        TlsCertificatePath = s.TlsCertificatePath ?? string.Empty;
+        TlsCertificatePasswordState = s.TlsCertificatePasswordSet ? "A password is set." : "No password is set.";
+        NewTlsCertificatePasswordText = string.Empty;
+        RemoveTlsCertificatePassword = false;
+        ProgramTlsEnabled = s.ProgramTlsEnabled ?? false;
         SerialPort = s.SerialPort ?? string.Empty;
         SerialSpeed = s.SerialSpeed == 0 ? 115200 : s.SerialSpeed;
         FrameLogEnabled = s.FrameLogEnabled ?? false;
