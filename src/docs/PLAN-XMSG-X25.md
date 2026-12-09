@@ -20,10 +20,13 @@
       no longer answers an idle poll, so two ND stations stop answering each other for ever (all RetroIO,
       2026-12-09). Still to check:
       the letter names the far system `D<number>`, real SINTRAN uses its name (needs the name list);
-      one byte 02 vs 00 in TADADM's 28-byte answer;
       screen messages sent several at once instead of one per acknowledgement; PASSWORD frame flag;
-      leaving (menu 4) sends 7DCON from the TAD side; reachability check sent at link start, not at CONNECT-TO;
+      leaving (menu 4) sends 7DCON from the TAD side; 
       our own 30 s idle link poll (real SINTRAN sends none; it ignores ours, so kept for now).
+      Checked, NOT faults (2026-12-09): the TAD's logical unit in TADADM's 28-byte answer (real machines hand
+      out whichever TAD is free: 0x00-0x04 all seen in working captures; ours starts at 0x02); the
+      reachability check at link start (deliberate: it tells the far side we restarted, else its message
+      count stays off and conversations die silently - measured 2026-08-04, see XmsgNodeHost.AnnounceRestart).
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
       who, route table.
 
