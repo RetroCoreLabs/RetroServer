@@ -16,12 +16,14 @@
 - [ ] Differences found by the sintranx run (nd-lang docs/measurements/retroserver-sintranx-2026-12-08.md),
       NOT VALIDATED yet - check each against the real-SINTRAN captures before fixing. Fixed: the asker's TAD
       open and hang-up went to fixed ports 0156/0211; the TAD log-in now uses RetroServer's users and the
-      console right instead of SYSTEM/SYSTEM (Ronny; both RetroIO, 2026-12-09). Still to check:
+      console right instead of SYSTEM/SYSTEM (Ronny); TADADM's first answer is 0 in use / 10 free; an ND link
+      no longer answers an idle poll, so two ND stations stop answering each other for ever (all RetroIO,
+      2026-12-09). Still to check:
       the letter names the far system `D<number>`, real SINTRAN uses its name (needs the name list);
-      TADADM's answer 0001/0009 vs real 0000/000A, one byte 02 vs 00 in the 28-byte answer;
+      one byte 02 vs 00 in TADADM's 28-byte answer;
       screen messages sent several at once instead of one per acknowledgement; PASSWORD frame flag;
       leaving (menu 4) sends 7DCON from the TAD side; reachability check sent at link start, not at CONNECT-TO;
-      both sides answer each other's idle link poll forever after 30 s.
+      our own 30 s idle link poll (real SINTRAN sends none; it ignores ours, so kept for now).
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
       who, route table.
 
