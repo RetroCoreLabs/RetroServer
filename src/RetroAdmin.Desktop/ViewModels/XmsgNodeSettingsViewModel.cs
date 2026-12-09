@@ -126,6 +126,16 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _reachedThrough = string.Empty;
 
+    /// <summary>
+    /// Names for other machines, as name:machine pairs separated by commas (D102:102, ARCHIVE:102). Empty for none.
+    /// </summary>
+    /// <remarks>
+    /// The console's connect command looks a name up here and puts that name in the connect letter, as real
+    /// SINTRAN does with names set by DEF-REMOTE. A machine with no name here is called D and its number.
+    /// </remarks>
+    [ObservableProperty]
+    private string _remoteNames = string.Empty;
+
     [ObservableProperty]
     private string _serialPort = string.Empty;
 
@@ -272,6 +282,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             HdlcIdleSeconds = HdlcIdleSeconds,
             HdlcAnnounceRestart = HdlcAnnounceRestart,
             ReachedThrough = ReachedThrough.Trim(),
+            RemoteNames = RemoteNames.Trim(),
             // Empty removes the stored port name (the server's rule).
             SerialPort = SerialPort.Trim(),
             SerialSpeed = SerialSpeed,
@@ -337,6 +348,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         HdlcIdleSeconds = s.HdlcIdleSeconds == 0 ? 60 : s.HdlcIdleSeconds;
         HdlcAnnounceRestart = s.HdlcAnnounceRestart ?? true;
         ReachedThrough = s.ReachedThrough ?? string.Empty;
+        RemoteNames = s.RemoteNames ?? string.Empty;
         SerialPort = s.SerialPort ?? string.Empty;
         SerialSpeed = s.SerialSpeed == 0 ? 115200 : s.SerialSpeed;
         FrameLogEnabled = s.FrameLogEnabled ?? false;

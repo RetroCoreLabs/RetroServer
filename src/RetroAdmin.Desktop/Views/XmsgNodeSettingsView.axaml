@@ -42,6 +42,8 @@
                                   ToolTip.Tip="After a restart the node sends the restart message on each HDLC line, so the machine counts its messages from 0 again. On by default."/>
                         <TextBox Text="{Binding ReachedThrough}" PlaceholderText="Machines reached through another, such as 102:100"
                                  ToolTip.Tip="Machines that have no link of their own, as machine:neighbour pairs separated by commas. 102:100 means machine 102 is reached through machine 100, which passes the datagrams on. Empty for none."/>
+                        <TextBox Text="{Binding RemoteNames}" PlaceholderText="Names for other machines, such as D102:102"
+                                 ToolTip.Tip="Names for other machines, as name:machine pairs separated by commas. The console's connect command takes a name from here and sends it to the machine, as SINTRAN's DEF-REMOTE names do. A machine with no name here is called D and its number. Used from the next start. Empty for none."/>
                         <TextBlock Text="{Binding LinksHelp}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     </StackPanel>
                     <TextBlock Grid.Row="3" Text="Program listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
