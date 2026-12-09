@@ -58,9 +58,12 @@ Rules:
   links"). `telnet` is refused and not planned. A setting that is accepted and then does nothing would look secure
   when it is not.
 - An emulated ND machine (nd100x `--hdlc`) speaks plain TCP only; a TLS line is for a RetroServer, or another
-  program that speaks TLS, at the far end. NOT VERIFIED: two RetroServer nodes on one `tls` line to each other. The
-  tests run the node against stations that start the link themselves (they send the first SABM); the node waits for
-  the far end to start it, so two nodes may each wait for the other.
+  program that speaks TLS, at the far end.
+- Who starts the link: on an `out` line the node sends the first link-setup frame (SABM) as soon as the line is
+  open, as RetroServer's single HDLC line and the COSMOS file source always have toward D100. On an `in` line the
+  caller starts it and the node answers (a SINTRAN machine starts its own line). So two RetroServer nodes linked to
+  each other, one `out` and one `in`, come up on their own, plain or `tls` (RetroIO test `XmsgNodeToNodeTests`).
+  The node never sends a SABM to bring a dead link back: that one is known to kill a SINTRAN machine's XMSG.
 
 ## Example: a relay
 

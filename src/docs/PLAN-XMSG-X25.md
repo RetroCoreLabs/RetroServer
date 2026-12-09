@@ -86,9 +86,6 @@
 - [ ] TLS on the Ethernet hub (own port and switch, off by default), and a login before joining it.
 - [ ] SSH carrier for host links: `ssh` as the link security of an `HdlcLinks` entry (Ronny, 2026-12-09: "do tls now
       and add an option for ssh later"). Refused by name today, naming this item. Telnet as a carrier: not planned.
-- [ ] Two RetroServer nodes on one `tls` HDLC line to each other, measured: the node waits for the far end to send
-      the first SABM on both its dial-in and its dial-out lines, so two nodes may each wait for the other. NOT
-      VERIFIED either way; the RetroIO tests use stations that start the link.
 - [ ] RetroAdmin fields on the XMSG node page for `HdlcLinks`, `HdlcBindAddress`, `HdlcLoginUser`, the login
       password, `TlsCertificatePath`, the certificate password and `ProgramTlsEnabled`: wait for the next RetroIO
       package (Ronny, 2026-12-09: no package while other uncommitted work is in the RetroIO tree).
