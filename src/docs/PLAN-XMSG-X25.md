@@ -40,8 +40,9 @@
       screen messages several at once (fixed by RetroIO 067c2285: held until the asker's CERS, as real SINTRAN);
       the first PASSWORD prompt's flag 0x92 (matches every capture). Differs on purpose: menu choice 4 ends the
       session from the TAD side at once; real SINTRAN leaves that to the asker (Ronny kept the instant end).
-- [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
-      who, route table.
+- [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): XMSG and file server statistics (being
+      added). Seen live on a D100 copy 2026-12-09: CONNECT-TO D19999, ESC, login as a RetroServer user, help, stat,
+      list route, menu choice 4 back to D100 - all work.
 
 ### Phase B - protocols off by default; users, groups and rights (old Phase 11)
 
@@ -66,7 +67,9 @@
 - [ ] After our restart D100 reuses its old file-access connection and the listing hangs: find what a real file
       server answers to a request on a connection it does not know.
 - [ ] Drop the message-number file if HDLC needs none, else keep it under `<data>/xmsg/peers/<machine>/`.
-- [ ] Live check: RetroServer serving a folder to D100 (`@LIST-FILES`), then a TNFS server.
+- [ ] Live check: RetroServer serving a folder to D100, then a TNFS server. Seen 2026-12-09: LI-FI D19999(SYSTEM).,,
+      lists the file, COPY-FILE from RetroServer to D100 brings it over intact. Writing back failed: the name came as
+      (PACK-ONE:SYSTEM)"BACK:TXT" and the quote reached the host name (fixed in RetroIO 5a435b9d, to rerun live).
 
 ### Phase E - clear out xmsgrunner, toolkit, sync
 
