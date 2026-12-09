@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A: try the console's `connect` live on D100/D102 (needs a machine running); it now opens the link to any machine on the route table first (RetroIO, after cf540ca).
+**Next:** Phase A: try the console's `connect` live on retroserver's own D100 copy (block 20700); then the machine name table.
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
@@ -8,7 +8,7 @@
 
 - [ ] When an asked-for TAD is in use, TADADM first checks its owner is still there and takes the TAD over if not
       (read by a helper session, NOT VALIDATED); our TadServer always refuses with code 5. Also: what TADADM sends
-      for a request that is not a 7CORQ (bytes not known). Both need Ghidra - ask Ronny before opening it.
+      for a request that is not a 7CORQ (bytes not known). Read both in Ghidra (Ronny said yes, 2026-12-09).
 - [ ] Console `connect N` is BUILT (RetroIO 066ecf4 asker inside the node, bf0d09e gateway, 8856173 telnet Ctrl+],
       77df98d console command, c574476 gateway in the node; checked on a running node only for "cannot reach").
       Still to do: try it LIVE on D100 or D102 (no machine was running 2026-12-07 19:20); connect by NAME and the
@@ -19,14 +19,21 @@
       console right instead of SYSTEM/SYSTEM (Ronny); TADADM's first answer is 0 in use / 10 free; an ND link
       no longer answers an idle poll, so two ND stations stop answering each other for ever (all RetroIO,
       2026-12-09). Still to check:
-      the letter names the far system `D<number>`, real SINTRAN uses its name (needs the name list);
-      screen messages sent several at once instead of one per acknowledgement; PASSWORD frame flag;
-      leaving (menu 4) sends 7DCON from the TAD side; 
+      the letter's machine name: real SINTRAN puts the name from its name table (set by DEF-REMOTE) into the
+      letter; ours always builds `D<number>` (RetroIO XmsgTadGateway.cs). The lab machines' names happen to be
+      `D<number>` too. Fix: a name table in the node config, CONNECT-TO by name, the name passed through;
+      `D<number>` only when nothing is set. Still unknown: an unknown name, and upper case;
+      long screen output: real SINTRAN sends two 257-byte pieces and waits for the asker's DUMM for each, we send
+      one 240-byte piece per XMSG acknowledgement (harm not known); the PASSWORD prompt after a failed login is
+      0x96 on a real machine (one sample, rule unknown), ours stays 0x92;
       our own 30 s idle link poll (real SINTRAN sends none; it ignores ours, so kept for now).
       Checked, NOT faults (2026-12-09): the TAD's logical unit in TADADM's 28-byte answer (real machines hand
       out whichever TAD is free: 0x00-0x04 all seen in working captures; ours starts at 0x02); the
       reachability check at link start (deliberate: it tells the far side we restarted, else its message
-      count stays off and conversations die silently - measured 2026-08-04, see XmsgNodeHost.AnnounceRestart).
+      count stays off and conversations die silently - measured 2026-08-04, see XmsgNodeHost.AnnounceRestart);
+      screen messages several at once (fixed by RetroIO 067c2285: held until the asker's CERS, as real SINTRAN);
+      the first PASSWORD prompt's flag 0x92 (matches every capture). Differs on purpose: menu choice 4 ends the
+      session from the TAD side at once; real SINTRAN leaves that to the asker (Ronny kept the instant end).
 - [ ] Terminal for SINTRAN users (`CONNECT-TO <RetroServer>`, `*TADADM`): login, XMSG and file server statistics,
       who, route table.
 
@@ -41,9 +48,6 @@
 
 ### Phase C - waiting on others (do when unblocked)
 
-- [ ] Chat trunks, server side, with a trunk setup guide - waits on Ronny's answer to nd-lang about moving the C#
-      chat to ndchat. Then: `/list`, `/map`, `/topic`, who in all rooms, `/tell` (local and over a trunk), history
-      on join, CHAT-MON commands on `CHAT-ADMIN`, docs page with the CHAT-MON table.
 - [ ] Two machines at once (D100 on HDLC, D102 on the hub) with a datagram relayed through RetroServer - test is
       written (RetroIO 6f634e2), waits until fewer sessions use D100 and D102.
 - [ ] WHEN SINTRAN sends its reachability request on HDLC (RetroIO BUGS.md, Q group) - match sintranx's lane-2 run.
@@ -60,15 +64,16 @@
 
 ### Phase E - clear out xmsgrunner, toolkit, sync
 
-- [ ] Move the chat load test to the chat samples in RetroIO.
+- [ ] Echo server (xmsg-echo): answers echo requests from remote systems, and can send echo requests to a remote
+      system and show the answer (Ronny, 2026-12-09).
 - [ ] `retroserver-cli`: push / pull a file, batch job, link status, sync now, through the management API.
 - [ ] Live check that xmsgrunner on the shared packages still reaches D100 over HDLC.
 - [ ] Toolkit: connection to RetroServer with reconnect; shared logging and a log-level command; admin port
       `<NAME>-ADMIN` with STATUS / STOP / HELP; client parts with no drawing code; test package; `xmsg-mon`;
       program list for RetroAdmin.
-- [ ] Sync: ask Ronny the sync settings first; then sync on the pump thread, REST and RetroAdmin pages, optional
+- [ ] Sync: each folder can choose its direction; the default is both ways, newest file wins, the older one kept as
+      a backup (Ronny, 2026-12-09). Then sync on the pump thread, REST and RetroAdmin pages, optional
       pcap per link, refuse to start beside an xmsgrunner with the same number.
-- [ ] Chat clients: shared client part, `retro-chat`, Terminal.Gui v2, Avalonia.
 
 ### Phase F - internet links and plug-ins
 
@@ -84,7 +89,7 @@
 
 ### Phase H - finish: RetroAdmin, quality, Docker
 
-- [ ] Remove `server-settings.json` and `api/v1/settings/server` (read by nothing) - ask Ronny first.
+- [ ] Remove `server-settings.json` and `api/v1/settings/server` (read by nothing) - Ronny said remove both, 2026-12-09.
 - [ ] Hot paths reviewed for allocations.
 - [ ] Deep security review of the whole server; every finding fixed or in BUGS.md.
 - [ ] Docker: hub login checked through port mapping; Linux ways for certificates, printing, serial; shutdown seen
@@ -111,14 +116,14 @@ without saved counters (`NdLinkLayer.Reopen`; measured live against D100 on 2026
 - Shared code lives in RetroIO packages; xmsgrunner is removed once RetroServer does what it does (2026-11-11).
 - One machine number for all of RetroServer. Name: "COSMOS File Server", with "Sync" as a section with its own switch.
 - The old message stack (the runner's `legacy` mode: `RunLegacyAsync`, `LiveNode`) is deleted, not moved.
-- Batch append becomes a command in a new tool `retroserver-cli`; the chat load test moves to the chat samples.
+- Batch append becomes a command in a new tool `retroserver-cli`; the chat load test moved to ndchat (done 2026-12-09).
 - Console: telnet first (localhost by default), SSH later behind the same stream interface.
 - File server root = any storage location (local folder, TNFS endpoint or a `mounts.json` volume).
 - Protocols off by default; an existing install gets its old on/off value written into its config.
 - Plug-in servers are separate programs that dial RetroServer over gRPC; an emulator is never a plug-in.
 - No login on 127.0.0.1; TLS and login only for connections from other machines.
 - Management commands live in the server; a manager only sends the typed text and prints what comes back.
-- Chat: complete C# server, trunks, CHAT-MON-style management, Terminal.Gui v2, then Avalonia.
+- Chat: the C# XMSG chat lives in ndchat now (trunks, CHAT-MON management, clients are planned there).
 - Requirements for ALL of RetroServer, every protocol (Ronny, 2026-11-22):
   - good statistics of what goes on in every protocol: live and shown in RetroAdmin;
   - every protocol has an on/off switch, default OFF; an admin user turns it on;
