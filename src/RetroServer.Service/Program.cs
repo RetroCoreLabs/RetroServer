@@ -423,6 +423,9 @@ public class Program
         Console.WriteLine("  --XmsgNode:HdlcPort=<port>                  Port to connect to or wait on. (default 10362)");
         Console.WriteLine("  --XmsgNode:HdlcMaxLines=<n>                 Machines that may call at once (tcp_server), 1-256. (default 16)");
         Console.WriteLine("  --XmsgNode:HdlcIdleSeconds=<n>              Seconds a caller has to bring its link up, 1-3600. (default 60)");
+        Console.WriteLine("  --XmsgNode:HdlcLinks=<list>                 More HDLC lines over TCP, any number at once:");
+        Console.WriteLine("                                              'in 100, out 103 10.0.0.5:10362' - 100 dials in to HdlcPort,");
+        Console.WriteLine("                                              we dial 103. Only plain TCP is built. (default none)");
         Console.WriteLine("  --XmsgNode:HdlcSerialEnabled=<true|false>   Use an HDLC line on a serial port. (default false)");
         Console.WriteLine("  --XmsgNode:SerialPort=<name>                Serial port, such as COM3 (8N1).");
         Console.WriteLine("  --XmsgNode:SerialSpeed=<bits per second>    9600 to 921600.              (default 115200)");
