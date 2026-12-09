@@ -89,7 +89,9 @@
 
 ### Phase H - finish: RetroAdmin, quality, Docker
 
-- [ ] Remove `server-settings.json` and `api/v1/settings/server` (read by nothing) - Ronny said remove both, 2026-12-09.
+- [ ] `server-settings.json` and `api/v1/settings/server`: the plan said "read by nothing", Ronny said remove both
+      (2026-12-09) - but that was wrong: RetroIO 631646ff reads it at start and applies LogLevel and MaxLogEntries,
+      live through the API. Not removed; ask Ronny again with the right facts.
 - [ ] Hot paths reviewed for allocations.
 - [ ] Deep security review of the whole server; every finding fixed or in BUGS.md.
 - [ ] Docker: hub login checked through port mapping; Linux ways for certificates, printing, serial; shutdown seen
