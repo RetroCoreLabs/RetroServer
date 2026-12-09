@@ -18,7 +18,10 @@
       typed line's Return (38465680), CERS for a CESC (20b2434a), LOGOUT ends the console session (478ea237), the
       name table (72e6e2a9). Still to do: the `[server]` part. Seen once and not again: the very first connect after
       the copy booted got no answer. Every prompt shows "R@": SINTRAN sends 01 02 52 40, the same bytes as in the
-      real capture (conn-to-d102-from-100.pcapng frames 812, 1114) - what a real terminal shows is not checked.
+      real capture (conn-to-d102-from-100.pcapng frames 812, 1114). Checked 2026-12-10: correct, not a fault. The
+      `R@` is its own terminal-data item after the 7SYCN "logged in" word, and the real CONNECT-TO on a real SINTRAN
+      shows `R@WHO-IS-ON` on its own console (nd-lang docs/measurements/connect-to-remote-lane2-2026-12-08.md,
+      section 3).
 - [ ] Differences found by the sintranx run (nd-lang docs/measurements/retroserver-sintranx-2026-12-08.md),
       NOT VALIDATED yet - check each against the real-SINTRAN captures before fixing. Fixed: the asker's TAD
       open and hang-up went to fixed ports 0156/0211; the TAD log-in now uses RetroServer's users and the
@@ -73,7 +76,10 @@
 - [ ] Echo server (xmsg-echo): answers echo requests from remote systems, and can send echo requests to a remote
       system and show the answer (Ronny, 2026-12-09).
 - [ ] `retroserver-cli`: push / pull a file, batch job, link status, sync now, through the management API.
-- [ ] Live check that xmsgrunner on the shared packages still reaches D100 over HDLC.
+- [ ] xmsgrunner is being retired (Migration plan "RetroXmsg retirement"): its sync, push, pull and batch are now
+      `xmsg-sync` (RetroIO src/tools/RetroIO.Tools.XmsgSync) on this server's program port, its terminal client is
+      the console's `connect`. On a D100 copy 2026-12-10 the old xmsgrunner completed no transfer and no session;
+      xmsg-sync's push, pull and sync worked.
 - [ ] Toolkit: connection to RetroServer with reconnect; shared logging and a log-level command; admin port
       `<NAME>-ADMIN` with STATUS / STOP / HELP; client parts with no drawing code; test package; `xmsg-mon`;
       program list for RetroAdmin.
