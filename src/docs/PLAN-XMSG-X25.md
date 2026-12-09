@@ -1,6 +1,6 @@
 # Plan: XMSG in RetroServer (file server, connect-to gateway, sync), then protocol switches and users
 
-**Next:** Phase A: try the console's `connect` live on retroserver's own D100 copy (block 20700); then the machine name table.
+**Next:** Phase A: the TAD take-over (needs the node to report a refused secure letter), then the terminal for SINTRAN users.
 
 ## Phases and todos, in the order to do them (Ronny, 2026-12-07: what sintranx needs first)
 
@@ -13,10 +13,12 @@
       ours grants (TadServer.CheckConnectRequest). TAD in use -> secure send to the owner (0x9A70); XEIMA -19 or
       XERNA -25 -> take the TAD over and grant; accepted -> code 5. Unknown still: the pre-check at 0x99BB, the
       6-byte header sent to the owner, the path at 0x9953. To code: 7REJE first, then the take-over.
-- [ ] Console `connect N` is BUILT (RetroIO 066ecf4 asker inside the node, bf0d09e gateway, 8856173 telnet Ctrl+],
-      77df98d console command, c574476 gateway in the node; checked on a running node only for "cannot reach").
-      Still to do: try it LIVE on D100 or D102 (no machine was running 2026-12-07 19:20); connect by NAME and the
-      `[server]` part; the machine ending a session itself is not noticed by the asker yet.
+- [ ] Console `connect`: WORKS LIVE (2026-12-09, retroserver's D100 copy over HDLC): connect by name or number,
+      log in as SYSTEM, WHO-IS-ON, LOGOUT back to the menu, a second session. Fixed on the way (RetroIO): the
+      typed line's Return (38465680), CERS for a CESC (20b2434a), LOGOUT ends the console session (478ea237), the
+      name table (72e6e2a9). Still to do: the `[server]` part. Seen once and not again: the very first connect after
+      the copy booted got no answer. Every prompt shows "R@": SINTRAN sends 01 02 52 40, the same bytes as in the
+      real capture (conn-to-d102-from-100.pcapng frames 812, 1114) - what a real terminal shows is not checked.
 - [ ] Differences found by the sintranx run (nd-lang docs/measurements/retroserver-sintranx-2026-12-08.md),
       NOT VALIDATED yet - check each against the real-SINTRAN captures before fixing. Fixed: the asker's TAD
       open and hang-up went to fixed ports 0156/0211; the TAD log-in now uses RetroServer's users and the
