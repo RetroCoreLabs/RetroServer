@@ -8,7 +8,11 @@
 
 - [ ] When an asked-for TAD is in use, TADADM first checks its owner is still there and takes the TAD over if not
       (read by a helper session, NOT VALIDATED); our TadServer always refuses with code 5. Also: what TADADM sends
-      for a request that is not a 7CORQ (bytes not known). Read both in Ghidra (Ronny said yes, 2026-12-09).
+      for a request that is not a 7CORQ. READ in Ghidra 2026-12-09 (TADADM K, /COS-TADADM.BPUN, not yet seen on a
+      wire): not a 7CORQ (test at 0x9861) -> TADADM answers 00 00 00 04 00 FE 01 xx (7REJE) and grants nothing;
+      ours grants (TadServer.CheckConnectRequest). TAD in use -> secure send to the owner (0x9A70); XEIMA -19 or
+      XERNA -25 -> take the TAD over and grant; accepted -> code 5. Unknown still: the pre-check at 0x99BB, the
+      6-byte header sent to the owner, the path at 0x9953. To code: 7REJE first, then the take-over.
 - [ ] Console `connect N` is BUILT (RetroIO 066ecf4 asker inside the node, bf0d09e gateway, 8856173 telnet Ctrl+],
       77df98d console command, c574476 gateway in the node; checked on a running node only for "cannot reach").
       Still to do: try it LIVE on D100 or D102 (no machine was running 2026-12-07 19:20); connect by NAME and the
