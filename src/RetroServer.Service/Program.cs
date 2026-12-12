@@ -74,6 +74,16 @@ public class Program
         builder.WebHost.UseUrls(managementUrls);
 
         builder.Logging.AddConsole();
+
+        // C7: when the start fails, the host's own "Hosting failed to start" line carries the whole stack trace. On a
+        // console that is replaced by the plain message below (ManagementStartFailure), so the host's category is kept
+        // off the console there. A Windows service has no console; its log keeps everything. Protocol servers that fail
+        // are logged by their switch under their own category, so nothing else is lost on the console.
+        if (!WindowsServiceHelpers.IsWindowsService())
+        {
+            builder.Logging.AddFilter<Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider>(
+                "Microsoft.Extensions.Hosting.Internal.Host", LogLevel.None);
+        }
         builder.Logging.SetMinimumLevel(LogLevel.Debug);
 
         // Banners write to the console, which a service does not have.
@@ -136,6 +146,30 @@ public class Program
         // Which build is running, in the log as well, since a service has no console for the banner.
         app.Logger.LogInformation("{Build}", BuildIdentity.Describe());
 
+        // C7 (Ronny, 2026-12-12): a management port another program holds, or an https address with no certificate,
+        // used to end the server with a stack trace. Now the user gets one message that names the address and the
+        // reason, and the program ends with its own exit code. A protocol server that cannot start (a taken TNFS,
+        // Econet or DriveWire port) does not get here: only that server is marked failed and the rest runs.
+        try
+        {
+            await app.StartAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            string message = ManagementStartFailure.Describe(ex, managementUrls);
+            // On a console it is written once, plainly; a Windows service has no console, so it goes to the log.
+            if (options.PrintBanners)
+            {
+                Console.Error.WriteLine(message);
+            }
+            else
+            {
+                app.Logger.LogCritical("{Message}", message);
+            }
+
+            return ManagementStartFailure.ExitCode;
+        }
+
         if (options.PrintBanners)
         {
             ConsoleBox.Top();
@@ -161,7 +195,7 @@ public class Program
             ConsoleBox.Bottom();
         }
 
-        await app.RunAsync();
+        await app.WaitForShutdownAsync();
         return 0;
     }
 
