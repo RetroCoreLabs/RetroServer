@@ -88,6 +88,25 @@ flowchart LR
   product: it lives in the ndchat repository and plugs in over this port. RetroServer and RetroIO hold no code for
   any one program.
 
+## What is built in, and what is a program
+
+The line is drawn by what the code needs, not by how big it is:
+
+- **Built in**, set up in RetroServer's own settings: the file server (`*FA-SERVER`), terminal logins from
+  SINTRAN (`*TADADM`) and the login console. They are the node itself to the ND machines, or they need the
+  node's own users, route table or terminal gateway.
+- **A program on this port**: anything that only needs to open ports and send letters. xmsg-echo, the chat
+  (ndchat), and `xmsg-sync` (file sync, push, pull and the remote batch letter to `*XFTRA`, in RetroIO
+  `src/tools/RetroIO.Tools.XmsgSync`) are programs. They are clients run for a person, with that person's
+  settings (which folder, which SINTRAN user, which machine), and a long transfer must not run on the node's
+  one working thread.
+- **No separate terminal client.** The old xmsgrunner `client` mode (CONNECT-TO a SINTRAN machine) is not
+  carried over: the login console already does that job (`connect N` or `connect NAME` after a RetroServer
+  login), and any telnet program is its client.
+
+The old xmsgrunner programs (RetroXmsg) had to be standalone because each owned its own link and so had to keep
+its own datagram sequence and link seed across restarts. On this port the node keeps all of that.
+
 ## Why not a DLL, why not raw frames
 
 **Not a DLL loaded from the config.** A DLL runs inside RetroServer. A crash or a hang in it stops the node's

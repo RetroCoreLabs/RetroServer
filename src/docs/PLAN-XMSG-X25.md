@@ -115,6 +115,21 @@
 - [ ] Docker: hub login checked through port mapping; Linux ways for certificates, printing, serial; shutdown seen
       with a machine connected; full test of every server in a container; publish to Docker Hub.
 
+### Decided 2026-09-02 and not yet in a phase above
+
+From the first RetroServer plan (written before the code moved into RetroIO). Each was Ronny's decision then; none
+is built. Checked 2026-12-12.
+
+- [ ] **A WebSocket gateway** beside the telnet console, on the management endpoint (`/ws/gateway`): one connection
+      per terminal session, JSON control frames and binary data frames, and a per-service configuration the client
+      asks for and the server answers (`terminal`, `disk`, `floppy`, `ethernet`, `hdlc`). First read RetroCore's
+      own `WebSocketGateway` tool (RetroCore `Nuget/Tools/WebSocketGateway`): RetroServer must speak that protocol,
+      not a second one.
+- [ ] **Linux service.** `Program.cs` has `UseWindowsService()` only. Add `UseSystemd()` and ship a unit file
+      (`Type=notify`, data folder through `RETROFS_DATA_PATH`).
+- [ ] README, XMSG hub row: say that a restart of RetroServer drops every machine dialled into its in-process
+  hub; `xmsghub` is the way to run a hub that outlives RetroServer.
+
 ## Goal
 
 RetroServer becomes one XMSG machine (one system number) and replaces xmsgrunner (`RetroXmsg/src/RetroXmsg.Runner`):
