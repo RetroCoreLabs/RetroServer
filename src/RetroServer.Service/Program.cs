@@ -391,7 +391,14 @@ public class Program
         Console.WriteLine("  --XmsgHub:Enabled=<true|false>              Run the hub.                 (default false)");
         Console.WriteLine("  --XmsgHub:Port=<port>                       TCP port machines join on.   (default 5010)");
         Console.WriteLine("  --XmsgHub:BindAddress=<address>             Address to listen on.        (default 127.0.0.1)");
-        Console.WriteLine("  --XmsgHub:Uplink=<host:port>                Also join another hub.       (default none)");
+        Console.WriteLine("  --XmsgHub:Uplink=<host:port[ tls|tls:PIN]> Also join another hub; tls for its TLS port. (default none)");
+        Console.WriteLine("  --XmsgHub:UplinkLoginUser=<user>            Login on a TLS uplink (a user on the far server). (default none)");
+        Console.WriteLine("  --XmsgHub:UplinkLoginPassword=<password>    Its password.                (default none)");
+        Console.WriteLine("  --XmsgHub:TlsEnabled=<true|false>           Also listen on the TLS port; others must log in. (default false)");
+        Console.WriteLine("  --XmsgHub:TlsPort=<port>                    The TLS port.                (default 5012)");
+        Console.WriteLine("  --XmsgHub:TlsBindAddress=<address>          Address of the TLS port.     (default 127.0.0.1)");
+        Console.WriteLine("  --XmsgHub:TlsCertificatePath=<file.pfx>     The hub's certificate with its key. (default none)");
+        Console.WriteLine("  --XmsgHub:TlsCertificatePassword=<password> The certificate's password. (default none)");
         Console.WriteLine("  --XmsgHub:CaptureFile=<file.pcap>           Store every frame in a pcap. (default none)");
         Console.WriteLine("  --XmsgHub:FrameBufferSize=<n>               Recent frames kept for the admin UI. (default 4096)");
         Console.WriteLine("  --XmsgHub:LogBufferSize=<n>                 Recent log lines kept.       (default 1000)");

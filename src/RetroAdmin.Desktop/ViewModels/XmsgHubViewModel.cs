@@ -63,6 +63,60 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _uplink = string.Empty;
 
+    /// <summary>
+    /// The user this hub logs in as on a TLS uplink (a user on the far server). Empty for no login.
+    /// </summary>
+    [ObservableProperty]
+    private string _uplinkLoginUser = string.Empty;
+
+    /// <summary>Says whether a password for the uplink login is stored. The password itself is never sent back.</summary>
+    [ObservableProperty]
+    private string _uplinkLoginPasswordState = string.Empty;
+
+    /// <summary>A new password for the uplink login typed in; left empty, the stored one is kept.</summary>
+    [ObservableProperty]
+    private string _newUplinkLoginPasswordText = string.Empty;
+
+    /// <summary>Ticked: the stored uplink login password is removed on save.</summary>
+    [ObservableProperty]
+    private bool _removeUplinkLoginPassword;
+
+    /// <summary>
+    /// Ticked: the hub also listens on its TLS port (RetroIO, 2026-12-12). The plain port does not change.
+    /// </summary>
+    [ObservableProperty]
+    private bool _tlsEnabled;
+
+    /// <summary>
+    /// The TLS port.
+    /// </summary>
+    [ObservableProperty]
+    private string _tlsPort = "5012";
+
+    /// <summary>
+    /// The address the TLS port listens on; 127.0.0.1 is this computer only.
+    /// </summary>
+    [ObservableProperty]
+    private string _tlsBindAddress = "127.0.0.1";
+
+    /// <summary>
+    /// The hub's TLS certificate with its private key (a .pfx file). Empty for none.
+    /// </summary>
+    [ObservableProperty]
+    private string _tlsCertificatePath = string.Empty;
+
+    /// <summary>Says whether a password for the certificate file is stored. The password itself is never sent back.</summary>
+    [ObservableProperty]
+    private string _tlsCertificatePasswordState = string.Empty;
+
+    /// <summary>A new password for the certificate file typed in; left empty, the stored one is kept.</summary>
+    [ObservableProperty]
+    private string _newTlsCertificatePasswordText = string.Empty;
+
+    /// <summary>Ticked: the stored certificate password is removed on save.</summary>
+    [ObservableProperty]
+    private bool _removeTlsCertificatePassword;
+
     [ObservableProperty]
     private string _captureFile = string.Empty;
 
@@ -204,6 +258,17 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
             Port = s.Port.ToString(CultureInfo.InvariantCulture);
             BindAddress = s.BindAddress;
             Uplink = s.Uplink;
+            UplinkLoginUser = s.UplinkLoginUser ?? string.Empty;
+            UplinkLoginPasswordState = s.UplinkLoginPasswordSet ? "A password is set." : "No password is set.";
+            NewUplinkLoginPasswordText = string.Empty;
+            RemoveUplinkLoginPassword = false;
+            TlsEnabled = s.TlsEnabled ?? false;
+            TlsPort = (s.TlsPort ?? 5012).ToString(CultureInfo.InvariantCulture);
+            TlsBindAddress = string.IsNullOrEmpty(s.TlsBindAddress) ? "127.0.0.1" : s.TlsBindAddress;
+            TlsCertificatePath = s.TlsCertificatePath ?? string.Empty;
+            TlsCertificatePasswordState = s.TlsCertificatePasswordSet ? "A password is set." : "No password is set.";
+            NewTlsCertificatePasswordText = string.Empty;
+            RemoveTlsCertificatePassword = false;
             CaptureFile = s.CaptureFile;
             FrameBufferSize = s.FrameBufferSize.ToString(CultureInfo.InvariantCulture);
             LogBufferSize = s.LogBufferSize.ToString(CultureInfo.InvariantCulture);
@@ -224,7 +289,8 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
         if (!TryNumber(Port, "Port", out int port)
             || !TryNumber(FrameBufferSize, "Frames kept", out int frames)
             || !TryNumber(LogBufferSize, "Log lines kept", out int lines)
-            || !TryNumber(StatusIntervalSeconds, "Status interval", out int interval))
+            || !TryNumber(StatusIntervalSeconds, "Status interval", out int interval)
+            || !TryNumber(TlsPort, "TLS port", out int tlsPort))
         {
             return;
         }
@@ -246,6 +312,15 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
             Port = port,
             BindAddress = BindAddress,
             Uplink = Uplink,
+            // Empty removes the stored login user and the stored certificate path (the server's rule).
+            UplinkLoginUser = UplinkLoginUser.Trim(),
+            // The server's rule for both passwords: null keeps the stored one, empty removes it.
+            NewUplinkLoginPassword = RemoveUplinkLoginPassword ? string.Empty : (NewUplinkLoginPasswordText.Length == 0 ? null : NewUplinkLoginPasswordText),
+            TlsEnabled = TlsEnabled,
+            TlsPort = tlsPort,
+            TlsBindAddress = TlsBindAddress.Trim(),
+            TlsCertificatePath = TlsCertificatePath.Trim(),
+            NewTlsCertificatePassword = RemoveTlsCertificatePassword ? string.Empty : (NewTlsCertificatePasswordText.Length == 0 ? null : NewTlsCertificatePasswordText),
             CaptureFile = CaptureFile,
             FrameBufferSize = frames,
             LogBufferSize = lines,

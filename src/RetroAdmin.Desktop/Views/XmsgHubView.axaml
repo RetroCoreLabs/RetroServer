@@ -39,13 +39,40 @@
                 <StackPanel Spacing="6">
                     <TextBlock Classes="section" Text="Settings (take effect when RetroServer restarts)"/>
                     <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
-                    <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
+                    <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="TCP port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Port}" Margin="0,2" ToolTip.Tip="Machines join on this port. 5010 is what every setup note uses."/>
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Listen address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding BindAddress}" Margin="0,2" ToolTip.Tip="127.0.0.1 = this computer only. 0.0.0.0 = machines on other computers may join."/>
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Join another hub" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Uplink}" PlaceholderText="host:port, or empty" Margin="0,2"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Uplink}" PlaceholderText="host:port, host:port tls, or empty" Margin="0,2"
+                                 ToolTip.Tip="Another hub to join. End with tls (TLS to its TLS port, certificate checked by Windows) or tls:PIN (the SHA-256 thumbprint of the far certificate, for a self-signed one)."/>
+                        <!-- TLS port and logins (RetroIO, 2026-12-12). -->
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Uplink login user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                        <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding UplinkLoginUser}" PlaceholderText="empty = no login" Margin="0,2"
+                                 ToolTip.Tip="The user this hub logs in as on a TLS uplink: a user on the FAR server with the XMSG console right there."/>
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Uplink login password" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                        <StackPanel Grid.Row="8" Grid.Column="1" Spacing="4" Margin="0,2">
+                            <TextBlock Text="{Binding UplinkLoginPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBox Text="{Binding NewUplinkLoginPasswordText}" PasswordChar="*" PlaceholderText="leave empty to keep the one set"/>
+                            <CheckBox Content="Remove the password" IsChecked="{Binding RemoveUplinkLoginPassword}" Foreground="{DynamicResource UiTextBrush}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="9" Grid.Column="0" Text="TLS port" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                        <StackPanel Grid.Row="9" Grid.Column="1" Spacing="4" Margin="0,2">
+                            <CheckBox Content="Also listen on the TLS port" IsChecked="{Binding TlsEnabled}" Foreground="{DynamicResource UiTextBrush}"
+                                      ToolTip.Tip="A second port beside the plain one, which does not change. A member from another computer must log in with a RetroServer user that has the XMSG console right."/>
+                            <TextBox Text="{Binding TlsPort}" PlaceholderText="5012"/>
+                            <TextBox Text="{Binding TlsBindAddress}" PlaceholderText="127.0.0.1"
+                                     ToolTip.Tip="127.0.0.1 = this computer only. Another address needs RetroServer users to check logins."/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="10" Grid.Column="0" Text="TLS certificate" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                        <StackPanel Grid.Row="10" Grid.Column="1" Spacing="4" Margin="0,2">
+                            <TextBox Text="{Binding TlsCertificatePath}" PlaceholderText="a .pfx file; empty = none"
+                                     ToolTip.Tip="The hub's certificate with its private key. The hub logs its SHA-256 thumbprint at start: the PIN for a self-signed one."/>
+                            <TextBlock Text="{Binding TlsCertificatePasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBox Text="{Binding NewTlsCertificatePasswordText}" PasswordChar="*" PlaceholderText="certificate password; leave empty to keep the one set"/>
+                            <CheckBox Content="Remove the certificate password" IsChecked="{Binding RemoveTlsCertificatePassword}" Foreground="{DynamicResource UiTextBrush}"/>
+                        </StackPanel>
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Capture file (pcap)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                         <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CaptureFile}" PlaceholderText="a file on the server, or empty" Margin="0,2" ToolTip.Tip="Every frame is stored here. The file is replaced each time the hub starts."/>
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Frames kept" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>

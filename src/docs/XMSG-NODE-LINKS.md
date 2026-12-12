@@ -119,3 +119,38 @@ trusts, `tls` without the pin is enough.
 
 `PeerSystemNumber` is still required. It names the machine the older single-line settings are for. With only the
 list in use, set it to one of the listed machines.
+
+
+## The Ethernet hub over TLS
+
+The XMSG hub (`xmsghub-config.json`) has a TLS port of its own beside the plain port 5010. It is off by default and
+the plain port does not change. Machines on this computer keep using 5010; a machine or another hub on another
+computer joins the TLS port and logs in first, with a RetroServer user that has the XMSG console right (the same
+`XLG1` login bytes as an HDLC line). Hub A, open to other computers:
+
+```json
+{
+  "Enabled": true,
+  "Port": 5010,
+  "TlsEnabled": true,
+  "TlsPort": 5012,
+  "TlsBindAddress": "0.0.0.0",
+  "TlsCertificatePath": "certs/hub.pfx",
+  "TlsCertificatePassword": "the-pfx-password"
+}
+```
+
+At start A logs `listening for TLS on 0.0.0.0:5012, certificate CN=..., SHA-256 3F2A...`. Hub B on another computer
+joins it as its uplink:
+
+```json
+{
+  "Enabled": true,
+  "Uplink": "a.example:5012 tls:3F2A...",
+  "UplinkLoginUser": "hub-b",
+  "UplinkLoginPassword": "its-password"
+}
+```
+
+`tls` without the pin is enough when A's certificate comes from an authority B's computer trusts. A TLS port on an
+address other than 127.0.0.1 with no RetroServer users stops the hub at start, with the reason on its page.

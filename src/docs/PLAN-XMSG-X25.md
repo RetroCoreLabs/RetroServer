@@ -89,7 +89,6 @@
 
 ### Phase F - internet links and plug-ins
 
-- [ ] TLS on the Ethernet hub (own port and switch, off by default), and a login before joining it.
 - [ ] SSH carrier for host links: `ssh` as the link security of an `HdlcLinks` entry (Ronny, 2026-12-09: "do tls now
       and add an option for ssh later"). Refused by name today, naming this item. Telnet as a carrier: not planned.
 - [ ] RetroAdmin fields on the XMSG node page for `HdlcLinks`, `HdlcBindAddress`, `HdlcLoginUser`, the login
