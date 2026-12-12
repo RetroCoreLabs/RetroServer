@@ -288,6 +288,12 @@ public sealed class ManagementConnection : IAsyncDisposable
                 return new ReachabilityResult(Reachability.NeedsCredentials,
                     $"Connected to {_settings.Address}. Sign in to continue.");
 
+            case ManagementApiClient.ProbeResult.NoRight:
+                // C7 (Ronny, 2026-12-12): a login that worked but has no right (403) is not "sign in": it is a
+                // different user that is needed.
+                return new ReachabilityResult(Reachability.NeedsCredentials,
+                    $"Connected to {_settings.Address}, but this user has no right to manage the server. Sign in as an administrator.");
+
             case ManagementApiClient.ProbeResult.Ready:
                 return new ReachabilityResult(Reachability.Ready,
                     $"Connected to {_settings.Address}.");

@@ -110,6 +110,9 @@ public class UserInfo : ConfirmableRow
     /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
     public string X25Call { get; set; } = "groups";
 
+    /// <summary>The user's own setting for joining the Ethernet hub: allow, refuse, or groups (the user's groups decide).</summary>
+    public string EthernetHub { get; set; } = "groups";
+
     /// <summary>The fixed dial-up address, or empty for one from the pool.</summary>
     public string DialUpAddress { get; set; } = string.Empty;
 
@@ -175,6 +178,9 @@ public class GroupInfo : ConfirmableRow
 
     /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
     public bool GrantsX25Call { get; set; }
+
+    /// <summary>Whether the group lets its members join the Ethernet hub (a group only grants, never refuses).</summary>
+    public bool GrantsEthernetHub { get; set; }
 
 }
 

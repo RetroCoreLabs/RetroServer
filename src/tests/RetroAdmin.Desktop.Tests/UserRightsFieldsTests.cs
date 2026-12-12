@@ -28,14 +28,16 @@ public class UserRightsFieldsTests
         await using ManagementConnection connection = Offline();
         UsersViewModel page = new UsersViewModel(connection);
 
-        page.SelectedUser = new UserInfo { UserId = "1", Username = "ALICE", XmsgConsole = "allow", X25Call = "refuse" };
+        page.SelectedUser = new UserInfo { UserId = "1", Username = "ALICE", XmsgConsole = "allow", X25Call = "refuse", EthernetHub = "allow" };
         Assert.That(page.EditXmsgConsole, Is.EqualTo("allow"));
         Assert.That(page.EditX25Call, Is.EqualTo("refuse"));
+        Assert.That(page.EditEthernetHub, Is.EqualTo("allow"), "the Ethernet hub right is its own (C6)");
         Assert.That(page.EditXmsgFileServer, Is.EqualTo("groups"));
 
         page.SelectedUser = null;
         Assert.That(page.EditXmsgConsole, Is.EqualTo("groups"));
         Assert.That(page.EditX25Call, Is.EqualTo("groups"));
+        Assert.That(page.EditEthernetHub, Is.EqualTo("groups"));
     }
 
     /// <summary>
@@ -74,7 +76,7 @@ public class UserRightsFieldsTests
             }
 
             Assert.That(ticked, Is.EqualTo(1), "The console grant");
-            Assert.That(unticked, Is.EqualTo(3), "File server, sync and X.25 are not granted");
+            Assert.That(unticked, Is.EqualTo(4), "File server, sync, X.25 and the Ethernet hub are not granted");
         }
         finally
         {

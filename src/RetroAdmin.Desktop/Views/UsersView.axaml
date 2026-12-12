@@ -199,7 +199,7 @@
 
                         <!-- The user's own right settings (Ronny, 2026-12-08): groups = the user's groups decide (off when
                              none grants it); allow and refuse decide for this user whatever the groups say. -->
-                        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+                        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,8,0,0">
                             <TextBlock Grid.Row="0" Text="XMSG file server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                             <ComboBox Grid.Row="0" Grid.Column="1" Name="EditXmsgFileServerChoice" Margin="0,2"
                                       ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
@@ -220,6 +220,11 @@
                                       ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
                                       SelectedItem="{Binding EditX25Call}"
                                       ToolTip.Tip="Make X.25 calls. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                            <TextBlock Grid.Row="4" Text="Ethernet hub" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="4" Grid.Column="1" Name="EditEthernetHubChoice" Margin="0,2"
+                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                      SelectedItem="{Binding EditEthernetHub}"
+                                      ToolTip.Tip="Join the Ethernet hub from another computer (a machine or a far hub logging in on the hub's TLS port). The hub carries XMSG and NDIX TCP/IP. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
                         </Grid>
 
                         <!-- Econet file server limits (RetroIO c4144cd). -->
@@ -330,6 +335,16 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <CheckBox IsChecked="{Binding GrantsX25Call}" HorizontalAlignment="Center"
                                               ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Hub" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="services:GroupInfo">
+                                    <CheckBox IsChecked="{Binding GrantsEthernetHub}" HorizontalAlignment="Center"
+                                              ToolTip.Tip="Members may join the Ethernet hub, unless their own setting refuses it. Saved at once."
                                               Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
                                               CommandParameter="{Binding}"/>
                                 </DataTemplate>

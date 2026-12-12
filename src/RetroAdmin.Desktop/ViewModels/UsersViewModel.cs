@@ -98,6 +98,9 @@ public partial class UsersViewModel : ViewModelBase
     private string _editX25Call = "groups";
 
     [ObservableProperty]
+    private string _editEthernetHub = "groups";
+
+    [ObservableProperty]
     private string _editDialUpAddress = string.Empty;
 
     [ObservableProperty]
@@ -199,6 +202,7 @@ public partial class UsersViewModel : ViewModelBase
             EditXmsgConsole = "groups";
             EditXmsgSync = "groups";
             EditX25Call = "groups";
+            EditEthernetHub = "groups";
             EditDialUpAddress = string.Empty;
             EditPassword = string.Empty;
             EditDisplayName = string.Empty;
@@ -227,6 +231,7 @@ public partial class UsersViewModel : ViewModelBase
             EditXmsgConsole = value.XmsgConsole;
             EditXmsgSync = value.XmsgSync;
             EditX25Call = value.X25Call;
+            EditEthernetHub = value.EthernetHub;
             EditDialUpAddress = value.DialUpAddress;
             EditPassword = string.Empty;
             EditDisplayName = value.DisplayName;
@@ -401,6 +406,7 @@ public partial class UsersViewModel : ViewModelBase
                     GrantsXmsgConsole = group.GrantsXmsgConsole,
                     GrantsXmsgSync = group.GrantsXmsgSync,
                     GrantsX25Call = group.GrantsX25Call,
+                    GrantsEthernetHub = group.GrantsEthernetHub,
                 });
             }
 
@@ -498,6 +504,7 @@ public partial class UsersViewModel : ViewModelBase
                 XmsgConsole = EditXmsgConsole,
                 XmsgSync = EditXmsgSync,
                 X25Call = EditX25Call,
+                EthernetHub = EditEthernetHub,
                 // Empty clears a fixed address: the pool is used again.
                 DialUpAddress = EditDialUpAddress.Trim(),
                 DisplayName = EditDisplayName,
@@ -696,6 +703,7 @@ public partial class UsersViewModel : ViewModelBase
                 GrantsXmsgConsole = row.GrantsXmsgConsole,
                 GrantsXmsgSync = row.GrantsXmsgSync,
                 GrantsX25Call = row.GrantsX25Call,
+                GrantsEthernetHub = row.GrantsEthernetHub,
             });
             if (saved is not { Success: true })
                 LogUi("Warning", saved?.Error?.Message ?? "Could not save the group's rights.");
@@ -794,6 +802,7 @@ public partial class UsersViewModel : ViewModelBase
             XmsgConsole = user.XmsgConsole,
             XmsgSync = user.XmsgSync,
             X25Call = user.X25Call,
+            EthernetHub = user.EthernetHub,
             DialUpAddress = user.DialUpAddress ?? string.Empty,
             LastLoginDialUpAt = user.LastLoginDialUpAt,
             LastLoginAt = user.LastLoginAt,
