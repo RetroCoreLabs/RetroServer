@@ -22,12 +22,11 @@ what is in the repository. We say so plainly so you know what you are using.
 
 ## Why this repo exists
 
-An 8-bit machine with a network adapter — a FujiNet on an Atari, a Pi-based bridge on a BBC Micro — can reach files
-over the network, but only in its own protocol. TNFS and Econet are what those machines speak, and neither is
-served by anything you can install.
+An 8-bit machine with a network adapter - a FujiNet on an Atari, a Pi-based bridge on a BBC Micro - can reach files
+over the network, but only in its own protocol. TNFS and Econet are what those machines speak.
 
-This serves both, from the same storage: a plain directory, a disk image, a remote share, or a mix of them at once.
-The machine sees a filesystem and knows nothing about what is behind it.
+RetroServer serves both from the same storage: a plain directory, a disk image, a remote share, or a mix of them at
+once. The machine sees a filesystem and knows nothing about what is behind it.
 
 The protocol and storage work lives in [RetroIO](https://github.com/RetroCoreLabs/RetroIO) and is consumed here as
 NuGet packages. This repository is the **hosting** and the **administration**.
@@ -50,7 +49,7 @@ NuGet packages. This repository is the **hosting** and the **administration**.
 | **TNFS** | Files over the Trivial Network File System (Atari, C64, Spectrum with a FujiNet or similar) | UDP and TCP 16384 | `tnfs-config.json` | yes |
 | **Econet / AUN** | A Level-3 Econet file server for BBC Micro, Master or BeebEm (`*I AM`, `*CAT`, `*LOAD`) | UDP 32768 | `econet-config.json` | yes |
 | **DriveWire** | CoCo and Dragon disk images over TCP, as an emulator's Becker port connects | TCP 65504 | `drivewire-config.json` | yes |
-| **XMSG hub** | A virtual Ethernet segment that Norsk Data machines join over TCP (in RetroCore: `device add ETH 0 --net=tcp:HOST:PORT`), with an optional uplink to another hub, a TLS port with a login (off by default, TCP 5012; the uplink can use TLS too) and a pcap capture of every frame. It is the same hub as the stand-alone `xmsghub` program (RetroIO's `RetroIO.Protocols.Xmsg.Hub` package), so `xmsghub` is only needed on a computer without RetroServer | TCP 5010 (TLS 5012) | `xmsghub-config.json` | yes |
+| **XMSG hub** | A virtual Ethernet segment that Norsk Data machines join over TCP (in RetroCore: `device add ETH 0 --net=tcp:HOST:PORT`), with an optional uplink to another hub, a TLS port with a login (off by default, TCP 5012; the uplink can use TLS too) and a pcap capture of every frame. It is the same hub as the stand-alone `xmsghub` program (RetroIO's `RetroIO.Protocols.Xmsg.Hub` package), so `xmsghub` is only needed on a computer without RetroServer. The hub runs inside the RetroServer process, so a restart of RetroServer drops every machine joined to it; run `xmsghub` for a hub that stays up while RetroServer restarts | TCP 5010 (TLS 5012) | `xmsghub-config.json` | yes |
 | **XMSG node** | RetroServer as one XMSG machine with its own system number: it joins the hub, takes HDLC lines over TCP from machines that dial in and dials out to others, any number at once, and passes datagrams on between them (see `src/docs/XMSG-NODE-LINKS.md`), runs the TAD terminal server, and opens a port that client and server programs connect to with a shared token, over TCP with gRPC and protobuf, from any language; HDLC lines and the program port can run inside TLS, with a login for other computers (for example `xmsg-echo` in RetroIO; see `src/docs/XMSG-PLUGIN-SERVERS.md`) | TCP 5011 for programs | `xmsgnode-config.json` | yes |
 | **Dial-up ISP** | A machine dials in with its modem (`ATDT host:port`), logs in with a RetroServer user that has the dial-up right, and gets SLIP onto one subnet with NAT to the internet; `.2` on the subnet reaches this computer | TCP 6400 | `dialup-config.json` | yes |
 | **Management API** | REST and SignalR for RetroAdmin and anything else that speaks HTTP; Swagger page at `/swagger` | HTTP 5000, HTTPS 5001 | `appsettings.json` | no |
@@ -108,18 +107,15 @@ See the plans linked under Status.
 No tagged release yet, so the release and download badges above are empty until the first
 `v*` tag is pushed. Both applications build and run.
 
-- **The solution builds in Release with no errors.**
-- **TNFS and Econet/AUN are served from the same storage** - a plain directory, a disk image,
-  a remote share, or a mix of them at once.
+- **The solution builds in Release with no errors** (warnings count as errors).
 - **The protocols are tested in RetroIO, not here.** This repository hosts and administers;
-  one test project covers the hosting.
+  one test project covers the admin app. See [Tests](#tests) for the last count.
 - **Every protocol starts off.** Each one is switched on in its settings file or for one run with
   `--<Protocol>:Enabled=true`; an install from before 2026-11-23 keeps what it had. `RetroServer --help` lists
   every setting.
-- **Statistics and logs** look the same for every part and can be sent to an OpenTelemetry collector:
-  [docs/TELEMETRY.md](src/docs/TELEMETRY.md).
-- **CI:** the build workflow runs `python src/eng/check-docs.py` and then `./build.ps1`, the same script a developer
-  and the release job run, so what CI builds and tests is what ships.
+- **CI:** the build workflow runs `python src/eng/check-docs.py`, packs RetroIO and RetroFrame from their own
+  public repositories into a local package folder, and then runs `./build.ps1`, the same script a developer and
+  the release job run.
 - **Docker:** a Linux image, built and started by the CI build: [docs/DOCKER.md](src/docs/DOCKER.md).
 - **Plans:** [XMSG and X.25](src/docs/PLAN-XMSG-X25.md), [dial-up](src/docs/PLAN-DIALUP-ISP.md),
   [XMSG plug-in servers](src/docs/XMSG-PLUGIN-SERVERS.md).
@@ -132,9 +128,9 @@ No tagged release yet, so the release and download badges above are empty until 
 |---|---|---|---|
 | P1 | .NET SDK as pinned in `src/global.json` | Everything | `dotnet --info` |
 | P2 | PowerShell 7+ | `build.ps1` | `$PSVersionTable.PSVersion` |
-| P3 | **RetroIO packed to the local feed** (`../localfeed`, beside the repositories) | Restore | `dir ..\localfeed` |
+| P3 | **RetroIO and RetroFrame packed to the local feed** (`localfeed`, the folder beside the repositories; `src/nuget.config` names it). Each has `src/eng/publish-local.ps1 -Feed <folder>` | Restore | `dir ..\localfeed` |
 | P4 | `.\src\build.ps1` run | Testing the published exes | `dir src\publish\win-x64\*.exe` |
-| P5 | Free ports for each protocol you switch on: TNFS 16384, Econet UDP 32768, DriveWire TCP 65504, XMSG hub TCP 5010, XMSG node TCP 5011, dial-up TCP 6400 | Serving | `netstat -ano \| findstr 16384` |
+| P5 | Free ports for each protocol you switch on: TNFS 16384, Econet UDP 32768, DriveWire TCP 65504, XMSG hub TCP 5010 (TLS 5012), XMSG node TCP 5011, dial-up TCP 6400 | Serving | `netstat -ano \| findstr 16384` |
 | P6 | A free HTTP port for the management API | `RetroAdmin`, Swagger | Default URLs are printed at start-up |
 | P7 | Something to serve | Anything useful | A directory, or a disk image |
 | P8 | A Windows desktop session | `RetroAdmin` only | It is an Avalonia app |
@@ -146,8 +142,8 @@ No tagged release yet, so the release and download badges above are empty until 
 src\publish\win-x64\RetroServer.exe      # run the server
 ```
 
-Until the RetroIO packages are on nuget.org they come from the local feed, so **a fresh CI run is red until the
-first publish**. That is expected.
+Until the RetroIO and RetroFrame packages are on nuget.org they come from the local feed. CI builds that feed
+itself from the two public repositories (see Status).
 
 ---
 
@@ -204,8 +200,8 @@ flowchart LR
     class ADMIN app
 ```
 
-**One storage namespace, two file protocols.** That is the point of the arrangement: a file added through TNFS is
-visible over Econet, because both are views of the same mounted volumes. DriveWire serves disk images from its own
+**One storage namespace, two file protocols.** A file added through TNFS is visible over Econet, because both are
+views of the same mounted volumes. DriveWire serves disk images from its own
 drive list, and the XMSG parts and dial-up carry network traffic rather than files.
 
 ---
@@ -246,7 +242,7 @@ and the ownership does not move. See
 
 ---
 
-## The honest gap
+## What cannot be tested here
 
 **Nothing in this family speaks AUN as a client of a full Econet session.** We serve Econet and can watch it, but
 testing it end to end needs a BBC Micro, a Master, or BeebEm. That is recorded the same way in the manual test
@@ -263,26 +259,27 @@ TNFS has no such gap: `tnfs-stress` (`RetroIO/src/tools/RetroIO.Tools.TnfsStress
 |---|---|
 | `src/tests/RetroAdmin.Desktop.Tests` | The admin app: sign-in and server connection, the server start/stop controllers, settings pages (every server setting must have a page field), firewall and limits, DriveWire drive list, telemetry and XMSG hub rows, build identity |
 
+Last run: 139 tests, 139 passed, 0 failed, 0 skipped, 13 December 2026
+(`dotnet test RetroServer.slnx -c Release -nodeReuse:false`, run from `src/`).
+
 The protocols and the storage are tested in RetroIO. A protocol bug found here should become a test **there** —
 this repository hosts and administers; it does not implement.
 
-Manual test procedures are in the migration notes, as `Manual tests - RetroServer.md`.
+Manual test procedures are kept outside this repository, in the workspace's migration notes (a local folder that
+is not published), as `Manual tests - RetroServer.md`.
 
 ## About TNFS and Econet
 
 **TNFS** - the Trivial Network File System - is how a 1980s 8-bit machine reaches files over
 a modern IP network. It is deliberately simple, runs over UDP, and is what a FujiNet cartridge
 in an Atari, or a similar adapter in a Commodore or a Spectrum, speaks when it mounts a remote
-disk. The machine sees a filesystem and knows nothing about what is behind it.
+disk.
 
 **Econet** is Acorn's network from 1981, used to connect BBC Micros in British schools - one
 of the first local networks most people in the UK ever touched. **AUN** (Acorn Universal
 Networking) carries Econet over UDP/IP, so a real BBC Micro with a bridge, or an emulator, can
 reach a modern server. A Level-3 Econet file server provides the `*` commands a BBC user
 typed: `*I AM`, `*CAT`, `*LOAD`.
-
-Neither protocol is served by anything you can simply install, which is why this exists. The
-machines are still around, still work, and still expect a server to be there.
 
 ---
 ## Conventions

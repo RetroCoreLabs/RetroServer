@@ -1,6 +1,13 @@
 # Plan: dial-up ISP in RetroServer (SLIP, then PPP)
 
-**Next:** a live call from RetroCore's emulated modem (`ATDT 127.0.0.1:6400`), which needs the RetroCore session. Built and tested (RetroIO): the listener on port 6400, login with RetroServer users, SLIP, the router and the NAT on 10.42.0.0/24, callers reaching each other (test `OneCaller_SendsAnIpPacketToAnother_OverSlip_AndItArrives`, RetroIO cee9818). A caller reaches a UDP service on the PC through the gateway 10.42.0.2 and gets the answer (RetroIO, test `ACaller_ReachesAUdpServiceOnThePc_ThroughTheGateway_AndGetsTheAnswer`). TCP to the PC works the same way (test `ACaller_OpensATcpConnectionToThePc_ThroughTheGateway_AndTalks`). A caller mounts a real TNFS server on the PC over UDP (test `ACaller_MountsRetroServersTnfsServer_ThroughTheGateway`). Not tested yet: traffic out to the internet through the NAT. The router sends no ICMP yet, so a caller's ping gets no answer.
+**Next:** a live call from RetroCore's emulated modem (`ATDT 127.0.0.1:6400`), which needs the RetroCore session.
+
+## Open
+
+- Traffic out to the internet through the NAT: not tested yet.
+- The router sends no ICMP yet, so a caller's ping gets no answer.
+- Step 3, the bridge to the real LAN (below).
+- PPP with PAP/CHAP (below).
 
 ## What Ronny decided (2026-11-22)
 
@@ -22,11 +29,6 @@
 - RetroIO will hold the protocols: `RetroIO.Protocols.Slip` (RFC 1055, CSLIP RFC 1144 later) and later
   `RetroIO.Protocols.Ppp` (RFC 1661/1662, PAP/CHAP, IPCP). No threads or timers: line bytes in, whole IP
   packets out, and back.
-
-## Checked in this repository and RetroIO (2026-11-22)
-
-No modem answer side, no SLIP/PPP, no IP router or NAT exists in RetroIO or RetroServer.
-`RetroIO.Protocols.Telnet` exists.
 
 ## The pieces
 
@@ -64,10 +66,6 @@ No modem answer side, no SLIP/PPP, no IP router or NAT exists in RetroIO or Retr
   package is in the local feed with tests.
 - Subnet: **10.42.0.0/24** to start (RetroServer is 10.42.0.1); the size is a setting, so a larger subnet
   than /24 can be configured when needed.
-
-## Open questions for Ronny
-
-- Default TCP port for the phone line: not chosen yet (proposal follows with the service).
 
 ## Agreed with the RetroIO session (2026-11-22)
 

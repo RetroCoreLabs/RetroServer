@@ -91,10 +91,6 @@
 
 - [ ] SSH carrier for host links: `ssh` as the link security of an `HdlcLinks` entry (Ronny, 2026-12-09: "do tls now
       and add an option for ssh later"). Refused by name today, naming this item. Telnet as a carrier: not planned.
-- [ ] RetroAdmin fields on the XMSG node page for `HdlcLinks`, `HdlcBindAddress`, `HdlcLoginUser`, the login
-      password, `TlsCertificatePath`, the certificate password and `ProgramTlsEnabled`: wait for the next RetroIO
-      package (Ronny, 2026-12-09: no package while other uncommitted work is in the RetroIO tree).
-      `EverySettingHasAPageFieldTests` will fail on that package until the fields are added.
 - [ ] Login clients for HDLC lines in RetroCore and nd100x (the bytes: RetroIO protocol reference, "HDLC line
       login"), so an emulator on another computer can dial a TLS listener.
 - [ ] Plug-in servers over gRPC (one stream per program, chat as the first); find how long a SINTRAN client waits.
@@ -127,8 +123,6 @@ is built. Checked 2026-12-12.
       not a second one.
 - [ ] **Linux service.** `Program.cs` has `UseWindowsService()` only. Add `UseSystemd()` and ship a unit file
       (`Type=notify`, data folder through `RETROFS_DATA_PATH`).
-- [ ] README, XMSG hub row: say that a restart of RetroServer drops every machine dialled into its in-process
-  hub; `xmsghub` is the way to run a hub that outlives RetroServer.
 
 ## Goal
 
