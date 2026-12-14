@@ -124,6 +124,23 @@ is built. Checked 2026-12-12.
 - [ ] **Linux service.** `Program.cs` has `UseWindowsService()` only. Add `UseSystemd()` and ship a unit file
       (`Type=notify`, data folder through `RETROFS_DATA_PATH`).
 
+### Carried over from the XMSG and chat finish plan (closed 2026-12-14)
+
+- [ ] **Watch: early end of a COSMOS listing (002C)** and **XMSG error 27 at a link kill** - not seen in 56 and
+      90 rounds. Both are RetroIO BUGS.md rows with the next step written there.
+- [ ] **Our own resends, what is left:** the D100's ~40 s period, two non-secure choices and gaps 4 and 5 - RetroIO
+      BUGS.md row "our own resends". None measured.
+- [ ] **Tell the libxmsg session** (none running on 2026-12-14): alignment rows 1, 2, 5 and 6 are ready to port to
+      the C library; rows 3 and 4 follow the resends work. The rows are in the note "XMSG C alignment", kept in the
+      Migration folder beside the repositories.
+- [ ] **Tell the RetroCore and nd100x sessions** (none running on 2026-12-14): login on HDLC lines is their code.
+- [ ] **Check this server's node keeps the reachability count as lane 2 does:** lane 2 zeroes it both ways when a
+      19h is ANSWERED (nd-lang `docs/measurements/xmsg-innak-lane2-2026-12-12.md`); RetroIO's node does since
+      65f70fae, but whether this server's node path ever resets it on SENDING is not checked. (RetroIO BUGS also
+      notes Ethernet still zeroes it on send - only HDLC was measured.)
+- [ ] **The Ethernet hub keeps its own copy** (about 150 lines) of the node's TLS and login code.
+- [ ] **The retrocommander session** needs the package version 0.1.0-local.20261209235955 when it is back.
+
 ## Goal
 
 RetroServer becomes one XMSG machine (one system number) and replaces xmsgrunner (`RetroXmsg/src/RetroXmsg.Runner`):
