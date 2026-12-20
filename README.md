@@ -87,6 +87,12 @@ example `--Tnfs:Enabled=true --Tnfs:RootDirectory=D:\disks`, or as an environmen
 (`Telemetry__OtlpEndpoint=...`). `RETROFS_DATA_PATH` moves the data folder that holds the settings files, the
 identity store and the logs.
 
+TNFS runs over UDP and TCP, each switched on its own and each listening on the addresses given
+(`tnfs-config.json`: `EnableUdp`, `EnableTcp`, `UdpBindAddresses`, `TcpBindAddresses`; default both on, on
+`0.0.0.0`). For one run: `--Tnfs:EnableTcp=false`, or `--Tnfs:UdpBindAddresses=127.0.0.1` to keep it to this
+machine; several addresses are comma separated, and an address that cannot be read stops the start. Over TCP
+each message goes as its bare bytes, with no length in front, the same as tnfsd and FujiNet.
+
 ### Planned
 
 Not built or not proven yet, so not claimed as working:

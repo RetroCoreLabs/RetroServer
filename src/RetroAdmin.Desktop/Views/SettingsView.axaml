@@ -30,6 +30,12 @@
                 <NumericUpDown Value="{Binding UdpPort}"
                                Minimum="1"
                                Maximum="65535"/>
+                <TextBlock Text="Listen for UDP on, one address per line (0.0.0.0: every address; 127.0.0.1: this computer only). Applies when the server restarts:"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                <TextBox Text="{Binding TnfsUdpBindAddresses}"
+                         AcceptsReturn="True"
+                         MinHeight="40"/>
 
                 <CheckBox IsChecked="{Binding EnableTcp}"
                           Content="Enable TCP"
@@ -40,6 +46,12 @@
                 <NumericUpDown Value="{Binding TcpPort}"
                                Minimum="1"
                                Maximum="65535"/>
+                <TextBlock Text="Listen for TCP on, one address per line (0.0.0.0: every address; 127.0.0.1: this computer only). Applies when the server restarts:"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                <TextBox Text="{Binding TnfsTcpBindAddresses}"
+                         AcceptsReturn="True"
+                         MinHeight="40"/>
                 <TextBlock Text="Most TCP connections at once:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <NumericUpDown Value="{Binding TnfsMaxTcpConnections}"

@@ -404,6 +404,13 @@ public class Program
         Console.WriteLine("  --Tnfs:RootDirectory=<path>     Directory served over TNFS.");
         Console.WriteLine("  --Tnfs:UdpPort=<port>           TNFS UDP port.               (default 16384)");
         Console.WriteLine("  --Tnfs:TcpPort=<port>           TNFS TCP port.               (default 16384)");
+        Console.WriteLine("  --Tnfs:EnableUdp=true|false     TNFS over UDP on or off.     (default true)");
+        Console.WriteLine("  --Tnfs:EnableTcp=true|false     TNFS over TCP on or off.     (default true)");
+        Console.WriteLine("  --Tnfs:UdpBindAddresses=<a,b>   Addresses UDP listens on, comma separated. (default 0.0.0.0)");
+        Console.WriteLine("  --Tnfs:TcpBindAddresses=<a,b>   Addresses TCP listens on, comma separated. (default 0.0.0.0)");
+        Console.WriteLine("                                  127.0.0.1 keeps TNFS to this machine; ::1 and other IPv6 work too.");
+        Console.WriteLine("  --Tnfs:AllowAnonymous=true|false Mounts with no user name.   (default true)");
+        Console.WriteLine("  --Tnfs:AllowedAddresses=<r,r>   Client address ranges allowed, e.g. 192.168.1.0/24. (default all)");
         Console.WriteLine();
         Console.WriteLine("  --Econet:Enabled=true|false     Econet on or off for this run. (default false)");
         Console.WriteLine("  --Econet:RootDirectory=<path>   Directory served over Econet.");

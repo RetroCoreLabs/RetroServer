@@ -89,6 +89,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _tnfsAllowedAddresses = string.Empty;
 
+    /// <summary>Addresses TNFS listens on over UDP, one per line (0.0.0.0 = every address, 127.0.0.1 = this computer only).</summary>
+    [ObservableProperty]
+    private string _tnfsUdpBindAddresses = "0.0.0.0";
+
+    /// <summary>Addresses TNFS listens on over TCP, one per line (0.0.0.0 = every address, 127.0.0.1 = this computer only).</summary>
+    [ObservableProperty]
+    private string _tnfsTcpBindAddresses = "0.0.0.0";
+
     /// <summary>Whether a machine may mount without a user name; such mounts are read-only.</summary>
     [ObservableProperty]
     private bool _tnfsAllowAnonymous = true;
@@ -178,6 +186,8 @@ public partial class SettingsViewModel : ViewModelBase
             TnfsMaxSessionsPerIp = tnfs.Data.MaxSessionsPerIP;
             TnfsSessionTimeoutSeconds = tnfs.Data.SessionTimeoutSeconds;
             TnfsAllowedAddresses = SettingsLines.FormatAddressRanges(tnfs.Data.AllowedAddresses);
+            TnfsUdpBindAddresses = SettingsLines.FormatAddressRanges(tnfs.Data.UdpBindAddresses);
+            TnfsTcpBindAddresses = SettingsLines.FormatAddressRanges(tnfs.Data.TcpBindAddresses);
             TnfsAllowAnonymous = tnfs.Data.AllowAnonymous;
         }
         else
@@ -249,6 +259,8 @@ public partial class SettingsViewModel : ViewModelBase
                     MaxSessionsPerIP = TnfsMaxSessionsPerIp,
                     SessionTimeoutSeconds = TnfsSessionTimeoutSeconds,
                     AllowedAddresses = SettingsLines.ParseAddressRanges(TnfsAllowedAddresses),
+                    UdpBindAddresses = SettingsLines.ParseAddressRanges(TnfsUdpBindAddresses),
+                    TcpBindAddresses = SettingsLines.ParseAddressRanges(TnfsTcpBindAddresses),
                     AllowAnonymous = TnfsAllowAnonymous,
                 });
 
