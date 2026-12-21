@@ -368,7 +368,7 @@ public class Program
     /// <remarks>
     /// Every switch listed here is one the server really reads. The Tnfs:, Econet:, DriveWire: and
     /// XmsgHub: keys are the exact set honoured by ProtocolConfigurationLoader.ApplyTnfsOverrides,
-    /// ApplyEconetOverrides, ApplyDriveWireOverrides, ApplyXmsgHubOverrides and ApplyDialUpOverrides, and
+    /// ApplyEconetOverrides, ApplyDriveWireOverrides, ApplyXmsgHubOverrides, ApplyDialUpOverrides and ApplyX25SwitchOverrides, and
     /// the XmsgNode: keys those of ApplyXmsgNodeOverrides -- if a key is added
     /// there, add it here too, or the help lies. No key is written back into an existing file: each
     /// file is written only when it does not exist yet, and then with the keys given included.
@@ -377,7 +377,7 @@ public class Program
     /// </remarks>
     private static void PrintHelp()
     {
-        Console.WriteLine("RetroServer -- TNFS, Econet, DriveWire, XMSG hub and node, and dial-up server for retro computers.");
+        Console.WriteLine("RetroServer -- TNFS, Econet, DriveWire, XMSG hub and node, dial-up and X.25 switch server for retro computers.");
         Console.WriteLine(BuildIdentity.Describe());
         Console.WriteLine();
         Console.WriteLine("USAGE");
@@ -456,6 +456,13 @@ public class Program
         Console.WriteLine("  --DialUp:Network=<a.b.c.d>                  The callers' subnet.         (default 10.42.0.0)");
         Console.WriteLine("  --DialUp:PrefixLength=<n>                   Its prefix length, 8 to 29.  (default 24)");
         Console.WriteLine("  --DialUp:Greeting=<text>                    Shown before the login.      (default RetroServer ISP)");
+        Console.WriteLine();
+        Console.WriteLine("  X.25 switch (a copy of RetroX25's x25switch, with its telnet management console and");
+        Console.WriteLine("  monitoring stream; ports, routes and users come from an x25switch configuration file). Read");
+        Console.WriteLine("  from x25switch-config.json; these override it for this run only.");
+        Console.WriteLine("  --X25Switch:Enabled=<true|false>            Run the switch.              (default false)");
+        Console.WriteLine("  --X25Switch:ConfigFile=<file>               The x25switch configuration; relative to the data folder. (default none)");
+        Console.WriteLine("  --X25Switch:BindAddress=<address>           Where the console and stream listen. (default 127.0.0.1)");
         Console.WriteLine();
         Console.WriteLine("  XMSG node (RetroServer as an XMSG machine: it joins the hub, and client and server");
         Console.WriteLine("  programs such as retro-chat and retro-chat-server connect to it). Read from");
