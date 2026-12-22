@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.X25SwitchSettingsView"
+             x:DataType="vm:X25SwitchSettingsViewModel">
+
+    <!-- Top: x25switch-config.json (which file, where the consoles listen), the switch's state and Restart.
+         Below: the switch's own configuration file, one card per kind of section, built from the server's
+         description of the file. The on/off switch is on the Modules page. -->
+    <StackPanel Spacing="16" MaxWidth="1100" HorizontalAlignment="Left">
+        <TextBlock Classes="heading" Text="X.25 Switch Settings"/>
+        <TextBlock Classes="help" TextWrapping="Wrap"
+                   Text="RetroServer's X.25 switch: its lines (ports), where calls go (routes), and who may use its telnet console. The switch reads them from its own configuration file."/>
+
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Grid.Row="0" Text="Configuration file" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ConfigFile}"
+                             PlaceholderText="for example x25/switch.conf"
+                             ToolTip.Tip="The switch's file of ports, routes and users. A name without a folder is taken from RetroServer's data folder."/>
+                    <TextBlock Grid.Row="1" Text="Listen address" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding BindAddress}"
+                             ToolTip.Tip="Where the telnet management console and the monitoring stream listen. 127.0.0.1 = this computer only. 0.0.0.0 = other computers too."/>
+                    <TextBlock Grid.Row="2" Text="Switch" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding StateText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Grid>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                        <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
+                        <Button Content="Restart switch" Command="{Binding RestartCommand}" IsVisible="{Binding Running}"
+                                ToolTip.Tip="Stops the switch and starts it again from what is saved. Calls that are up are cleared. RetroServer keeps running."/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Classes="section" Text="Configuration file"/>
+        <TextBlock Classes="help" Text="{Binding FilePath}" IsVisible="{Binding FilePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+        <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="12"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:X25ConfigGroup">
+                    <Expander Header="{Binding Title}" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="help" Text="{Binding Description}" TextWrapping="Wrap"/>
+                            <Grid ColumnDefinitions="220,*">
+                                <!-- Numbered sections: the list of entries, with Add and Remove. -->
+                                <DockPanel Grid.Column="0" Margin="0,0,12,0" IsVisible="{Binding Numbered}">
+                                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+                                        <Button Content="Add" Command="{Binding AddCommand}"/>
+                                        <Button Content="Remove" Command="{Binding RemoveCommand}"/>
+                                    </StackPanel>
+                                    <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding Selected}" MinHeight="120" MaxHeight="320">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:X25ConfigEntry">
+                                                <TextBlock Text="{Binding Label}"/>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+
+                                <!-- The chosen entry's fields. -->
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Selected.Fields}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="6"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:X25ConfigField">
+                                            <Grid ColumnDefinitions="200,*" ToolTip.Tip="{Binding Help}">
+                                                <TextBlock Grid.Column="0" Text="{Binding Title}" VerticalAlignment="Center"/>
+                                                <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="{Binding Placeholder}"
+                                                         IsVisible="{Binding IsText}"/>
+                                                <TextBox Grid.Column="1" Text="{Binding Value}" PlaceholderText="{Binding Placeholder}"
+                                                         PasswordChar="*" IsVisible="{Binding IsSecret}"/>
+                                                <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Value}"
+                                                          MinWidth="160" IsVisible="{Binding IsChoice}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </StackPanel>
+                    </Expander>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button Classes="accent" Content="Save file" Command="{Binding SaveFileCommand}"
+                        ToolTip.Tip="The server checks the file with the switch's own reader before it writes it, and keeps comments and keys this page does not show."/>
+                <Button Content="Reload file" Command="{Binding LoadFileCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding FileMessage}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+    </StackPanel>
+</UserControl>

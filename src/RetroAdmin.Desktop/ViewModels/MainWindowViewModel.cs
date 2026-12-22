@@ -76,6 +76,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private bool _dialUpOn;
 
     [ObservableProperty]
+    private bool _x25SwitchOn;
+
+    [ObservableProperty]
     private bool _cosmosOn;
 
     /// <summary>
@@ -263,6 +266,11 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// Gets the dial-up card, for its side panel row's state.
     /// </summary>
     public OverviewCard DialUpCard => Overview.Card(ModulesViewModel.DialUp);
+
+    /// <summary>
+    /// Gets the X.25 switch card, for its side panel row's state.
+    /// </summary>
+    public OverviewCard X25SwitchCard => Overview.Card(ModulesViewModel.X25Switch);
 
     /// <summary>
     /// Stops following the server: the window closes because another server is to be managed. Every open page is let
@@ -555,6 +563,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         XmsgHubOn = Contains(on, ModulesViewModel.XmsgHub);
         XmsgNodeOn = Contains(on, ModulesViewModel.XmsgNode);
         DialUpOn = Contains(on, ModulesViewModel.DialUp);
+        X25SwitchOn = Contains(on, ModulesViewModel.X25Switch);
         CosmosOn = Contains(on, ModulesViewModel.CosmosFileServer);
 
         HashSet<string> keep = new HashSet<string>(ServerPages);
@@ -590,6 +599,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             keep.Add("DialUp");
             keep.Add("DialUpMonitor");
+        }
+
+        if (X25SwitchOn)
+        {
+            keep.Add("X25Switch");
+            keep.Add("X25SwitchMonitor");
         }
         _allowed = keep;
         HashSet<string> tabs = new HashSet<string>();
@@ -686,6 +701,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         "XmsgNodeMonitor" or "XmsgNode" => ModuleTab + ModulesViewModel.XmsgNode,
         "CosmosFileServer" => ModuleTab + ModulesViewModel.CosmosFileServer,
         "DialUpMonitor" or "DialUp" => ModuleTab + ModulesViewModel.DialUp,
+        "X25SwitchMonitor" or "X25Switch" => ModuleTab + ModulesViewModel.X25Switch,
         _ => key,
     };
 
@@ -699,6 +715,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         ModulesViewModel.XmsgNode => new[] { new ModuleView("XmsgNodeMonitor", "Monitor", false), new ModuleView("XmsgNode", "Settings", true) },
         ModulesViewModel.CosmosFileServer => new[] { new ModuleView("CosmosFileServer", "Settings", true) },
         ModulesViewModel.DialUp => new[] { new ModuleView("DialUpMonitor", "Monitor", false), new ModuleView("DialUp", "Settings", true) },
+        ModulesViewModel.X25Switch => new[] { new ModuleView("X25SwitchMonitor", "Monitor", false), new ModuleView("X25Switch", "Settings", true) },
         _ => throw new ArgumentException("No module called " + module, nameof(module)),
     };
 
@@ -798,6 +815,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         ModuleTab + ModulesViewModel.XmsgNode => "XMSG node",
         ModuleTab + ModulesViewModel.CosmosFileServer => "COSMOS file server",
         ModuleTab + ModulesViewModel.DialUp => "Dial-up",
+        ModuleTab + ModulesViewModel.X25Switch => "X.25 switch",
         "TNFS" => "TNFS Monitor",
         "TnfsSettings" => "TNFS Settings",
         "EconetSettings" => "Econet Settings",
@@ -808,6 +826,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         "DriveWireMonitor" => "DriveWire Monitor",
         "XmsgNodeMonitor" => "XMSG Node Monitor",
         "DialUpMonitor" => "Dial-up Monitor",
+        "X25Switch" => "X.25 Switch Settings",
+        "X25SwitchMonitor" => "X.25 Switch Monitor",
         "Econet" => "Econet Monitor",
         "XmsgHub" => "XMSG Hub",
         "StorageFolders" => "Who Sees What",
@@ -848,6 +868,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         "EconetSettings" => new SettingsViewModel(_connection, SettingsSection.Econet),
         "Modules" => _modules,
         "DialUp" => new DialUpSettingsViewModel(_connection),
+        "X25Switch" => new X25SwitchSettingsViewModel(_connection),
+        "X25SwitchMonitor" => new X25SwitchMonitorViewModel(_connection),
 
         // Monitors of the modules without a page of their own: the telemetry page fixed on that module's part. The
         // names are the TelemetryName constants of the servers in RetroIO.

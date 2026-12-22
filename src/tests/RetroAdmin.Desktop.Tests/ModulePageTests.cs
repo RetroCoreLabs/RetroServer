@@ -85,10 +85,10 @@ public class ModulePageTests
             shell.OnModulesSaved(new[] { ModulesViewModel.Tnfs });
             Dispatcher.UIThread.RunJobs();
             Assert.That(card.Figure, Is.EqualTo("12 requests"));
-            Assert.That(shell.Overview.Summary, Is.EqualTo("1 of 7 modules running"));
+            Assert.That(shell.Overview.Summary, Is.EqualTo("1 of 8 modules running"));
             SideNavItem? row = Find<SideNavItem>(window, item => item.Key == "Module.TNFS");
             Assert.That(row!.Status, Is.EqualTo(ItemStatus.On), "The row's dot follows the card");
-            Assert.That(Find<TextBlock>(window, block => block.Name == "ModulesRunning")!.Text, Is.EqualTo("1 of 7 modules running"));
+            Assert.That(Find<TextBlock>(window, block => block.Name == "ModulesRunning")!.Text, Is.EqualTo("1 of 8 modules running"));
         }
         finally
         {

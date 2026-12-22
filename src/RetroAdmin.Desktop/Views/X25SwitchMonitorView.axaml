@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.X25SwitchMonitorView"
+             x:DataType="vm:X25SwitchMonitorViewModel">
+
+    <!-- The running X.25 switch, read every two seconds: state, ports, calls up now, and its log. -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,200,Auto,200,Auto,*" VerticalAlignment="Top" MinHeight="800"
+          Height="{Binding $parent[ScrollViewer].Viewport.Height}">
+        <TextBlock Grid.Row="0" Classes="heading" Text="X.25 Switch Monitor" Margin="0,0,0,10"/>
+        <TextBlock Grid.Row="1" Text="{Binding State}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="2" Classes="help" Text="{Binding Details}" Margin="0,4,0,10"/>
+
+        <TextBlock Grid.Row="3" Classes="section" Text="Ports" Margin="0,0,0,6"/>
+        <DataGrid Grid.Row="4" ItemsSource="{Binding Ports}" AutoGenerateColumns="False" IsReadOnly="True"
+                  Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"
+                  GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Port" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="70"/>
+                <DataGridTextColumn Header="Transport" Binding="{Binding Transport}" Width="95"/>
+                <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" Width="55"/>
+                <DataGridCheckBoxColumn Header="Running" Binding="{Binding Active}" Width="75"/>
+                <DataGridCheckBoxColumn Header="Connected" Binding="{Binding PeerConnected}" Width="85"/>
+                <DataGridTextColumn Header="Calls in" Binding="{Binding CallsIn}" Width="70"/>
+                <DataGridTextColumn Header="Calls out" Binding="{Binding CallsOut}" Width="75"/>
+                <DataGridTextColumn Header="Cleared" Binding="{Binding CallsCleared}" Width="70"/>
+                <DataGridTextColumn Header="Packets in" Binding="{Binding PacketsIn}" Width="85"/>
+                <DataGridTextColumn Header="Packets out" Binding="{Binding PacketsOut}" Width="90"/>
+                <DataGridTextColumn Header="Bytes in" Binding="{Binding BytesIn}" Width="85"/>
+                <DataGridTextColumn Header="Bytes out" Binding="{Binding BytesOut}" Width="85"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="5" Classes="section" Text="Calls up now" Margin="0,10,0,6"/>
+        <DataGrid Grid.Row="6" ItemsSource="{Binding Calls}" AutoGenerateColumns="False" IsReadOnly="True"
+                  Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"
+                  GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Calling" Binding="{Binding Calling}" Width="*"/>
+                <DataGridTextColumn Header="Called" Binding="{Binding Called}" Width="*"/>
+                <DataGridTextColumn Header="In port" Binding="{Binding InPort}" Width="65"/>
+                <DataGridTextColumn Header="In channel" Binding="{Binding InChannel}" Width="85"/>
+                <DataGridTextColumn Header="Out port" Binding="{Binding OutPort}" Width="70"/>
+                <DataGridTextColumn Header="Out channel" Binding="{Binding OutChannel}" Width="90"/>
+                <DataGridCheckBoxColumn Header="Connected" Binding="{Binding Connected}" Width="85"/>
+                <DataGridTextColumn Header="Seconds" Binding="{Binding Seconds}" Width="70"/>
+                <DataGridTextColumn Header="Bytes sent" Binding="{Binding BytesForward}" Width="85"/>
+                <DataGridTextColumn Header="Bytes back" Binding="{Binding BytesReverse}" Width="85"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="7" Classes="section" Text="Switch log" Margin="0,10,0,6"/>
+        <DataGrid Grid.Row="8" ItemsSource="{Binding LogLines}" AutoGenerateColumns="False" IsReadOnly="True"
+                  Background="{DynamicResource UiWindowBrush}" Foreground="{DynamicResource UiTextBrush}"
+                  GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat='{}{0:HH:mm:ss}'}" Width="80"/>
+                <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="95"/>
+                <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

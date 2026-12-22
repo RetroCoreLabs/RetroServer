@@ -143,6 +143,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         ModulesViewModel.XmsgHub => "RetroIO.XmsgHub",
         ModulesViewModel.XmsgNode => "RetroIO.XmsgNode",
         ModulesViewModel.DialUp => "RetroIO.DialUp",
+        ModulesViewModel.X25Switch => "RetroIO.X25Switch",
         ModulesViewModel.CosmosFileServer => "RetroIO.XmsgNode",
         _ => null,
     };
@@ -156,6 +157,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         ModulesViewModel.XmsgHub => "XmsgHub",
         ModulesViewModel.XmsgNode => "XmsgNodeMonitor",
         ModulesViewModel.DialUp => "DialUpMonitor",
+        ModulesViewModel.X25Switch => "X25SwitchMonitor",
         _ => null,
     };
 
@@ -168,6 +170,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         ModulesViewModel.XmsgNode => "XmsgNode",
         ModulesViewModel.CosmosFileServer => "CosmosFileServer",
         ModulesViewModel.DialUp => "DialUp",
+        ModulesViewModel.X25Switch => "X25Switch",
         _ => null,
     };
 
@@ -280,6 +283,9 @@ public partial class OverviewCard : ObservableObject
         ModulesViewModel.XmsgNode => ItemKind.XmsgNode,
         ModulesViewModel.CosmosFileServer => ItemKind.CosmosFileServer,
         ModulesViewModel.DialUp => ItemKind.DialUp,
+
+        // RetroFrame has no X.25 icon of its own; the gateway one is the nearest (a switch joins lines).
+        ModulesViewModel.X25Switch => ItemKind.Gateway,
         _ => ItemKind.None,
     };
 
@@ -371,6 +377,7 @@ public partial class OverviewCard : ObservableObject
             ModulesViewModel.XmsgHub => ("retroio.xmsghub.machines", "machine", "machines"),
             ModulesViewModel.XmsgNode => ("retroio.xmsgnode.programs", "program", "programs"),
             ModulesViewModel.DialUp => ("retroio.dialup.calls.active", "call", "calls"),
+            ModulesViewModel.X25Switch => ("retroio.x25switch.calls.active", "call", "calls"),
             _ => (string.Empty, string.Empty, string.Empty),
         };
         for (int i = 0; i < metrics.Count; i++)

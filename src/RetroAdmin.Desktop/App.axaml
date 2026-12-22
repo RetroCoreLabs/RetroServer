@@ -64,6 +64,12 @@
         <DataTemplate DataType="vm:TelemetryViewModel">
             <views:TelemetryView />
         </DataTemplate>
+        <DataTemplate DataType="vm:X25SwitchSettingsViewModel">
+            <views:X25SwitchSettingsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:X25SwitchMonitorViewModel">
+            <views:X25SwitchMonitorView />
+        </DataTemplate>
         <DataTemplate DataType="vm:XmsgHubViewModel">
             <views:XmsgHubView />
         </DataTemplate>

@@ -39,6 +39,7 @@ public class EverySettingHasAPageFieldTests
         yield return Case(typeof(DriveWireDriveSettingDto), "ViewModels/DriveWireSettingsViewModel.cs");
         yield return Case(typeof(XmsgNodeSettingsDto), "ViewModels/XmsgNodeSettingsViewModel.cs");
         yield return Case(typeof(XmsgHubSettingsDto), "ViewModels/XmsgHubViewModel.cs");
+        yield return Case(typeof(X25SwitchSettingsDto), "ViewModels/X25SwitchSettingsViewModel.cs");
         yield return Case(typeof(SecuritySettingsDto), "ViewModels/SecuritySettingsViewModel.cs");
         yield return Case(typeof(StartupSettingsDto), "ViewModels/StartupSettingsViewModel.cs");
         yield return Case(typeof(FirewallConfigDto), "ViewModels/FirewallViewModel.cs");

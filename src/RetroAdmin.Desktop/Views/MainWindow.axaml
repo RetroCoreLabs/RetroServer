@@ -90,6 +90,8 @@
                                 IsVisible="{Binding CosmosOn}" Command="{Binding NavigateCommand}" CommandParameter="Module.CosmosFileServer"/>
                 <rf:SideNavItem Key="Module.DialUp" Text="Dial-up" Kind="DialUp" Status="{Binding DialUpCard.Status}" StatusText="{Binding DialUpCard.State}"
                                 IsVisible="{Binding DialUpOn}" Command="{Binding NavigateCommand}" CommandParameter="Module.DialUp"/>
+                <rf:SideNavItem Key="Module.X25Switch" Text="X.25 switch" Kind="Gateway" Status="{Binding X25SwitchCard.Status}" StatusText="{Binding X25SwitchCard.State}"
+                                IsVisible="{Binding X25SwitchOn}" Command="{Binding NavigateCommand}" CommandParameter="Module.X25Switch"/>
                 <rf:SideNavGroup Picture="🖥️" Text="Server"/>
                 <rf:SideNavItem Key="Users" Text="Users and groups" Icon="{x:Static rf:LineIcons.Users}" Command="{Binding NavigateCommand}" CommandParameter="Users"/>
                 <rf:SideNavItem Key="Firewall" Text="Firewall" Icon="{x:Static rf:LineIcons.Shield}" Command="{Binding NavigateCommand}" CommandParameter="Firewall"/>

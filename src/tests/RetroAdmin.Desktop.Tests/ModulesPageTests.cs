@@ -39,9 +39,22 @@ public class ModulesPageTests
         Assert.That(tnfs.Enabled, Is.False);
         Assert.That(tnfs.IsChanged, Is.False);
 
-        ModuleRow dialUp = modules.Modules[modules.Modules.Count - 1];
-        Assert.That(dialUp.Key, Is.EqualTo(ModulesViewModel.DialUp));
-        Assert.That(dialUp.CanChange, Is.True, "Dial-up has its management calls (RetroIO d9cfaf8), so its switch can change");
+        Assert.That(Row(modules, ModulesViewModel.DialUp).CanChange, Is.True, "Dial-up has its management calls (RetroIO d9cfaf8), so its switch can change");
+        Assert.That(Row(modules, ModulesViewModel.X25Switch).CanChange, Is.True, "the X.25 switch has its management calls (api/v1/x25switch), so its switch can change");
+    }
+
+    private static ModuleRow Row(ModulesViewModel modules, string key)
+    {
+        for (int i = 0; i < modules.Modules.Count; i++)
+        {
+            if (modules.Modules[i].Key == key)
+            {
+                return modules.Modules[i];
+            }
+        }
+
+        Assert.Fail("no module " + key);
+        return null!;
     }
 
     /// <summary>

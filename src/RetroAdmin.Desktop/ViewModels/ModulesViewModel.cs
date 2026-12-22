@@ -65,6 +65,11 @@ public partial class ModulesViewModel : ViewModelBase
     /// </summary>
     public const string DialUp = "DialUp";
 
+    /// <summary>
+    /// Key of the X.25 switch module.
+    /// </summary>
+    public const string X25Switch = "X25Switch";
+
     private readonly ManagementConnection _connection;
 
     // The last blocks read, sent back with only the switch changed.
@@ -72,6 +77,7 @@ public partial class ModulesViewModel : ViewModelBase
     private XmsgNodeSettingsDto? _node;
     private DriveWireSettingsDto? _driveWire;
     private DialUpSettingsDto? _dialUp;
+    private X25SwitchSettingsDto? _x25;
 
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
@@ -92,6 +98,7 @@ public partial class ModulesViewModel : ViewModelBase
         Modules.Add(new ModuleRow(XmsgNode, "XMSG node", "RetroServer as a Norsk Data XMSG machine on the hub or an HDLC line."));
         Modules.Add(new ModuleRow(CosmosFileServer, "COSMOS file server", "Serves files to ND machines as *FA-SERVER. Runs inside the XMSG node, so needs it on."));
         Modules.Add(new ModuleRow(DialUp, "Dial-up", "Dial-up internet for old machines with a modem."));
+        Modules.Add(new ModuleRow(X25Switch, "X.25 switch", "An X.25 packet switch: lines to old machines and other switches, calls routed between them. Needs its configuration file set on its Settings page first."));
         _ = LoadAsync();
     }
 
@@ -152,9 +159,11 @@ public partial class ModulesViewModel : ViewModelBase
         ApiResponse<XmsgHubSettingsDto>? hub = await _connection.Api.GetXmsgHubSettingsAsync();
         ApiResponse<XmsgNodeSettingsDto>? node = await _connection.Api.GetXmsgNodeSettingsAsync();
         ApiResponse<DialUpSettingsDto>? dialUp = await _connection.Api.GetDialUpSettingsAsync();
+        ApiResponse<X25SwitchSettingsDto>? x25 = await _connection.Api.GetX25SwitchSettingsAsync();
         if (tnfs is not { Success: true, Data: not null } || econet is not { Success: true, Data: not null }
             || driveWire is not { Success: true, Data: not null } || hub is not { Success: true, Data: not null }
-            || node is not { Success: true, Data: not null } || dialUp is not { Success: true, Data: not null })
+            || node is not { Success: true, Data: not null } || dialUp is not { Success: true, Data: not null }
+            || x25 is not { Success: true, Data: not null })
         {
             _connection.RaiseError("Could not read the module switches from the server.");
             return;
@@ -164,6 +173,7 @@ public partial class ModulesViewModel : ViewModelBase
         _hub = hub.Data;
         _node = node.Data;
         _dialUp = dialUp.Data;
+        _x25 = x25.Data;
         Find(Tnfs).Read(tnfs.Data.Enabled);
         Find(Econet).Read(econet.Data.Enabled);
         Find(DriveWire).Read(driveWire.Data.Enabled);
@@ -171,6 +181,7 @@ public partial class ModulesViewModel : ViewModelBase
         Find(XmsgNode).Read(node.Data.Enabled);
         Find(CosmosFileServer).Read(node.Data.FileServerEnabled);
         Find(DialUp).Read(dialUp.Data.Enabled);
+        Find(X25Switch).Read(x25.Data.Enabled);
         SettingsMessage = string.Empty;
         Saved?.Invoke(SavedOn());
     }
@@ -184,7 +195,7 @@ public partial class ModulesViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (!_connection.IsAuthenticated || _hub == null || _node == null || _driveWire == null || _dialUp == null)
+        if (!_connection.IsAuthenticated || _hub == null || _node == null || _driveWire == null || _dialUp == null || _x25 == null)
         {
             _connection.RaiseError("Not connected.");
             return;
@@ -245,6 +256,14 @@ public partial class ModulesViewModel : ViewModelBase
         {
             _dialUp.Enabled = row.Enabled;
             ApiResponse<DialUpSettingsDto>? r = await _connection.Api.UpdateDialUpSettingsAsync(_dialUp);
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+        }
+
+        row = Find(X25Switch);
+        if (row.IsChanged)
+        {
+            _x25.Enabled = row.Enabled;
+            ApiResponse<X25SwitchSettingsDto>? r = await _connection.Api.UpdateX25SwitchSettingsAsync(_x25);
             failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
         }
 
