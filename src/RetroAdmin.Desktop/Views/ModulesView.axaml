@@ -5,10 +5,10 @@
              x:DataType="vm:ModulesViewModel">
 
     <!-- One switch per module, saved together (Ronny, 2026-12-02). Buttons right-aligned in Windows order, Save first
-         (UI style guide, dialog buttons). The server reads the switches at start, so the page says a restart is needed. -->
+         (UI style guide, dialog buttons). The server starts or stops a module as soon as its switch is saved, without a restart. -->
     <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
         <TextBlock Classes="heading" Text="Modules"/>
-        <TextBlock Classes="help" Text="Choose which parts RetroServer runs. A module that is off has no pages in the side panel. Changes take effect when RetroServer restarts."/>
+        <TextBlock Classes="help" Text="Choose which parts RetroServer runs. A module that is off has no pages in the side panel. A module starts or stops as soon as you save; RetroServer keeps running."/>
 
         <Border Classes="card">
             <ItemsControl ItemsSource="{Binding Modules}">

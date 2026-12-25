@@ -25,8 +25,9 @@ namespace RetroAdmin.Desktop.ViewModels;
 ///  - The XMSG hub, the XMSG node and DriveWire take their whole settings block, so it is read, the switch changed and
 ///    the block sent back. The COSMOS file server is a switch inside the XMSG node's block.
 ///  - Dial-up takes its whole settings block too (calls added by RetroIO on 2026-12-02, commit d9cfaf8).
-/// The server reads its settings at start, so a change applies after a restart; loading and unloading a module while
-/// the server runs is queued server work. The page says so rather than pretending the module stopped.
+/// The server starts or stops a module as soon as its switch is saved, without a restart (RetroIO's
+/// ProtocolServerSwitches). A module that cannot start makes the save fail with the reason, and the page shows it.
+/// Before 2026-12-25 this said a change applied after a restart, which was no longer true.
 /// </remarks>
 public partial class ModulesViewModel : ViewModelBase
 {
@@ -98,7 +99,7 @@ public partial class ModulesViewModel : ViewModelBase
         Modules.Add(new ModuleRow(XmsgNode, "XMSG node", "RetroServer as a Norsk Data XMSG machine on the hub or an HDLC line."));
         Modules.Add(new ModuleRow(CosmosFileServer, "COSMOS file server", "Serves files to ND machines as *FA-SERVER. Runs inside the XMSG node, so needs it on."));
         Modules.Add(new ModuleRow(DialUp, "Dial-up", "Dial-up internet for old machines with a modem."));
-        Modules.Add(new ModuleRow(X25Switch, "X.25 switch", "An X.25 packet switch: lines to old machines and other switches, calls routed between them. Needs its configuration file set on its Settings page first."));
+        Modules.Add(new ModuleRow(X25Switch, "X.25 switch", "An X.25 packet switch: lines to old machines and other switches, calls routed between them. Switched on for the first time, it gets a configuration file with no ports yet; add ports on its Settings page."));
         _ = LoadAsync();
     }
 
@@ -273,7 +274,8 @@ public partial class ModulesViewModel : ViewModelBase
             return;
         }
 
-        SettingsMessage = "Saved. The change takes effect when RetroServer restarts.";
+        // The server starts or stops each module as soon as its switch is saved (Ronny: no server restart).
+        SettingsMessage = "Saved. Each module is started or stopped now.";
         Saved?.Invoke(SavedOn());
     }
 
