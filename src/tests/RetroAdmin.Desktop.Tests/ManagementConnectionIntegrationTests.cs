@@ -87,12 +87,20 @@ public class ManagementConnectionIntegrationTests
         string imagePath = Path.Combine(_dataPath, "drive0.dsk");
         File.WriteAllBytes(imagePath, _driveWireImage);
 
+        // The server built together with this test. "dotnet run" takes Debug when nothing is said, so a Release test
+        // run started whatever Debug server an earlier day had left there.
+#if DEBUG
+        const string configuration = "Debug";
+#else
+        const string configuration = "Release";
+#endif
+
         _server = new Process
         {
             StartInfo = new ProcessStartInfo
             {
                 FileName = "dotnet",
-                Arguments = $"run --project \"{project}\" --no-build -- " +
+                Arguments = $"run --project \"{project}\" --no-build -c {configuration} -- " +
                             $"--Management:Urls={TestManagementUrls} " +
                             $"--Tnfs:UdpPort={TestTnfsPort} --Tnfs:TcpPort={TestTnfsPort} " +
                             $"--Econet:UdpPort={TestEconetPort} " +

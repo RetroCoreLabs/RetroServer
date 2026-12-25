@@ -139,7 +139,7 @@ A test, `EverySettingHasAPageFieldTests`, fails when a server setting has no fie
 
 ## Technology
 
-.NET 10, Avalonia 11.3.6, CommunityToolkit.Mvvm, LiveCharts (SkiaSharp) for the graphs. The exact versions are in
+.NET 11, Avalonia 11.3.6, CommunityToolkit.Mvvm, LiveCharts (SkiaSharp) for the graphs. The exact versions are in
 `src/Directory.Packages.props`. The app is MVVM: `ViewModels/`, `Views/`, and `Services/ServerControl/` for the
 connection and the start/stop controllers.
 
