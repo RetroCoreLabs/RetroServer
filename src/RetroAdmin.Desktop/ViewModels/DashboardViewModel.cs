@@ -26,9 +26,9 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// </summary>
 /// <remarks>
 /// Ronny, 2026-12-02: "maybe start with one all-up monitoring". "Switched on" is the module's switch as the server's
-/// settings have it (the Modules page). "Reporting" means the module is among the parts the server's telemetry lists
-/// now, polled every two seconds; a module switched on but not reporting is on in the settings but not running, for
-/// example before RetroServer has been restarted.
+/// settings have it (the Modules page). "Reporting" (IsReporting) means the server says the module's server runs now
+/// (api/v1/server/protocols), polled every two seconds; a module switched on but not running is on in the settings but
+/// did not start. Until 2026-12-25 "reporting" meant being in the telemetry list, which also lists stopped parts.
 /// Each card has one live figure, a metric of the module's own (2026-12-02); one call brings every module's metrics.
 /// It used to be the Dashboard: one card with the connection.
 /// </remarks>
@@ -95,7 +95,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
             int running = 0;
             for (int i = 0; i < Cards.Count; i++)
             {
-                if (Cards[i].IsOn)
+                if (Cards[i].IsOn || Cards[i].RunsThoughOff)
                     running++;
             }
 
@@ -187,12 +187,19 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
                 return;
 
             List<TelemetrySourceDto> list = sources.Data;
+
+            // Whether each module runs: the server's own answer (see OverviewCard.Mark). No answer, no change.
+            ApiResponse<List<ProtocolServerStateDto>>? servers = await _connection.Api.GetProtocolServersAsync().ConfigureAwait(false);
+            if (servers is not { Success: true, Data: not null })
+                return;
+
+            List<ProtocolServerStateDto> running = servers.Data;
             ApiResponse<MetricsResponse>? answer = await _connection.Api.GetTelemetryMetricsAsync().ConfigureAwait(false);
             List<MetricDto> metrics = answer is { Success: true, Data: not null } ? answer.Data.Metrics : new List<MetricDto>();
             Dispatcher.UIThread.Post(() =>
             {
                 for (int i = 0; i < Cards.Count; i++)
-                    Cards[i].Mark(list, metrics);
+                    Cards[i].Mark(list, metrics, running);
             });
         }
         finally
@@ -290,9 +297,24 @@ public partial class OverviewCard : ObservableObject
     };
 
     /// <summary>
-    /// Gets the state for the status dot: off, on, or on in the settings but not running (warning).
+    /// Gets the state for the status dot: off, on, or a warning when the switch and what runs differ (on in the
+    /// settings but not running, or running although the settings have it off).
     /// </summary>
-    public ItemStatus Status => !Module.SavedEnabled ? ItemStatus.Off : IsReporting ? ItemStatus.On : ItemStatus.Warning;
+    /// <remarks>
+    /// A module can run with its saved switch off: RetroServer started with --Tnfs:Enabled=true (and the same for every
+    /// module) runs it for that run only and leaves the file as it was. Until 2026-12-25 the card said "Off" then, while
+    /// the server served (found by LiveServerWindowTests). The COSMOS file server has no part of its own (it reports
+    /// as the XMSG node), so a running node says nothing about it and it is never shown as running when it is off.
+    /// </remarks>
+    public ItemStatus Status => !Module.SavedEnabled
+        ? (RunsThoughOff ? ItemStatus.Warning : ItemStatus.Off)
+        : IsReporting ? ItemStatus.On : ItemStatus.Warning;
+
+    /// <summary>
+    /// Gets a value indicating whether the module runs although its saved switch is off (switched on for one run on
+    /// RetroServer's command line).
+    /// </summary>
+    public bool RunsThoughOff => !Module.SavedEnabled && IsReporting && Module.Key != ModulesViewModel.CosmosFileServer;
 
     /// <summary>
     /// Gets a value indicating whether the module is on and running.
@@ -305,9 +327,10 @@ public partial class OverviewCard : ObservableObject
     public bool IsWarning => Status == ItemStatus.Warning;
 
     /// <summary>
-    /// Gets a value indicating whether the module is switched off.
+    /// Gets a value indicating whether the module is switched off in its settings (it may still run for this run only).
+    /// The card's buttons follow the switch, as the side panel does: an off module offers "Turn on...".
     /// </summary>
-    public bool IsOff => Status == ItemStatus.Off;
+    public bool IsOff => !Module.SavedEnabled;
 
     /// <summary>
     /// Gets a value indicating whether there is a live figure to show.
@@ -325,14 +348,19 @@ public partial class OverviewCard : ObservableObject
     public bool ShowSettings => _settings != null && !IsOff;
 
     /// <summary>
-    /// Gets the state in words: off, on and running, or on but not running.
+    /// The state of a module that runs although its saved switch is off.
+    /// </summary>
+    public const string RunningThoughOffText = "Running for this run only: off in its settings";
+
+    /// <summary>
+    /// Gets the state in words: off, on and running, on but not running, or running for this run only.
     /// </summary>
     public string State
     {
         get
         {
             if (!Module.SavedEnabled)
-                return "Off";
+                return RunsThoughOff ? RunningThoughOffText : "Off";
             if (Module.Key == ModulesViewModel.CosmosFileServer)
                 return IsReporting ? "Running, inside the XMSG node" : "On, but the XMSG node it runs inside is not running";
             return IsReporting ? "Running" : "On, but not running (restart RetroServer?)";
@@ -340,30 +368,62 @@ public partial class OverviewCard : ObservableObject
     }
 
     /// <summary>
-    /// Marks the card from the parts the server lists now.
+    /// Marks the card from what the server says now: whether the module's server runs, and its telemetry.
     /// </summary>
+    /// <remarks>
+    /// Whether it runs comes from the server's own list of protocol servers (api/v1/server/protocols), never from the
+    /// telemetry list: a part stays in the telemetry list after it has stopped, and one that never started can be there
+    /// too, so until 2026-12-25 a stopped Econet showed as running (found by LiveServerWindowTests). The COSMOS file
+    /// server runs inside the XMSG node, so it runs when the node does.
+    /// </remarks>
     /// <param name="sources">
-    /// The parts reporting.
+    /// The parts in the telemetry list, for the number of series.
     /// </param>
     /// <param name="metrics">
     /// Every part's metrics, for the live figure.
     /// </param>
-    public void Mark(List<TelemetrySourceDto> sources, List<MetricDto> metrics)
+    /// <param name="servers">
+    /// The protocol servers with whether each runs now.
+    /// </param>
+    public void Mark(List<TelemetrySourceDto> sources, List<MetricDto> metrics, List<ProtocolServerStateDto> servers)
     {
         Figure = FigureFrom(metrics);
-        for (int i = 0; i < sources.Count; i++)
+        bool running = false;
+        string? server = ServerNameOf(Module.Key);
+        for (int i = 0; i < servers.Count; i++)
         {
-            if (sources[i].Name == _telemetryName)
+            if (servers[i].Name == server)
             {
-                IsReporting = true;
-                Series = sources[i].Series;
-                return;
+                running = servers[i].Running;
+                break;
             }
         }
 
-        IsReporting = false;
+        IsReporting = running;
         Series = 0;
+        for (int i = 0; running && i < sources.Count; i++)
+        {
+            if (sources[i].Name == _telemetryName)
+            {
+                Series = sources[i].Series;
+                break;
+            }
+        }
     }
+
+    // The protocol server's name in api/v1/server/protocols (RetroIO's ProtocolServerSwitches names).
+    private static string? ServerNameOf(string key) => key switch
+    {
+        ModulesViewModel.Tnfs => "tnfs",
+        ModulesViewModel.Econet => "econet",
+        ModulesViewModel.DriveWire => "drivewire",
+        ModulesViewModel.XmsgHub => "xmsghub",
+        ModulesViewModel.XmsgNode => "xmsgnode",
+        ModulesViewModel.CosmosFileServer => "xmsgnode",
+        ModulesViewModel.DialUp => "dialup",
+        ModulesViewModel.X25Switch => "x25switch",
+        _ => null,
+    };
 
     // The module's one live figure, in words; empty while the server does not report it. The names are the ones the
     // servers in RetroIO give their metrics.

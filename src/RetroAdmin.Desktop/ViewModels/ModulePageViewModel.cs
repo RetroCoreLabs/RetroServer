@@ -56,6 +56,8 @@ public sealed partial class ModulePageViewModel : ViewModelBase, IDisposable
         _make = make;
         _open = open;
         _currentKey = views[0].Key;
+        for (int i = 0; i < views.Count; i++)
+            views[i].Opener = open;
     }
 
     /// <summary>
@@ -189,4 +191,20 @@ public sealed partial class ModuleView : ObservableObject
     /// Gets a value indicating whether it is a settings form.
     /// </summary>
     public bool IsForm { get; }
+
+    /// <summary>
+    /// Gets or sets what opens a page by its key; the module's page sets it.
+    /// </summary>
+    internal DashboardViewModel.PageOpener? Opener { get; set; }
+
+    /// <summary>
+    /// Shows this view, as a click on its tab does.
+    /// </summary>
+    /// <remarks>
+    /// The tab's button bound its owner page's command through $parent[UserControl] until 2026-12-25. When the
+    /// module's tab was replaced by another page that lookup found nothing and Avalonia logged a binding error each time
+    /// (found by LiveServerWindowTests, which fail on binding errors). The command on the tab's own item has no lookup.
+    /// </remarks>
+    [RelayCommand]
+    private void Open() => Opener?.Invoke(Key);
 }

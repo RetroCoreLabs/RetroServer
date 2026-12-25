@@ -161,7 +161,17 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     private bool _paused;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedHexDump))]
     private XmsgHubFrameRow? _selectedFrame;
+
+    /// <summary>
+    /// Gets the chosen frame's bytes, or a line saying to choose one.
+    /// </summary>
+    /// <remarks>
+    /// The page bound SelectedFrame.HexDump with a fallback until 2026-12-25; with no frame chosen Avalonia still logged
+    /// a binding error each time the page was drawn (found by LiveServerWindowTests, which fail on binding errors).
+    /// </remarks>
+    public string SelectedHexDump => SelectedFrame?.HexDump ?? "Select a frame to see its bytes.";
 
     [ObservableProperty]
     private string _frameMessage = string.Empty;

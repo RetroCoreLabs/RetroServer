@@ -122,16 +122,16 @@
                                 <DataTemplate x:DataType="services:UserInfo">
                                     <Panel>
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
-                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteUserCommand}"
+                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.AskDeleteUserCommand}"
                                                 CommandParameter="{Binding}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
                                             <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteUserCommand}"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.DeleteUserCommand}"
                                                     CommandParameter="{Binding}"/>
                                             <Button Content="Keep" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.KeepRowCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </StackPanel>
                                     </Panel>
@@ -305,7 +305,7 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <CheckBox IsChecked="{Binding GrantsXmsgFileServer}" HorizontalAlignment="Center"
                                               ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
                                               CommandParameter="{Binding}"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -315,7 +315,7 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <CheckBox IsChecked="{Binding GrantsXmsgConsole}" HorizontalAlignment="Center"
                                               ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
                                               CommandParameter="{Binding}"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -325,7 +325,7 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <CheckBox IsChecked="{Binding GrantsXmsgSync}" HorizontalAlignment="Center"
                                               ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
                                               CommandParameter="{Binding}"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -335,7 +335,7 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <CheckBox IsChecked="{Binding GrantsX25Call}" HorizontalAlignment="Center"
                                               ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
                                               CommandParameter="{Binding}"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -345,7 +345,7 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <CheckBox IsChecked="{Binding GrantsEthernetHub}" HorizontalAlignment="Center"
                                               ToolTip.Tip="Members may join the Ethernet hub, unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).SaveGroupRightsCommand}"
+                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
                                               CommandParameter="{Binding}"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -355,16 +355,16 @@
                                 <DataTemplate x:DataType="services:GroupInfo">
                                     <Panel>
                                         <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
-                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).AskDeleteGroupCommand}"
+                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.AskDeleteGroupCommand}"
                                                 CommandParameter="{Binding}"/>
                                         <!-- The question before every delete (style guide section 7). -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
                                             <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Content="Delete" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).DeleteGroupCommand}"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.DeleteGroupCommand}"
                                                     CommandParameter="{Binding}"/>
                                             <Button Content="Keep" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext).KeepRowCommand}"
+                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.KeepRowCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </StackPanel>
                                     </Panel>

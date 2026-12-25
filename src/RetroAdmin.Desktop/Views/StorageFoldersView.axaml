@@ -97,7 +97,7 @@
                                         <TextBox Grid.Column="0" Text="{Binding Name}" PlaceholderText="games"/>
                                         <TextBox Grid.Column="1" Text="{Binding Path}" PlaceholderText="shared/games" Margin="8,0,0,0"/>
                                         <Button Grid.Column="2" Content="Remove" Margin="8,0,0,0"
-                                                Command="{Binding $parent[UserControl].((vm:StorageFoldersViewModel)DataContext).RemoveMappedFolderCommand}"
+                                                Command="{Binding $parent[UserControl].((vm:StorageFoldersViewModel)DataContext)?.RemoveMappedFolderCommand}"
                                                 CommandParameter="{Binding}"/>
                                     </Grid>
                                 </DataTemplate>

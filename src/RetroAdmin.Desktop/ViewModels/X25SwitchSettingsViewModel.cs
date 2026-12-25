@@ -358,6 +358,20 @@ public partial class X25ConfigGroup : ObservableObject
     /// </summary>
     public bool Numbered => Kind.MaxCount > 1;
 
+    // Shown while no entry is chosen, so the field list always has a list to show.
+    private static readonly ObservableCollection<X25ConfigField> NoFields = new();
+
+    /// <summary>
+    /// Gets the chosen entry's fields, or an empty list while none is chosen (a numbered section with no entries).
+    /// </summary>
+    /// <remarks>
+    /// The page bound Selected.Fields until 2026-12-25; with nothing chosen Avalonia logged a binding error for every
+    /// empty section each time the page was drawn (found by LiveServerWindowTests, which fail on binding errors).
+    /// </remarks>
+    public ObservableCollection<X25ConfigField> SelectedFields => Selected?.Fields ?? NoFields;
+
+    partial void OnSelectedChanged(X25ConfigEntry? value) => OnPropertyChanged(nameof(SelectedFields));
+
     /// <summary>
     /// Gets the group's entries: one for a single section, any number for a numbered one.
     /// </summary>

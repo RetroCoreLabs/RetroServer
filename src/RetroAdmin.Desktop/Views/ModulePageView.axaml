@@ -33,8 +33,7 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ModuleView">
                         <StackPanel Classes="page-tab" Classes.chosen="{Binding IsSelected}">
-                            <Button Classes="tab-title" Command="{Binding $parent[UserControl].((vm:ModulePageViewModel)DataContext).OpenViewCommand}"
-                                    CommandParameter="{Binding Key}" AutomationProperties.Name="{Binding Title}">
+                            <Button Classes="tab-title" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <rf:ItemTile Icon="{Binding Icon}"/>
                                     <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>

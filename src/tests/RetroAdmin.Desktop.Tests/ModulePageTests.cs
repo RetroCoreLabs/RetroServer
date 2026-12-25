@@ -81,7 +81,8 @@ public class ModulePageTests
             Assert.That(card.Status, Is.EqualTo(ItemStatus.Warning), "On in the settings but not reporting");
 
             card.Mark(new List<TelemetrySourceDto> { new TelemetrySourceDto { Name = "RetroIO.Tnfs", Series = 4 } },
-                new List<MetricDto> { new MetricDto { Name = "retroio.tnfs.requests", Value = 12 } });
+                new List<MetricDto> { new MetricDto { Name = "retroio.tnfs.requests", Value = 12 } },
+                new List<ProtocolServerStateDto> { new ProtocolServerStateDto { Name = "tnfs", Enabled = true, Running = true } });
             shell.OnModulesSaved(new[] { ModulesViewModel.Tnfs });
             Dispatcher.UIThread.RunJobs();
             Assert.That(card.Figure, Is.EqualTo("12 requests"));

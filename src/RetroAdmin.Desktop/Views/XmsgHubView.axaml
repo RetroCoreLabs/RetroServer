@@ -143,7 +143,7 @@
 
             <Border Classes="card" Grid.Row="1" Grid.Column="1">
                 <ScrollViewer>
-                    <SelectableTextBlock Text="{Binding SelectedFrame.HexDump, FallbackValue='Select a frame to see its bytes.'}"
+                    <SelectableTextBlock Text="{Binding SelectedHexDump}"
                                          FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
                 </ScrollViewer>
             </Border>

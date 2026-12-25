@@ -68,7 +68,7 @@
                                 </DockPanel>
 
                                 <!-- The chosen entry's fields. -->
-                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Selected.Fields}">
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding SelectedFields}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <StackPanel Spacing="6"/>

@@ -123,7 +123,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="vm:EconetSessionInfo">
                                         <Button Content="Log off" Margin="2"
-                                                Command="{Binding $parent[UserControl].((vm:EconetMonitorViewModel)DataContext).LogOffCommand}"
+                                                Command="{Binding $parent[UserControl].((vm:EconetMonitorViewModel)DataContext)?.LogOffCommand}"
                                                 CommandParameter="{Binding}"
                                                 ToolTip.Tip="Log this station off the Econet file server."/>
                                     </DataTemplate>

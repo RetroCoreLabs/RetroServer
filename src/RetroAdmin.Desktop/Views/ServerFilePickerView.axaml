@@ -52,7 +52,7 @@
                                     <TextBlock Text="{Binding Path}" VerticalAlignment="Center" FontFamily="Consolas,Menlo,monospace"
                                                Foreground="{DynamicResource UiTextBrush}"/>
                                     <Button Grid.Column="1" Content="Remove"
-                                            Command="{Binding $parent[UserControl].((vm:ServerFilePickerViewModel)DataContext).RemoveRootCommand}"
+                                            Command="{Binding $parent[UserControl].((vm:ServerFilePickerViewModel)DataContext)?.RemoveRootCommand}"
                                             CommandParameter="{Binding}"/>
                                 </Grid>
                             </DataTemplate>

@@ -55,7 +55,7 @@ public class EveryPagePictureTests
         shell.OnModulesSaved(new[] { ModulesViewModel.Tnfs, ModulesViewModel.Econet, ModulesViewModel.XmsgHub, ModulesViewModel.XmsgNode, ModulesViewModel.CosmosFileServer, ModulesViewModel.DialUp });
         for (int i = 0; i < shell.Overview.Cards.Count; i++)
             shell.Overview.Cards[i].Module.Read(shell.Overview.Cards[i].Module.Key != ModulesViewModel.DriveWire);
-        shell.TnfsCard.Mark(new List<RetroIO.Management.Contracts.TelemetrySourceDto> { new() { Name = "RetroIO.Tnfs" } }, new List<RetroIO.Management.Contracts.MetricDto> { new() { Name = "retroio.tnfs.requests", Value = 1234 } });
+        shell.TnfsCard.Mark(new List<RetroIO.Management.Contracts.TelemetrySourceDto> { new() { Name = "RetroIO.Tnfs" } }, new List<RetroIO.Management.Contracts.MetricDto> { new() { Name = "retroio.tnfs.requests", Value = 1234 } }, new List<RetroIO.Management.Contracts.ProtocolServerStateDto> { new() { Name = "tnfs", Enabled = true, Running = true } });
         window.Show();
         string folder = Path.Combine(TestContext.CurrentContext.WorkDirectory, "all-pages");
         Directory.CreateDirectory(folder);

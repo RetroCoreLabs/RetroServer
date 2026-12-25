@@ -62,7 +62,7 @@
                 <StackPanel Grid.Column="2" Spacing="14" IsVisible="{Binding HasEntry}">
                     <Border Classes="card">
                         <StackPanel Spacing="10">
-                            <TextBlock Classes="section" Text="{Binding SelectedEntry.Name, FallbackValue=''}"/>
+                            <TextBlock Classes="section" Text="{Binding SelectedEntry?.Name}"/>
                             <TextBlock Classes="help" Text="{Binding SourceText}"/>
                             <!-- How rights work here: Norsk Data (one level) or owner, everybody else and grants (added up). -->
                             <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" FontWeight="SemiBold"
@@ -130,7 +130,7 @@
                                             <CheckBox Grid.Column="4" IsChecked="{Binding Common}" HorizontalAlignment="Center" ToolTip.Tip="C: several users may have it open at once"/>
                                             <CheckBox Grid.Column="5" IsChecked="{Binding Directory}" HorizontalAlignment="Center" ToolTip.Tip="D: create, delete, rename and change the rights"/>
                                             <Button Grid.Column="6"  Content="Remove"
-                                                    Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext).RemoveGrantCommand}"
+                                                    Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext)?.RemoveGrantCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </Grid>
                                     </DataTemplate>
@@ -164,7 +164,7 @@
                                             <TextBlock Grid.Column="1" Text="{Binding Rights}" VerticalAlignment="Center"
                                                        FontFamily="Consolas,Menlo,monospace" Foreground="{DynamicResource UiTextBrush}"/>
                                             <Button Grid.Column="2"  Content="Remove"
-                                                    Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext).RemoveFriendCommand}"
+                                                    Command="{Binding $parent[UserControl].((vm:FileRightsViewModel)DataContext)?.RemoveFriendCommand}"
                                                     CommandParameter="{Binding}"/>
                                         </Grid>
                                     </DataTemplate>

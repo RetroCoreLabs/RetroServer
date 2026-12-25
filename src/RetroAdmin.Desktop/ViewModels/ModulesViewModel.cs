@@ -224,48 +224,87 @@ public partial class ModulesViewModel : ViewModelBase
             failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
         }
 
+        // The blocks below are saved whole, so each is read again just before it is sent: the copy read when this page
+        // opened may be old by now (the module's own Settings page, another RetroAdmin or the API may have saved since),
+        // and sending it back wrote those changes over with the old values. Found 2026-12-25 by LiveServerWindowTests:
+        // the XMSG node's system numbers, set after the page opened, went back to 0 on the next switch.
         row = Find(DriveWire);
         if (row.IsChanged)
         {
-            _driveWire.Enabled = row.Enabled;
-            ApiResponse<DriveWireSettingsDto>? r = await _connection.Api.UpdateDriveWireSettingsAsync(_driveWire);
-            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+            ApiResponse<DriveWireSettingsDto>? now = await _connection.Api.GetDriveWireSettingsAsync();
+            _driveWire = now is { Success: true, Data: not null } ? now.Data : null;
+            ApiResponse<DriveWireSettingsDto>? r = null;
+            if (_driveWire != null)
+            {
+                _driveWire.Enabled = row.Enabled;
+                r = await _connection.Api.UpdateDriveWireSettingsAsync(_driveWire);
+            }
+
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message ?? now?.Error?.Message);
         }
 
         row = Find(XmsgHub);
         if (row.IsChanged)
         {
-            _hub.Enabled = row.Enabled;
-            ApiResponse<XmsgHubSettingsDto>? r = await _connection.Api.UpdateXmsgHubSettingsAsync(_hub);
-            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+            ApiResponse<XmsgHubSettingsDto>? now = await _connection.Api.GetXmsgHubSettingsAsync();
+            _hub = now is { Success: true, Data: not null } ? now.Data : null;
+            ApiResponse<XmsgHubSettingsDto>? r = null;
+            if (_hub != null)
+            {
+                _hub.Enabled = row.Enabled;
+                r = await _connection.Api.UpdateXmsgHubSettingsAsync(_hub);
+            }
+
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message ?? now?.Error?.Message);
         }
 
         // The node and its file server are one settings block: one save carries both switches.
         row = Find(XmsgNode);
         if (row.IsChanged || fa.IsChanged)
         {
-            _node.Enabled = row.Enabled;
-            _node.FileServerEnabled = fa.Enabled;
-            ApiResponse<XmsgNodeSettingsDto>? r = await _connection.Api.UpdateXmsgNodeSettingsAsync(_node);
+            ApiResponse<XmsgNodeSettingsDto>? now = await _connection.Api.GetXmsgNodeSettingsAsync();
+            _node = now is { Success: true, Data: not null } ? now.Data : null;
+            ApiResponse<XmsgNodeSettingsDto>? r = null;
+            if (_node != null)
+            {
+                _node.Enabled = row.Enabled;
+                _node.FileServerEnabled = fa.Enabled;
+                r = await _connection.Api.UpdateXmsgNodeSettingsAsync(_node);
+            }
+
             bool ok = r is { Success: true };
-            failed ??= Accept(row, ok, r?.Error?.Message);
-            failed ??= Accept(fa, ok, r?.Error?.Message);
+            failed ??= Accept(row, ok, r?.Error?.Message ?? now?.Error?.Message);
+            failed ??= Accept(fa, ok, r?.Error?.Message ?? now?.Error?.Message);
         }
 
         row = Find(DialUp);
         if (row.IsChanged)
         {
-            _dialUp.Enabled = row.Enabled;
-            ApiResponse<DialUpSettingsDto>? r = await _connection.Api.UpdateDialUpSettingsAsync(_dialUp);
-            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+            ApiResponse<DialUpSettingsDto>? now = await _connection.Api.GetDialUpSettingsAsync();
+            _dialUp = now is { Success: true, Data: not null } ? now.Data : null;
+            ApiResponse<DialUpSettingsDto>? r = null;
+            if (_dialUp != null)
+            {
+                _dialUp.Enabled = row.Enabled;
+                r = await _connection.Api.UpdateDialUpSettingsAsync(_dialUp);
+            }
+
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message ?? now?.Error?.Message);
         }
 
         row = Find(X25Switch);
         if (row.IsChanged)
         {
-            _x25.Enabled = row.Enabled;
-            ApiResponse<X25SwitchSettingsDto>? r = await _connection.Api.UpdateX25SwitchSettingsAsync(_x25);
-            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message);
+            ApiResponse<X25SwitchSettingsDto>? now = await _connection.Api.GetX25SwitchSettingsAsync();
+            _x25 = now is { Success: true, Data: not null } ? now.Data : null;
+            ApiResponse<X25SwitchSettingsDto>? r = null;
+            if (_x25 != null)
+            {
+                _x25.Enabled = row.Enabled;
+                r = await _connection.Api.UpdateX25SwitchSettingsAsync(_x25);
+            }
+
+            failed ??= Accept(row, r is { Success: true }, r?.Error?.Message ?? now?.Error?.Message);
         }
 
         if (failed != null)
