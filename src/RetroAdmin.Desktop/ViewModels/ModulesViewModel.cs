@@ -202,9 +202,22 @@ public partial class ModulesViewModel : ViewModelBase
             return;
         }
 
+        // The line from the last save goes at once: left standing, it said "Saved" while this save was still being sent
+        // and the server had not started or stopped anything yet (found 2026-12-26 by LiveServerWindowTests, whose wait
+        // for the line ended before the dial-up server had been switched on).
+        SettingsMessage = "Saving...";
         ModuleRow fa = Find(CosmosFileServer);
-        if (fa.Enabled && !Find(XmsgNode).Enabled)
+        ModuleRow node = Find(XmsgNode);
+        if (fa.Enabled && fa.IsChanged && !node.Enabled)
         {
+            // The COSMOS file server runs inside the XMSG node, so switching it on switches the node on with it (Ronny,
+            // 2026-12-25: a file server switched on must really serve). The node's switch shows it before the save.
+            node.Enabled = true;
+        }
+        else if (fa.Enabled && !node.Enabled)
+        {
+            // The node switched off while the file server stays on: the file server cannot run without it.
+            SettingsMessage = string.Empty;
             _connection.RaiseError("The COSMOS file server runs inside the XMSG node: switch the XMSG node on too, or the file server off.");
             return;
         }
@@ -309,6 +322,7 @@ public partial class ModulesViewModel : ViewModelBase
 
         if (failed != null)
         {
+            SettingsMessage = string.Empty;
             _connection.RaiseError(failed);
             return;
         }

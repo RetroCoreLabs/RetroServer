@@ -253,13 +253,25 @@ public partial class CosmosPacksViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// Reads the packs from the server again, for an open page whose file server was just switched on or off.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the list is filled, or emptied when the file server is off.
+    /// </returns>
+    public Task ReloadAsync() => ReadPacksAsync(false);
+
+    /// <summary>
     /// Reads the packs from the server.
     /// </summary>
     /// <returns>
     /// A task that completes when the list is filled.
     /// </returns>
     [RelayCommand]
-    private async Task LoadPacksAsync()
+    private Task LoadPacksAsync() => ReadPacksAsync(true);
+
+    // Reads the packs; with sayWhy false a file server that is off only empties the list, with no red error strip (the
+    // reload after a switch on the Modules page, which is not about this page).
+    private async Task ReadPacksAsync(bool sayWhy)
     {
         if (!_connection.IsAuthenticated)
         {
@@ -270,8 +282,16 @@ public partial class CosmosPacksViewModel : ViewModelBase
         ApiResponse<List<CosmosPackDto>>? response = await _connection.Api.GetCosmosPacksAsync();
         if (response is not { Success: true, Data: not null })
         {
-            // The server answers 404 when the COSMOS file server is switched off.
+            // The server answers 404 when the COSMOS file server is switched off. The packs read before go too: left in
+            // the list, the page showed packs nobody served (found 2026-12-26 by LiveServerWindowTests).
             FileServerOn = false;
+            Packs.Clear();
+            SelectedPack = null;
+            if (!sayWhy)
+            {
+                return;
+            }
+
             _connection.RaiseError(response?.Error?.Message
                 ?? "Could not read the packs. Is the Norsk Data file server switched on (XMSG Node page)?");
             return;

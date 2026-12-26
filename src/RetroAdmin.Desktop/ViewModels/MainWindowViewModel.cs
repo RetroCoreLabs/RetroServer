@@ -615,6 +615,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         AllowedPagesChanged?.Invoke(tabs);
+
+        // An open "ND disk packs" tab reads the packs again: the file server switched on or off changes what is served,
+        // and the tab kept the list it read when it opened (found 2026-12-26 by LiveServerWindowTests: it still listed
+        // PACK-ONE after the file server was switched off).
+        if (_openPages.TryGetValue("CosmosPacks", out object? packs) && packs is CosmosPacksViewModel packsPage)
+            _ = packsPage.ReloadAsync();
     }
 
     private static bool Contains(IReadOnlyCollection<string> keys, string key)

@@ -144,38 +144,74 @@ public class LiveServerWindowTests
         List<string> couldNotStart = new List<string>();
         try
         {
+            // Every module as a fresh install has it: nothing is set through the API first (RetroServer BUGS B1 was a
+            // fresh node that could not be switched on). Each one is switched on, off and on again on a server that is
+            // already running, and each time the system's own socket table must agree (ModulePorts): on is a port
+            // really listened on, off is the port really closed again.
             for (int i = 0; i < Modules.Length; i++)
             {
                 (string name, string key, string? server) = Modules[i];
-
-                // The COSMOS file server runs inside the XMSG node: the node goes on first and off after it.
                 if (key == ModulesViewModel.CosmosFileServer)
                 {
-                    await SwitchAsync(window, oracle, "XMSG node", ModulesViewModel.XmsgNode, "xmsgnode", true, couldNotStart);
+                    continue;
                 }
 
-                bool startsOn = server != null && (await LiveServer.StateOfAsync(oracle, server)).Enabled;
-                bool started = await SwitchAsync(window, oracle, name, key, server, !startsOn, couldNotStart);
-                if (!started && key == ModulesViewModel.XmsgNode)
+                ProtocolServerStateDto first = await LiveServer.StateOfAsync(oracle, server!);
+                bool startsOn = first.Enabled;
+                await ExpectServing(key, first.Running);
+                if (first.Running && !first.Enabled)
                 {
-                    // BUGS.md B1: a fresh install cannot switch the node on from RetroAdmin (its numbers are set on a
-                    // page shown only while it is on). That stays in couldNotStart, so this test stays red on it. The
-                    // numbers are then set through the API, so the rest of the module can still be checked here.
-                    await GiveNodeItsNumbersAsync(oracle);
-                    started = await SwitchAsync(window, oracle, name, key, server, true, couldNotStart);
-                    Assert.That(started, Is.True, "the XMSG node did not start even with its system numbers set");
+                    // Run for this test only with its saved switch off (TNFS, --Tnfs:Enabled=true): its switch is saved on
+                    // first, so the cycle below starts from a module that is on in every sense.
+                    Assert.That(await SwitchAsync(window, oracle, name, key, server, true, couldNotStart), Is.True, name + " saved on");
+                    startsOn = true;
                 }
-
-                if (started || startsOn)
+                bool[] steps = { !startsOn, startsOn, !startsOn, startsOn };
+                for (int s = 0; s < steps.Length; s++)
                 {
-                    await SwitchAsync(window, oracle, name, key, server, startsOn, couldNotStart);
-                }
+                    bool did = await SwitchAsync(window, oracle, name, key, server, steps[s], couldNotStart);
+                    if (steps[s] && !did)
+                    {
+                        // Not started, with the server's reason on screen (in couldNotStart): the rest of this module
+                        // cannot be checked.
+                        break;
+                    }
 
-                if (key == ModulesViewModel.CosmosFileServer)
-                {
-                    await SwitchAsync(window, oracle, "XMSG node", ModulesViewModel.XmsgNode, "xmsgnode", false, couldNotStart);
+                    await ExpectServing(key, steps[s]);
                 }
             }
+
+            // The COSMOS file server runs inside the XMSG node. Switched on alone while the node is off, the page switches
+            // the node on too, the file server answers with its packs, and the "ND disk packs" page lists them.
+            Assert.That((await LiveServer.StateOfAsync(oracle, "xmsgnode")).Enabled, Is.False, "the node is off before the file server is switched on");
+            await SwitchAsync(window, oracle, "COSMOS file server", ModulesViewModel.CosmosFileServer, null, true, couldNotStart);
+            await ExpectServing(ModulesViewModel.XmsgNode, true);
+            await ExpectPacks(window, oracle, true);
+            await SwitchAsync(window, oracle, "COSMOS file server", ModulesViewModel.CosmosFileServer, null, false, couldNotStart);
+            await ExpectPacks(window, oracle, false);
+            await SwitchAsync(window, oracle, "COSMOS file server", ModulesViewModel.CosmosFileServer, null, true, couldNotStart);
+            await ExpectPacks(window, oracle, true);
+
+            // The node cannot be switched off under a file server that stays on: the page says why and sends nothing.
+            ClickSide(window, "Modules");
+            ModulesView modules = await OnScreen<ModulesView>(window);
+            LiveUi.Press(ToggleOf(modules, "XMSG node"));
+            LiveUi.Press(LiveUi.ButtonWith(modules, "Save"));
+            AppFrame frame = window.FindControl<AppFrame>("Frame")!;
+            await LiveUi.WaitUntil(() => !string.IsNullOrEmpty(frame.ErrorMessage), Slow, "the page to refuse switching the node off under the file server");
+            Assert.That(frame.ErrorMessage, Does.Contain("runs inside the XMSG node"), "the reason in plain words");
+            Assert.That((await LiveServer.StateOfAsync(oracle, "xmsgnode")).Running, Is.True, "the refused save left the node running");
+            ButtonPress(modules, "Cancel");
+
+            // File server off, then the node off: both really stop; the node on again leaves the file server off.
+            await SwitchAsync(window, oracle, "COSMOS file server", ModulesViewModel.CosmosFileServer, null, false, couldNotStart);
+            await ExpectPacks(window, oracle, false);
+            await SwitchAsync(window, oracle, "XMSG node", ModulesViewModel.XmsgNode, "xmsgnode", false, couldNotStart);
+            await ExpectServing(ModulesViewModel.XmsgNode, false);
+            await SwitchAsync(window, oracle, "XMSG node", ModulesViewModel.XmsgNode, "xmsgnode", true, couldNotStart);
+            await ExpectServing(ModulesViewModel.XmsgNode, true);
+            await ExpectPacks(window, oracle, false);
+            await SwitchAsync(window, oracle, "XMSG node", ModulesViewModel.XmsgNode, "xmsgnode", false, couldNotStart);
 
             Assert.That(problems.Problems(), Is.Empty, "Avalonia reported problems");
             Assert.That(couldNotStart, Is.Empty, "modules that did not start here (the page showed the server's reason)");
@@ -367,10 +403,8 @@ public class LiveServerWindowTests
         (MainWindow window, MainWindowViewModel shell) = await SignInAsync(connection);
         try
         {
-            // Every module on, so every page has a place in the side panel. The node's numbers are set first, through the
-            // API: on a fresh install RetroAdmin has no page to set them while the node is off (BUGS.md B1), and this test
-            // is about the pages, not that.
-            await GiveNodeItsNumbersAsync(oracle);
+            // Every module on, so every page has a place in the side panel, from the Modules page alone as on a fresh
+            // install (until RetroServer BUGS B1 was fixed, the node's numbers had to be set through the API first).
             List<string> couldNotStart = new List<string>();
             for (int i = 0; i < Modules.Length; i++)
             {
@@ -483,7 +517,7 @@ public class LiveServerWindowTests
 
     // Switches one module on the Modules page and checks the server, the side panel and the Overview. Returns false
     // (with the module in couldNotStart) when it did not start and the page showed the server's reason.
-    private static async Task<bool> SwitchAsync(MainWindow window, ManagementConnection oracle, string name, string key, string? server, bool on, List<string> couldNotStart)
+    private async Task<bool> SwitchAsync(MainWindow window, ManagementConnection oracle, string name, string key, string? server, bool on, List<string> couldNotStart)
     {
         ClickSide(window, "Modules");
         ModulesView modules = await OnScreen<ModulesView>(window);
@@ -527,7 +561,8 @@ public class LiveServerWindowTests
         {
             ProtocolServerStateDto state = await LiveServer.StateOfAsync(oracle, server);
             Assert.That(state.Enabled, Is.EqualTo(on), name + ": the server's saved switch");
-            Assert.That(state.Running, Is.EqualTo(on), name + ": the server " + (on ? "does not run it after it was switched on" : "still runs it after it was switched off") + " " + state.FailureReason);
+            Assert.That(state.Running, Is.EqualTo(on), name + ": the server " + (on ? "does not run it after it was switched on" : "still runs it after it was switched off") + " " + state.FailureReason
+                + "\nThe server's log, last lines:\n" + Tail(_server.Log(), 40));
         }
         else
         {
@@ -547,24 +582,53 @@ public class LiveServerWindowTests
         return on;
     }
 
-    // Sets the XMSG node's own and peer system numbers, and where the COSMOS file server's files are (a folder in the
-    // test's data folder), as the node's Settings page would, leaving the switches as they are.
-    private async Task GiveNodeItsNumbersAsync(ManagementConnection oracle)
+    // Waits until the module's ports are all listened on (on) or all closed (off), as the system's socket table says.
+    private async Task ExpectServing(string key, bool on)
     {
-        ApiResponse<XmsgNodeSettingsDto>? node = await oracle.Api.GetXmsgNodeSettingsAsync();
-        Assert.That(node?.Data, Is.Not.Null, "the node's settings could not be read");
-        if (node!.Data!.SystemNumber != 0 && node.Data.PeerSystemNumber != 0 && !string.IsNullOrEmpty(node.Data.FileServerUri))
+        string? words = null;
+        await LiveUi.WaitUntil(() =>
         {
-            return;
+            words = _server.Ports.Check(key, out bool open, out bool closed);
+            return words == null || (on ? open : closed);
+        }, Slow, key + (on ? " to really listen on its ports" : " to really close its ports"), () => (words ?? "no ports") + "\nThe server's log, last lines:\n" + Tail(_server.Log(), 40));
+    }
+
+    // The last lines of a long text.
+    private static string Tail(string text, int lines)
+    {
+        int at = text.Length;
+        for (int n = 0; n < lines && at > 0; n++)
+        {
+            at = text.LastIndexOf('\n', at - 1);
+            if (at < 0)
+            {
+                return text;
+            }
         }
 
-        node.Data.SystemNumber = 19998;
-        node.Data.PeerSystemNumber = 102;
-        node.Data.FileServerProvider = "native";
-        node.Data.FileServerUri = Path.Combine(_server.DataPath, "cosmos");
-        ApiResponse<XmsgNodeSettingsDto>? saved = await oracle.Api.UpdateXmsgNodeSettingsAsync(node.Data);
-        Assert.That(saved?.Success, Is.True, "the node's numbers were refused: " + saved?.Error?.Message);
+        return text.Substring(at + 1);
     }
+
+    // Waits until the COSMOS file server's packs are there (on) or gone (off), both in the server's pack list and on the
+    // "ND disk packs" page.
+    private static async Task ExpectPacks(MainWindow window, ManagementConnection oracle, bool on)
+    {
+        string said = string.Empty;
+        await LiveUi.WaitUntil(() =>
+        {
+            ApiResponse<List<CosmosPackDto>>? packs = oracle.Api.GetCosmosPacksAsync().GetAwaiter().GetResult();
+            int count = packs is { Success: true, Data: not null } ? packs.Data.Count : 0;
+            said = packs?.Success == true ? count + " packs" : "refused: " + packs?.Error?.Message;
+            return on ? count > 0 : count == 0;
+        }, Slow, "the server's pack list to " + (on ? "have the file server's packs" : "be empty"), () => said);
+
+        ClickSide(window, "CosmosPacks");
+        CosmosPacksView page = await OnScreen<CosmosPacksView>(window);
+        CosmosPacksViewModel model = (CosmosPacksViewModel)page.DataContext!;
+        await LiveUi.WaitUntil(() => on ? model.Packs.Count > 0 : model.Packs.Count == 0, Slow,
+            "the ND disk packs page to " + (on ? "list the packs" : "list none"), () => model.Packs.Count + " listed\n" + LiveUi.TextOf(page));
+    }
+
 
     private static void ButtonPress(Visual root, string words) => LiveUi.Press(LiveUi.ButtonWith(root, words));
 

@@ -56,14 +56,20 @@ public sealed class LiveServer : IAsyncDisposable
     private readonly List<string> _log = new List<string>();
     private readonly object _logLock = new object();
 
-    private LiveServer(Process process, string dataPath, string apiAddress, int xotCallerPort, int xotCalleePort)
+    private LiveServer(Process process, string dataPath, string apiAddress, int xotCallerPort, int xotCalleePort, ModulePorts ports)
     {
         _process = process;
         DataPath = dataPath;
         ApiAddress = apiAddress;
         XotCallerPort = xotCallerPort;
         XotCalleePort = xotCalleePort;
+        Ports = ports;
     }
+
+    /// <summary>
+    /// Gets the port each module was told to listen on, so a test can ask the system whether it really does.
+    /// </summary>
+    public ModulePorts Ports { get; }
 
     /// <summary>
     /// Gets the server's data folder, under the temp folder.
@@ -171,7 +177,8 @@ public sealed class LiveServer : IAsyncDisposable
         start.Environment["RETROFS_DATA_PATH"] = data;
 
         Process process = new Process { StartInfo = start };
-        LiveServer server = new LiveServer(process, data, apiAddress, xotCaller, xotCallee);
+        ModulePorts ports = new ModulePorts(tnfs, econet, driveWire, hub, dialUp, program, xotCaller);
+        LiveServer server = new LiveServer(process, data, apiAddress, xotCaller, xotCallee, ports);
         TaskCompletionSource ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         process.OutputDataReceived += (_, e) => server.OnLine(e.Data, ready);
         process.ErrorDataReceived += (_, e) => server.OnLine(e.Data, ready);

@@ -70,6 +70,19 @@
       server answers to a request on a connection it does not know.
 - [ ] Drop the message-number file if HDLC needs none, else keep it under `<data>/xmsg/peers/<machine>/`.
 - [ ] Live check: a TNFS server (the XMSG file server list, read and write were seen working on a D100 copy 2026-12-09).
+- [ ] Ethernet: the list of machines reachable on the Ethernet link (design needed, Ronny decides the shape). Since
+      2026-12-25 the node starts with only its own number (RetroServer BUGS B1): on HDLC the machine says its number in
+      the link start; on Ethernet the node learns a machine only when that machine addresses it, so with no peer
+      number it can never speak first to one. SINTRAN's model, read in the manuals: `DEFINE-REMOTE-NAME name number`
+      (the name table; ours is RemoteNames), `DEFINE-SYSTEM-ROUTE system via-system` for a machine reached through
+      another, adjacent machines need none (ND-30.025.02 2.5.3-2.5.4; ours is ReachedThrough), and
+      `DEF-NETWORK-CONN system ENNS0` binding each Ethernet machine to the Ethernet interface, whose virtual number is
+      9800 (NDInsight SINTRAN/XMSG/DOC/COSMOS-RE ENNS0-DEF-NETWORK-CONN notes). Ours has no such list: only the one
+      optional PeerSystemNumber is opened at start. To design: the setting (a list of machine numbers on the Ethernet
+      link), opening and INIT for each, how Routes and "link up" report them, and the RetroAdmin field.
+- [ ] A COSMOS conversation open when the file server is switched off while the node runs gets no answer; the far end
+      waits for its own limit (120 s for RetroIO's COSMOS file source, measured 2026-12-25). Linked to the first item
+      of this phase: find what a real file server answers on a connection it does not know, then send that.
 
 ### Phase E - clear out xmsgrunner, toolkit, sync
 
