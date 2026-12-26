@@ -96,9 +96,13 @@
 
                 <TextBox Text="{Binding EconetRootDirectory}"/>
 
-                <TextBlock Text="Disc Name:"
+                <!-- With no disc list every folder in the root is a disc and the default is typed; with a disc list the
+                     default is picked from the discs, so a name that is not a disc cannot be given (2026-12-26). -->
+                <TextBlock Text="Default disc:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <TextBox Text="{Binding EconetDiscName}"/>
+                <TextBox x:Name="EconetDefaultDiscText" Text="{Binding EconetDiscName}" IsVisible="{Binding !HasEconetDiscs}"/>
+                <ComboBox x:Name="EconetDefaultDisc" ItemsSource="{Binding EconetDiscNames}" SelectedItem="{Binding EconetDefaultDiscChoice}"
+                          IsVisible="{Binding HasEconetDiscs}" HorizontalAlignment="Stretch"/>
 
                 <TextBlock Text="Version text (what the BBC sees; empty for none):"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -157,14 +161,35 @@
                          Height="70"
                          PlaceholderText="1.100 = Classic1983"/>
 
-                <TextBlock Text="Discs from their own storage, one per line. Empty: every folder in the root is a disc."
+                <!-- The discs from their own storage: a grid with Add, Edit and Remove through forms, and each disc's state
+                     and problem from the server on its row (2026-12-26, replacing the one-disc-per-line text box). -->
+                <TextBlock Text="Discs from their own storage. None: every folder in the root is a disc. A change is saved at once and used when RetroServer next starts."
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <TextBox Text="{Binding EconetDiscs}"
-                         AcceptsReturn="True"
-                         Height="90"
-                         PlaceholderText="0 | Games | native:/discs/games&#10;1 | Work | mount:work-volume | read-only, folder=1Work"
-                         ToolTip.Tip="number | disc name | native:ADDRESS, tnfs:ADDRESS or mount:VOLUME-ID | options (read-only, folder=NAME)"/>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Add disc..." Command="{Binding AddEconetDiscCommand}"/>
+                    <Button Content="Edit disc..." Command="{Binding EditEconetDiscCommand}" CommandParameter="{Binding SelectedEconetDisc}"
+                            IsEnabled="{Binding SelectedEconetDisc, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <Button Content="Remove disc..." Command="{Binding RemoveEconetDiscCommand}" CommandParameter="{Binding SelectedEconetDisc}"
+                            IsEnabled="{Binding SelectedEconetDisc, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </StackPanel>
+                <DataGrid x:Name="EconetDiscsGrid" ItemsSource="{Binding EconetDiscRows}" SelectedItem="{Binding SelectedEconetDisc}"
+                          AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="90"
+                          DoubleTapped="OnDiscDoubleTapped">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Number" Binding="{Binding Number}" Width="70"/>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="120"/>
+                        <DataGridTextColumn Header="Uses" Binding="{Binding Uses}" Width="2*"/>
+                        <DataGridTextColumn Header="Default" Binding="{Binding Default}" Width="70"/>
+                        <DataGridTemplateColumn Header="State" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:EconetDiscRow">
+                                    <TextBlock Text="{Binding State}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,2"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
             </StackPanel>
         </Border>
 

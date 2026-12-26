@@ -6,6 +6,7 @@
 //
 
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -52,9 +53,45 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _econetWireOverrides = string.Empty;
 
-    /// <summary>Discs from their own storage, one per line (see <see cref="SettingsLines"/>).</summary>
+    /// <summary>The disc chosen in the disc grid.</summary>
     [ObservableProperty]
-    private string _econetDiscs = string.Empty;
+    private EconetDiscRow? _selectedEconetDisc;
+
+    /// <summary>Gets the discs from their own storage, one row each, with the server's state and problem.</summary>
+    public ObservableCollection<EconetDiscRow> EconetDiscRows { get; } = new ObservableCollection<EconetDiscRow>();
+
+    /// <summary>Gets the disc names, to pick the default disc from.</summary>
+    public ObservableCollection<string> EconetDiscNames { get; } = new ObservableCollection<string>();
+
+    /// <summary>
+    /// Gets or sets the default disc as picked in the list of discs. A null from the list (it writes one while its items
+    /// are refilled) is not taken: it would blank the default disc.
+    /// </summary>
+    public string? EconetDefaultDiscChoice
+    {
+        get => EconetDiscNames.Contains(EconetDiscName) ? EconetDiscName : null;
+        set
+        {
+            if (value != null && value != EconetDiscName)
+            {
+                EconetDiscName = value;
+            }
+        }
+    }
+
+    partial void OnEconetDiscNameChanged(string value)
+    {
+        OnPropertyChanged(nameof(EconetDefaultDiscChoice));
+    }
+
+    /// <summary>Gets a value indicating whether there is a disc list (the default is then picked from it).</summary>
+    public bool HasEconetDiscs => EconetDiscRows.Count != 0;
+
+    /// <summary>Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.</summary>
+    public ShowFormHandler? ShowForm { get; set; }
+
+    /// <summary>Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.</summary>
+    public ConfirmRemoveHandler? ConfirmRemove { get; set; }
 
     [ObservableProperty]
     private string _tnfsRootDirectory = string.Empty;
@@ -211,7 +248,7 @@ public partial class SettingsViewModel : ViewModelBase
             EconetStationByte = econet.Data.AunStationOctetIndex;
             EconetWireProfile = econet.Data.WireProfile;
             EconetWireOverrides = SettingsLines.FormatOverrides(econet.Data.WireProfileOverrides);
-            EconetDiscs = SettingsLines.FormatDiscs(econet.Data.Discs);
+            FillDiscs(econet.Data.Discs, econet.Data.DiscName);
         }
         else
         {
@@ -230,10 +267,10 @@ public partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        // Read the two list boxes before anything is sent, so a typing mistake saves nothing.
+        // Read the list box before anything is sent, so a typing mistake saves nothing. The discs come from the grid.
         List<EconetWireProfileOverrideDto> overrides = new List<EconetWireProfileOverrideDto>();
-        List<EconetDiscDto> discs = new List<EconetDiscDto>();
-        string? problem = SettingsLines.ParseOverrides(EconetWireOverrides, overrides) ?? SettingsLines.ParseDiscs(EconetDiscs, discs);
+        List<EconetDiscDto> discs = DiscList(null, null);
+        string? problem = SettingsLines.ParseOverrides(EconetWireOverrides, overrides);
         if (problem != null)
         {
             _connection.RaiseError(problem);
@@ -303,6 +340,195 @@ public partial class SettingsViewModel : ViewModelBase
         StatusMessage = CanRestartServer
             ? "Settings saved. Restart the server to apply them."
             : "Settings saved. They apply when the server is next restarted.";
+    }
+
+    /// <summary>Opens the form for a new disc.</summary>
+    /// <returns>A task that completes when the form is closed.</returns>
+    [RelayCommand]
+    private async Task AddEconetDiscAsync()
+    {
+        ShowFormHandler? show = ShowForm;
+        if (show == null)
+        {
+            return;
+        }
+
+        int next = 0;
+        for (int i = 0; i < EconetDiscRows.Count; i++)
+        {
+            next = System.Math.Max(next, EconetDiscRows[i].Number + 1);
+        }
+
+        EconetDiscFormViewModel form = new EconetDiscFormViewModel(null, await VolumeIdsAsync(), next);
+        if (await show(form, "Add an Econet disc", "Create", () => SaveDiscsAsync(form, null)))
+        {
+            StatusMessage = "Disc " + form.DiscName.Trim() + " added. It is used when RetroServer next starts.";
+        }
+    }
+
+    /// <summary>Opens the form for a disc, filled in.</summary>
+    /// <param name="row">The disc; null means the one chosen in the grid.</param>
+    /// <returns>A task that completes when the form is closed.</returns>
+    [RelayCommand]
+    private async Task EditEconetDiscAsync(EconetDiscRow? row)
+    {
+        row ??= SelectedEconetDisc;
+        ShowFormHandler? show = ShowForm;
+        if (row == null || show == null)
+        {
+            return;
+        }
+
+        EconetDiscFormViewModel form = new EconetDiscFormViewModel(row.Dto, await VolumeIdsAsync(), row.Number);
+        if (await show(form, "Change the disc " + row.Name, "Save", () => SaveDiscsAsync(form, row)))
+        {
+            StatusMessage = "Disc " + form.DiscName.Trim() + " saved. It is used when RetroServer next starts.";
+        }
+    }
+
+    /// <summary>Asks, then removes a disc.</summary>
+    /// <param name="row">The disc; null means the one chosen in the grid.</param>
+    /// <returns>A task that completes when the server has answered, or the question was answered with Keep.</returns>
+    [RelayCommand]
+    private async Task RemoveEconetDiscAsync(EconetDiscRow? row)
+    {
+        row ??= SelectedEconetDisc;
+        ConfirmRemoveHandler? confirm = ConfirmRemove;
+        if (row == null || confirm == null)
+        {
+            return;
+        }
+
+        if (!await confirm(
+            "Remove the disc " + row.Name + "?",
+            "The disc is taken out of the Econet disc list. Its files are not deleted.",
+            "Remove"))
+        {
+            return;
+        }
+
+        string? problem = await SaveDiscsAsync(null, row);
+        if (problem != null)
+        {
+            _connection.RaiseError(problem);
+            return;
+        }
+
+        StatusMessage = "Disc " + row.Name + " removed. It is used when RetroServer next starts.";
+    }
+
+    // The disc list with one disc added, changed (form and editing) or removed (no form, editing), saved at once with the
+    // default disc; null when it worked. The default disc follows a rename, and moves to the first disc when it was
+    // removed or when this is the first disc, so a save never names a default that is not one of the discs.
+    private async Task<string?> SaveDiscsAsync(EconetDiscFormViewModel? form, EconetDiscRow? editing)
+    {
+        string? wrong = form?.Check();
+        if (wrong != null)
+        {
+            return wrong;
+        }
+
+        if (!_connection.IsAuthenticated)
+        {
+            return "Not connected.";
+        }
+
+        List<EconetDiscDto> discs = DiscList(form?.ToDto(), editing);
+        string defaultDisc = EconetDiscName;
+        if (editing != null && editing.IsDefault)
+        {
+            defaultDisc = form != null ? form.DiscName.Trim() : string.Empty;
+        }
+
+        bool listed = false;
+        for (int i = 0; i < discs.Count; i++)
+        {
+            listed |= string.Equals(discs[i].AcornName, defaultDisc, System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (!listed && discs.Count != 0)
+        {
+            defaultDisc = discs[0].AcornName;
+        }
+
+        if (defaultDisc.Length == 0)
+        {
+            defaultDisc = EconetDiscName.Length != 0 ? EconetDiscName : "RetroSrv";
+        }
+
+        ApiResponse<EconetSettingsDto>? response = await _connection.Api.UpdateEconetSettingsAsync(
+            new UpdateEconetSettingsRequest { DiscName = defaultDisc, Discs = discs });
+        if (response is not { Success: true, Data: not null })
+        {
+            return response?.Error?.Message ?? "Could not save the Econet discs.";
+        }
+
+        EconetDiscName = response.Data.DiscName;
+        FillDiscs(response.Data.Discs, response.Data.DiscName);
+        return null;
+    }
+
+    // The discs in the grid as the server takes them, with one replaced (or, with no replacement, removed) and a new one
+    // added at the end.
+    private List<EconetDiscDto> DiscList(EconetDiscDto? replacement, EconetDiscRow? editing)
+    {
+        List<EconetDiscDto> discs = new List<EconetDiscDto>();
+        for (int i = 0; i < EconetDiscRows.Count; i++)
+        {
+            if (!ReferenceEquals(EconetDiscRows[i], editing))
+            {
+                discs.Add(EconetDiscRows[i].Dto);
+            }
+            else if (replacement != null)
+            {
+                discs.Add(replacement);
+            }
+        }
+
+        if (editing == null && replacement != null)
+        {
+            discs.Add(replacement);
+        }
+
+        return discs;
+    }
+
+    // The ids of the mounted volumes, for the disc form's list; empty when they cannot be read.
+    private async Task<List<string>> VolumeIdsAsync()
+    {
+        List<string> ids = new List<string>();
+        ApiResponse<List<MountDto>>? mounts = await _connection.Api.GetMountsAsync();
+        if (mounts is { Success: true, Data: not null })
+        {
+            for (int i = 0; i < mounts.Data.Count; i++)
+            {
+                ids.Add(mounts.Data[i].VolumeId);
+            }
+        }
+
+        return ids;
+    }
+
+    private void FillDiscs(List<EconetDiscDto> discs, string defaultDisc)
+    {
+        string? chosen = SelectedEconetDisc?.Name;
+        EconetDiscRows.Clear();
+        EconetDiscNames.Clear();
+        for (int i = 0; i < discs.Count; i++)
+        {
+            EconetDiscRow row = new EconetDiscRow(discs[i], string.Equals(discs[i].AcornName, defaultDisc, System.StringComparison.OrdinalIgnoreCase));
+            EconetDiscRows.Add(row);
+            EconetDiscNames.Add(row.Name);
+            if (row.Name == chosen)
+            {
+                SelectedEconetDisc = row;
+            }
+        }
+
+        // Set after the names are in the list, so the default-disc list shows it.
+        EconetDiscName = defaultDisc;
+        OnPropertyChanged(nameof(EconetDefaultDiscChoice));
+        OnPropertyChanged(nameof(HasEconetDiscs));
     }
 
     /// <summary>Stops and starts the server so new settings take effect.</summary>

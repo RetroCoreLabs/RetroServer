@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.EconetDiscFormView"
+             x:DataType="vm:EconetDiscFormViewModel">
+
+    <!-- One Econet disc from its own storage (2026-12-26, replacing the one-disc-per-line text box). -->
+    <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+        <TextBlock Grid.Row="0" Text="Disc number" VerticalAlignment="Center"/>
+        <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="DiscNumber" Value="{Binding Number}" Minimum="0" Maximum="15" FormatString="0"/>
+
+        <TextBlock Grid.Row="1" Text="Name" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="DiscName" Text="{Binding DiscName}" PlaceholderText="WORK"/>
+
+        <TextBlock Grid.Row="2" Text="Made from" VerticalAlignment="Center"/>
+        <ComboBox Grid.Row="2" Grid.Column="1" x:Name="DiscKind" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:KindChoice">
+                    <TextBlock Text="{Binding Words}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="3" Text="Volume" VerticalAlignment="Center" IsVisible="{Binding UsesVolume}"/>
+        <ComboBox Grid.Row="3" Grid.Column="1" x:Name="DiscVolume" ItemsSource="{Binding Volumes}" SelectedItem="{Binding Volume}"
+                  HorizontalAlignment="Stretch" IsVisible="{Binding UsesVolume}"/>
+
+        <TextBlock Grid.Row="4" Text="Folder or address" VerticalAlignment="Center" IsVisible="{Binding UsesAddress}"/>
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="DiscAddress" Text="{Binding Address}" IsVisible="{Binding UsesAddress}"
+                 PlaceholderText="a folder, or tnfs://host:16384/work"/>
+
+        <CheckBox Grid.Row="5" Grid.Column="1" x:Name="DiscReadOnly" Content="Read-only" IsChecked="{Binding IsReadOnly}"/>
+
+        <TextBlock Grid.Row="6" Text="Folder in the root" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="6" Grid.Column="1" x:Name="DiscFolder" Text="{Binding FolderName}" PlaceholderText="empty: the number and the name, such as 0WORK"/>
+    </Grid>
+</UserControl>

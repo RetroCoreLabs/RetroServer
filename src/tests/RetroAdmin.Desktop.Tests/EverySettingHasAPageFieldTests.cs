@@ -32,7 +32,7 @@ public class EverySettingHasAPageFieldTests
     {
         yield return Case(typeof(TnfsSettingsDto), "ViewModels/SettingsViewModel.cs");
         yield return Case(typeof(EconetSettingsDto), "ViewModels/SettingsViewModel.cs");
-        yield return Case(typeof(EconetDiscDto), "Services/SettingsLines.cs");
+        yield return Case(typeof(EconetDiscDto), "ViewModels/EconetDiscFormViewModel.cs");
         yield return Case(typeof(EconetWireProfileOverrideDto), "Services/SettingsLines.cs");
         yield return Case(typeof(MountDto), "ViewModels/MountsViewModel.cs");
         yield return Case(typeof(DriveWireSettingsDto), "ViewModels/DriveWireSettingsViewModel.cs");
