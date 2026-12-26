@@ -46,3 +46,20 @@ public delegate Task<bool> ShowFormHandler(object form, string heading, string m
 /// True when the remove button was pressed.
 /// </returns>
 public delegate Task<bool> ConfirmRemoveHandler(string heading, string text, string button);
+
+/// <summary>
+/// Asks before a module is restarted: the question, what happens, and the words of the restart button.
+/// </summary>
+/// <param name="heading">
+/// The question.
+/// </param>
+/// <param name="text">
+/// What happens, in plain words.
+/// </param>
+/// <param name="button">
+/// The words of the restart button.
+/// </param>
+/// <returns>
+/// True when the restart button was pressed.
+/// </returns>
+public delegate Task<bool> RestartQuestion(string heading, string text, string button);

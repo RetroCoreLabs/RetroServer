@@ -146,6 +146,78 @@ public class LiveEconetDiscsWindowTests
         }
     }
 
+    /// <summary>
+    /// The Modules page restarts one module after asking: Cancel does nothing, Restart stops and starts Econet with the
+    /// settings saved now and the row says Running. With a default disc saved whose folder is missing, the restart
+    /// fails, the row says Failed with the reason, and RetroServer keeps running; the good default saved again and a
+    /// restart bring Econet back.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task ModulesPage_RestartAsksFirst_AndShowsRunningOrTheReasonItFailed()
+    {
+        await using ManagementConnection oracle = await _server.OracleAsync();
+        await using ManagementConnection connection = _server.NewConnection();
+        (MainWindow window, MainWindowViewModel shell) = await LiveServerWindowTests.SignInAsync(connection);
+        try
+        {
+            LiveServerWindowTests.ClickSide(window, "Modules");
+            ModulesView modules = await LiveServerWindowTests.OnScreen<ModulesView>(window);
+            Button restart = null!;
+            await LiveUi.WaitUntil(() => (restart = RestartButton(modules, "Econet")!) != null && restart.IsEffectivelyVisible, Slow,
+                "the Restart button of Econet", () => LiveUi.TextOf(modules));
+
+            // Cancel: nothing is restarted.
+            string startedBefore = (await LiveServer.StateOfAsync(oracle, "econet")).State;
+            LiveUi.Press(restart);
+            DialogWindow ask = await OpenQuestion("Restart Econet now?");
+            ask.Press("Cancel");
+            await LiveUi.WaitUntil(() => !IsOpen("Restart Econet now?"), Slow, "the question to close on Cancel");
+            Assert.That(LiveUi.Shows(modules, "Econet restarted."), Is.False, "Cancel restarted nothing");
+            Assert.That((await LiveServer.StateOfAsync(oracle, "econet")).State, Is.EqualTo(startedBefore));
+
+            // A default disc whose folder is missing, saved, then Restart: Econet fails and the row says why.
+            ApiResponse<EconetSettingsDto>? saved = await oracle.Api.UpdateEconetSettingsAsync(new UpdateEconetSettingsRequest { DiscName = "GAMES" });
+            Assert.That(saved?.Success, Is.True, saved?.Error?.Message);
+            LiveUi.Press(restart);
+            (await OpenQuestion("Restart Econet now?")).Press("Restart");
+            await LiveUi.WaitUntil(() => LiveUi.Shows(modules, "Econet did not start again"), Slow,
+                "the page to say Econet did not start again", () => LiveUi.TextOf(modules));
+            Assert.That(LiveUi.Shows(modules, "Failed: "), Is.True, "the row shows Failed with the reason");
+            Assert.That(LiveUi.TextOf(modules), Does.Contain("GAMES"), "the reason names the disc");
+            ProtocolServerStateDto failed = await LiveServer.StateOfAsync(oracle, "econet");
+            Assert.That(failed.State, Is.EqualTo("Failed"));
+            Assert.That(System.Diagnostics.Process.GetProcessById(_server.ProcessId).HasExited, Is.False, "RetroServer keeps running");
+
+            // The good default saved again: Restart brings Econet back, and the row says Running.
+            saved = await oracle.Api.UpdateEconetSettingsAsync(new UpdateEconetSettingsRequest { DiscName = "WORK" });
+            Assert.That(saved?.Success, Is.True, saved?.Error?.Message);
+            LiveUi.Press(restart);
+            (await OpenQuestion("Restart Econet now?")).Press("Restart");
+            await LiveUi.WaitUntil(() => LiveUi.Shows(modules, "Econet restarted."), Slow,
+                "the page to say Econet restarted", () => LiveUi.TextOf(modules));
+            Assert.That(LiveUi.Shows(modules, "Running"), Is.True, "the row says Running");
+            Assert.That((await LiveServer.StateOfAsync(oracle, "econet")).State, Is.EqualTo("Running"));
+        }
+        finally
+        {
+            LiveServerWindowTests.Close(window, shell);
+        }
+    }
+
+    // The Restart button on a module's row, found by the name it is announced with.
+    private static Button? RestartButton(ModulesView modules, string name)
+    {
+        List<Button> buttons = LiveUi.All<Button>(modules);
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            if (Avalonia.Automation.AutomationProperties.GetName(buttons[i]) == "Restart " + name)
+            {
+                return buttons[i];
+            }
+        }
+
+        return null;
+    }
     private static string Json(string text)
     {
         return System.Text.Json.JsonSerializer.Serialize(text);

@@ -183,6 +183,7 @@ public partial class ModulesViewModel : ViewModelBase
         Find(CosmosFileServer).Read(node.Data.FileServerEnabled);
         Find(DialUp).Read(dialUp.Data.Enabled);
         Find(X25Switch).Read(x25.Data.Enabled);
+        await ReadRunStatesAsync();
         SettingsMessage = string.Empty;
         Saved?.Invoke(SavedOn());
     }
@@ -335,6 +336,68 @@ public partial class ModulesViewModel : ViewModelBase
     /// <summary>
     /// Puts every switch back as last read or saved.
     /// </summary>
+    /// <summary>
+    /// Gets or sets how the page asks "restart now?" before a restart; set by the view so the question is a real window
+    /// owned by RetroAdmin's. Null: no restart is done.
+    /// </summary>
+    public RestartQuestion? ConfirmRestart { get; set; }
+
+    /// <summary>
+    /// Asks, then stops and starts one module on the server with the settings saved now (api/v1/server/protocols/
+    /// {name}/restart), and shows how it went on the module's row.
+    /// </summary>
+    /// <param name="row">
+    /// The module.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
+    [RelayCommand]
+    private async Task RestartAsync(ModuleRow? row)
+    {
+        if (row?.ServerName == null || !_connection.IsAuthenticated)
+            return;
+
+        RestartQuestion? ask = ConfirmRestart;
+        if (ask == null || !await ask(
+            $"Restart {row.Name} now?",
+            $"{row.Name} stops and starts again with the settings saved now. Machines and users connected to it are cut off; the rest of RetroServer keeps running.",
+            "Restart"))
+            return;
+
+        ApiResponse<ProtocolServerStateDto>? answer = await _connection.Api.RestartProtocolAsync(row.ServerName);
+        if (answer is { Success: true, Data: not null })
+        {
+            row.ShowRunState(answer.Data.State, answer.Data.FailureReason);
+            SettingsMessage = row.Name + " restarted.";
+        }
+        else
+        {
+            SettingsMessage = row.Name + " did not start again: " + (answer?.Error?.Message ?? "the server did not answer.");
+            await ReadRunStatesAsync();
+        }
+    }
+
+    // Each row's run state as the server has it now (Running, Stopped, Failed with the reason).
+    private async Task ReadRunStatesAsync()
+    {
+        ApiResponse<List<ProtocolServerStateDto>>? servers = await _connection.Api.GetProtocolServersAsync();
+        if (servers is not { Success: true, Data: not null })
+            return;
+
+        for (int i = 0; i < Modules.Count; i++)
+        {
+            for (int j = 0; j < servers.Data.Count; j++)
+            {
+                if (servers.Data[j].Name == Modules[i].ServerName && Modules[i].Key != CosmosFileServer)
+                {
+                    Modules[i].ShowRunState(servers.Data[j].State, servers.Data[j].FailureReason);
+                    break;
+                }
+            }
+        }
+    }
+
     [RelayCommand]
     private void Cancel()
     {
@@ -376,6 +439,7 @@ public partial class ModuleRow : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsChanged))]
+    [NotifyPropertyChangedFor(nameof(CanRestart))]
     private bool _savedEnabled;
 
     /// <summary>
@@ -431,6 +495,60 @@ public partial class ModuleRow : ObservableObject
     /// Gets a value indicating whether the switch differs from what the server has.
     /// </summary>
     public bool IsChanged => Enabled != SavedEnabled;
+
+    /// <summary>
+    /// Gets the module's name in api/v1/server/protocols, or null when it has no switch of its own there.
+    /// </summary>
+    public string? ServerName => Key switch
+    {
+        ModulesViewModel.Tnfs => "tnfs",
+        ModulesViewModel.Econet => "econet",
+        ModulesViewModel.DriveWire => "drivewire",
+        ModulesViewModel.XmsgHub => "xmsghub",
+        ModulesViewModel.XmsgNode => "xmsgnode",
+        ModulesViewModel.DialUp => "dialup",
+        ModulesViewModel.X25Switch => "x25switch",
+
+        // The COSMOS file server runs inside the XMSG node; it is restarted with the node.
+        _ => null,
+    };
+
+    /// <summary>
+    /// Gets how the module runs now, in words: "Running", "Stopped", or "Failed: " and the reason.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFailed))]
+    [NotifyPropertyChangedFor(nameof(HasRunState))]
+    private string _runState = string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether the module's last start failed.
+    /// </summary>
+    public bool HasFailed => RunState.StartsWith("Failed", System.StringComparison.Ordinal);
+
+    /// <summary>
+    /// Gets a value indicating whether the run state is known.
+    /// </summary>
+    public bool HasRunState => RunState.Length != 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the module can be restarted: it has a switch on the server and is on.
+    /// </summary>
+    public bool CanRestart => ServerName != null && SavedEnabled;
+
+    /// <summary>
+    /// Shows the run state the server gave.
+    /// </summary>
+    /// <param name="state">
+    /// Running, Stopped, Starting or Failed.
+    /// </param>
+    /// <param name="reason">
+    /// Why it failed, or empty.
+    /// </param>
+    public void ShowRunState(string state, string? reason)
+    {
+        RunState = state == "Failed" && !string.IsNullOrEmpty(reason) ? "Failed: " + reason : state;
+    }
 
     /// <summary>
     /// Sets the switch to what the server has.

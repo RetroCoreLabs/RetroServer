@@ -6,6 +6,7 @@
 //
 
 using Avalonia.Controls;
+using RetroAdmin.Desktop.ViewModels;
 
 namespace RetroAdmin.Desktop.Views;
 
@@ -20,5 +21,16 @@ public partial class ModulesView : UserControl
     public ModulesView()
     {
         InitializeComponent();
+        DataContextChanged += (_, _) => Hook();
+        AttachedToVisualTree += (_, _) => Hook();
+    }
+
+    // The view model asks "restart now?" through this, so the question is a real window owned by RetroAdmin's.
+    private void Hook()
+    {
+        if (DataContext is ModulesViewModel vm)
+        {
+            vm.ConfirmRestart = (heading, text, button) => FormHost.ConfirmAsync(this, heading, text, button);
+        }
     }
 }

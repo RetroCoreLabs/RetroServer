@@ -86,4 +86,40 @@ public static class FormHost
             Cancel = "Keep",
         });
     }
+
+    /// <summary>
+    /// Asks a question before an action that is not a removal (a restart): the action's button, and Cancel.
+    /// </summary>
+    /// <param name="from">
+    /// A control on the page.
+    /// </param>
+    /// <param name="heading">
+    /// The question.
+    /// </param>
+    /// <param name="text">
+    /// What happens, in plain words.
+    /// </param>
+    /// <param name="button">
+    /// The words of the action's button.
+    /// </param>
+    /// <returns>
+    /// True when the action's button was pressed.
+    /// </returns>
+    public static Task<bool> ConfirmAsync(Visual from, string heading, string text, string button)
+    {
+        if (TopLevel.GetTopLevel(from) is not Window owner)
+        {
+            return Task.FromResult(false);
+        }
+
+        return Dialogs.ConfirmAsync(owner, new DialogRequest
+        {
+            AppName = "RetroAdmin",
+            Kind = DialogKind.Question,
+            Heading = heading,
+            Text = text,
+            Buttons = new[] { button },
+            Cancel = "Cancel",
+        });
+    }
 }
