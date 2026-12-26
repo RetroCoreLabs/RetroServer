@@ -64,6 +64,13 @@
         <DataTemplate DataType="vm:PackEditFormViewModel">
             <views:PackEditFormView />
         </DataTemplate>
+        <!-- The forms to create a user and a group, shown in a FormWindow. -->
+        <DataTemplate DataType="vm:UserCreateForm">
+            <views:UserCreateFormView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:GroupCreateForm">
+            <views:GroupCreateFormView />
+        </DataTemplate>
         <DataTemplate DataType="vm:StartupSettingsViewModel">
             <views:StartupSettingsView />
         </DataTemplate>
@@ -80,6 +87,10 @@
         </DataTemplate>
         <DataTemplate DataType="vm:X25SwitchMonitorViewModel">
             <views:X25SwitchMonitorView />
+        </DataTemplate>
+        <!-- Before the hub's Monitor template: the Settings page's model is a kind of the Monitor's. -->
+        <DataTemplate DataType="vm:XmsgHubSettingsViewModel">
+            <views:XmsgHubSettingsView />
         </DataTemplate>
         <DataTemplate DataType="vm:XmsgHubViewModel">
             <views:XmsgHubView />
@@ -102,5 +113,6 @@
              is chosen by RetroFrame's ThemeManager (App.axaml.cs); nothing forces dark here any more. -->
         <StyleInclude Source="avares://RetroFrame.Avalonia/Styles/RetroFrame.axaml"/>
         <StyleInclude Source="/Styles/ColorScheme.axaml"/>
+        <StyleInclude Source="/Styles/DataGrids.axaml"/>
     </Application.Styles>
 </Application>

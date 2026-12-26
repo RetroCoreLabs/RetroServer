@@ -4,376 +4,298 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
              xmlns:services="using:RetroAdmin.Desktop.Services"
+             xmlns:views="using:RetroAdmin.Desktop.Views"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
              x:Class="RetroAdmin.Desktop.Views.UsersView"
              x:DataType="vm:UsersViewModel">
 
-    <StackPanel Spacing="20">
-        <TextBlock Classes="heading" Text="Users &amp; Groups"/>
-
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Create New User"
-                           Foreground="{DynamicResource UiTextBrush}"/>
-
-                <TextBox PlaceholderText="Username"
-                         Text="{Binding NewUsername}"/>
-
-                <TextBox PlaceholderText="Password"
-                         Text="{Binding NewPassword}"
-                         PasswordChar="*"/>
-
-                <TextBox PlaceholderText="Display name (empty = the username)"
-                         Text="{Binding NewDisplayName}"/>
-
-                <TextBox PlaceholderText="E-mail (optional)"
-                         Text="{Binding NewEmail}"/>
-
-                <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                <ItemsControl ItemsSource="{Binding NewUserGroups}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="services:GroupChoice">
-                            <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <StackPanel Orientation="Horizontal" Spacing="20">
-                    <CheckBox Content="Allow TNFS"
-                              IsChecked="{Binding NewAllowTnfs}"
-                              Foreground="{DynamicResource UiTextBrush}"/>
-                    <CheckBox Content="Allow Econet"
-                              IsChecked="{Binding NewAllowEconet}"
-                              Foreground="{DynamicResource UiTextBrush}"/>
-                    <CheckBox Content="Allow dial-up"
-                              IsChecked="{Binding NewAllowDialUp}"
-                              Foreground="{DynamicResource UiTextBrush}"/>
-                </StackPanel>
-
-                <!-- Econet file server limits (RetroIO c4144cd). -->
-                <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding NewAllowEconet}">
-                    <TextBox Text="{Binding NewEconetFreeSpace}" Width="260"
-                             PlaceholderText="Econet free space in bytes (empty: 263172)"
-                             ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
-                    <CheckBox Content="Econet low privilege" IsChecked="{Binding NewEconetLowPrivilege}"
-                              ToolTip.Tip="May log in, but may not change the password or the boot option."
-                              Foreground="{DynamicResource UiTextBrush}"/>
-                    <CheckBox Content="Econet locked" IsChecked="{Binding NewEconetLocked}"
-                              ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
-                              Foreground="{DynamicResource UiTextBrush}"/>
-                </StackPanel>
-                <!-- Econet folders and discs (RetroIO de4f1fa). -->
-                <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding NewAllowEconet}">
-                    <TextBox Grid.Column="0" Text="{Binding NewEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="1" Text="{Binding NewEconetLibrary}" PlaceholderText="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="2" Text="{Binding NewEconetHomeDisc}" PlaceholderText="Home disc" Margin="0,0,8,0"
-                             ToolTip.Tip="The disc number the home folder is on."/>
-                    <TextBox Grid.Column="3" Text="{Binding NewEconetDiscs}" PlaceholderText="Discs the user sees, e.g. 0, 1, 3"
-                             ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
-                </Grid>
-                <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password. -->
-                <StackPanel Spacing="6" IsVisible="{Binding NewAllowTnfs}">
-                    <TextBox Text="{Binding NewTnfsPassword}" PasswordChar="*"
-                             PlaceholderText="TNFS password (empty: this user cannot log in over TNFS by name)"/>
-                    <TextBox Text="{Binding NewTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
-                             PlaceholderText="Addresses this user may use TNFS from, one range per line, such as 192.168.1.0/24 (empty: every address)"/>
-                </StackPanel>
-
-                <TextBox PlaceholderText="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
-                         Text="{Binding NewDialUpAddress}"/>
-
-                <Button Classes="accent" Content="Create User"
-                        Command="{Binding CreateUserCommand}"/>
-            </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Users"
-                           Foreground="{DynamicResource UiTextBrush}"/>
-
-                <DataGrid ItemsSource="{Binding Users}"
-                          SelectedItem="{Binding SelectedUser}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          Background="{DynamicResource UiWindowBrush}"
-                          GridLinesVisibility="None"
-                          Height="220">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="120"/>
-                        <DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" Width="120"/>
-                        <DataGridTextColumn Header="Active" Binding="{Binding IsActiveText}" Width="60"/>
-                        <DataGridTextColumn Header="TNFS" Binding="{Binding AllowTnfsText}" Width="55"/>
-                        <DataGridTextColumn Header="Econet" Binding="{Binding AllowEconetText}" Width="65"/>
-                        <DataGridTextColumn Header="Dial-up" Binding="{Binding AllowDialUpText}" Width="95"/>
-                        <DataGridTextColumn Header="Last TNFS" Binding="{Binding LastLoginTnfsText}" Width="130"/>
-                        <DataGridTextColumn Header="Last Econet" Binding="{Binding LastLoginEconetText}" Width="130"/>
-                        <DataGridTextColumn Header="Last dial-up" Binding="{Binding LastLoginDialUpText}" Width="130"/>
-                        <DataGridTextColumn Header="Last failed" Binding="{Binding LastFailedLoginText}" Width="130"/>
-                        <DataGridTextColumn Header="Groups" Binding="{Binding GroupsText}" Width="*"/>
-                        <DataGridTemplateColumn Header="Actions" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:UserInfo">
-                                    <Panel>
-                                        <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
-                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.AskDeleteUserCommand}"
-                                                CommandParameter="{Binding}"/>
-                                        <!-- The question before every delete (style guide section 7). -->
-                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                            <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
-                                            <Button Content="Delete" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.DeleteUserCommand}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="Keep" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.KeepRowCommand}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </Panel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-
-                <Border IsVisible="{Binding HasSelectedUser}"
-                        Background="{DynamicResource UiWindowBrush}"
-                        BorderBrush="{DynamicResource UiLineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="16"
-                        Margin="0,8,0,0">
-                    <StackPanel Spacing="10">
-                        <TextBlock Classes="section" Text="Edit selected user"
-                                   Foreground="{DynamicResource UiTextBrush}"/>
-
-                        <!-- Rename (RetroIO 9ca571b): moves users/OLD to users/NEW and rewrites file owners on every storage. -->
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding EditNewName}" PlaceholderText="New user name (a name already taken is refused)"/>
-                            <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
-                                    ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."/>
-                        </Grid>
-                        <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
-                        <TextBox PlaceholderText="Display name"
-                                 Text="{Binding EditDisplayName}"/>
-
-                        <TextBox PlaceholderText="E-mail"
-                                 Text="{Binding EditEmail}"/>
-
-                        <CheckBox Content="Active (a user who is not active cannot log in)"
-                                  IsChecked="{Binding EditIsActive}"
-                                  Foreground="{DynamicResource UiTextBrush}"/>
-
-                        <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                        <ItemsControl ItemsSource="{Binding EditUserGroups}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="services:GroupChoice">
-                                    <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
-                                              Foreground="{DynamicResource UiTextBrush}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <StackPanel Orientation="Horizontal" Spacing="20">
-                            <CheckBox Content="Allow TNFS"
-                                      IsChecked="{Binding EditAllowTnfs}"
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                            <CheckBox Content="Allow Econet"
-                                      IsChecked="{Binding EditAllowEconet}"
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                            <CheckBox Content="Allow dial-up"
-                                      IsChecked="{Binding EditAllowDialUp}"
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                        </StackPanel>
-
-                        <!-- The user's own right settings (Ronny, 2026-12-08): groups = the user's groups decide (off when
-                             none grants it); allow and refuse decide for this user whatever the groups say. -->
-                        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,8,0,0">
-                            <TextBlock Grid.Row="0" Text="XMSG file server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <ComboBox Grid.Row="0" Grid.Column="1" Name="EditXmsgFileServerChoice" Margin="0,2"
-                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
-                                      SelectedItem="{Binding EditXmsgFileServer}"
-                                      ToolTip.Tip="Use RetroServer's file server from a SINTRAN machine. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
-                            <TextBlock Grid.Row="1" Text="XMSG console" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <ComboBox Grid.Row="1" Grid.Column="1" Name="EditXmsgConsoleChoice" Margin="0,2"
-                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
-                                      SelectedItem="{Binding EditXmsgConsole}"
-                                      ToolTip.Tip="Log in to the XMSG node's console and connect to SINTRAN machines. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
-                            <TextBlock Grid.Row="2" Text="XMSG sync" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <ComboBox Grid.Row="2" Grid.Column="1" Name="EditXmsgSyncChoice" Margin="0,2"
-                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
-                                      SelectedItem="{Binding EditXmsgSync}"
-                                      ToolTip.Tip="Use file sync between RetroServer and SINTRAN machines. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
-                            <TextBlock Grid.Row="3" Text="X.25 calls" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <ComboBox Grid.Row="3" Grid.Column="1" Name="EditX25CallChoice" Margin="0,2"
-                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
-                                      SelectedItem="{Binding EditX25Call}"
-                                      ToolTip.Tip="Make X.25 calls. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
-                            <TextBlock Grid.Row="4" Text="Ethernet hub" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <ComboBox Grid.Row="4" Grid.Column="1" Name="EditEthernetHubChoice" Margin="0,2"
-                                      ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
-                                      SelectedItem="{Binding EditEthernetHub}"
-                                      ToolTip.Tip="Join the Ethernet hub from another computer (a machine or a far hub logging in on the hub's TLS port). The hub carries XMSG and NDIX TCP/IP. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
-                        </Grid>
-
-                        <!-- Econet file server limits (RetroIO c4144cd). -->
-                        <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding EditAllowEconet}">
-                            <TextBox Text="{Binding EditEconetFreeSpace}" Width="260"
-                                     PlaceholderText="Econet free space in bytes (empty: 263172)"
-                                     ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
-                            <CheckBox Content="Econet low privilege" IsChecked="{Binding EditEconetLowPrivilege}"
-                                      ToolTip.Tip="May log in, but may not change the password or the boot option."
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                            <CheckBox Content="Econet locked" IsChecked="{Binding EditEconetLocked}"
-                                      ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                        </StackPanel>
-                        <!-- Econet folders and discs (RetroIO de4f1fa). -->
-                        <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding EditAllowEconet}">
-                            <TextBox Grid.Column="0" Text="{Binding EditEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
-                            <TextBox Grid.Column="1" Text="{Binding EditEconetLibrary}" PlaceholderText="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
-                            <TextBox Grid.Column="2" Text="{Binding EditEconetHomeDisc}" PlaceholderText="Home disc" Margin="0,0,8,0"
-                                     ToolTip.Tip="The disc number the home folder is on."/>
-                            <TextBox Grid.Column="3" Text="{Binding EditEconetDiscs}" PlaceholderText="Discs the user sees, e.g. 0, 1, 3"
-                                     ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
-                        </Grid>
-                        <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password; it is never read back. -->
-                        <StackPanel Spacing="6" IsVisible="{Binding EditAllowTnfs}">
-                            <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <TextBox Text="{Binding EditTnfsPassword}" PasswordChar="*"
-                                     PlaceholderText="New TNFS password (empty: keep the one set)"/>
-                            <CheckBox Content="Remove the TNFS password" IsChecked="{Binding EditClearTnfsPassword}"
-                                      ToolTip.Tip="The user can then no longer log in over TNFS by name. Ignored when a new TNFS password is typed."
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBox Text="{Binding EditTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
-                                     PlaceholderText="Addresses this user may use TNFS from, one range per line (empty: every address)"/>
-                        </StackPanel>
-
-                        <TextBox PlaceholderText="Fixed dial-up address (empty: one from the pool)"
-                                 Text="{Binding EditDialUpAddress}"/>
-
-                        <TextBox PlaceholderText="New password (leave blank to keep current)"
-                                 Text="{Binding EditPassword}"
-                                 PasswordChar="*"/>
-
-                        <Button Classes="accent" Content="Save changes"
-                                Command="{Binding SaveUserCommand}"
-                                HorizontalAlignment="Left"/>
+    <!-- The Server page layout (2026-12-26, PageSections): the heading, a row of tabs, and the chosen tab, which scrolls
+         when the window is short. Users and groups are made through a form ("Create user...", "Create group..."); no
+         new-user fields stand on the page. -->
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="heading" Text="Users &amp; Groups" Margin="0,0,0,12"/>
+        <views:SectionTabRow DockPanel.Dock="Top" DataContext="{Binding Sections}"/>
+        <ScrollViewer x:Name="Body" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
+            <Panel>
+                <StackPanel x:Name="UsersPart" Spacing="12" IsVisible="{Binding Sections.Items[0].IsSelected}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="accent" Content="Create user..." Command="{Binding CreateUserCommand}"/>
+                        <Button Content="Reload" Command="{Binding LoadUsersCommand}"/>
                     </StackPanel>
-                </Border>
-            </StackPanel>
-        </Border>
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="section" Text="Users"
+                                       Foreground="{DynamicResource UiTextBrush}"/>
 
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Create New Group"
-                           Foreground="{DynamicResource UiTextBrush}"/>
+                            <DataGrid ItemsSource="{Binding Users}"
+                                      SelectedItem="{Binding SelectedUser}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      Background="{DynamicResource UiWindowBrush}"
+                                      GridLinesVisibility="None"
+                                      Height="220">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="120"/>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" Width="120"/>
+                                    <DataGridTextColumn Header="Active" Binding="{Binding IsActiveText}" Width="60"/>
+                                    <DataGridTextColumn Header="TNFS" Binding="{Binding AllowTnfsText}" Width="55"/>
+                                    <DataGridTextColumn Header="Econet" Binding="{Binding AllowEconetText}" Width="65"/>
+                                    <DataGridTextColumn Header="Dial-up" Binding="{Binding AllowDialUpText}" Width="95"/>
+                                    <DataGridTextColumn Header="Last TNFS" Binding="{Binding LastLoginTnfsText}" Width="130"/>
+                                    <DataGridTextColumn Header="Last Econet" Binding="{Binding LastLoginEconetText}" Width="130"/>
+                                    <DataGridTextColumn Header="Last dial-up" Binding="{Binding LastLoginDialUpText}" Width="130"/>
+                                    <DataGridTextColumn Header="Last failed" Binding="{Binding LastFailedLoginText}" Width="130"/>
+                                    <DataGridTextColumn Header="Groups" Binding="{Binding GroupsText}" Width="*"/>
+                                    <DataGridTemplateColumn Header="Actions" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="services:UserInfo">
+                                                <Panel>
+                                                    <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
+                                                            Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.AskDeleteUserCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                    <!-- The question before every delete (style guide section 7). -->
+                                                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+                                                        <TextBlock Text="Delete this user?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
+                                                        <Button Content="Delete" MinWidth="80"
+                                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.DeleteUserCommand}"
+                                                                CommandParameter="{Binding}"/>
+                                                        <Button Content="Keep" MinWidth="80"
+                                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.KeepRowCommand}"
+                                                                CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
 
-                <TextBox PlaceholderText="Group Name"
-                         Text="{Binding NewGroupName}"/>
+                            <Border IsVisible="{Binding HasSelectedUser}"
+                                    Background="{DynamicResource UiWindowBrush}"
+                                    BorderBrush="{DynamicResource UiLineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="16"
+                                    Margin="0,8,0,0">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Classes="section" Text="Edit selected user"
+                                               Foreground="{DynamicResource UiTextBrush}"/>
 
-                <Button Classes="accent" Content="Create Group"
-                        Command="{Binding CreateGroupCommand}"/>
+                                    <!-- Rename (RetroIO 9ca571b): moves users/OLD to users/NEW and rewrites file owners on every storage. -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox Text="{Binding EditNewName}" PlaceholderText="New user name (a name already taken is refused)"/>
+                                        <Button Grid.Column="1" Content="Rename" Margin="8,0,0,0" Command="{Binding RenameUserCommand}"
+                                                ToolTip.Tip="Renames the user, moves the user's folder to the new name and changes the owner of the user's files on every storage, moves the user's folder in every COSMOS folder pack, and puts the new name in the saved Econet home and library folders."/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding RenameMessage}" TextWrapping="Wrap" IsVisible="{Binding RenameMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
-                <TextBlock Classes="section" Text="Groups"
-                           Foreground="{DynamicResource UiTextBrush}"
-                           Margin="0,10,0,0"/>
+                                    <TextBox PlaceholderText="Display name"
+                                             Text="{Binding EditDisplayName}"/>
 
-                <DataGrid ItemsSource="{Binding Groups}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          Background="{DynamicResource UiWindowBrush}"
-                          GridLinesVisibility="None"
-                          Height="150">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Group Name" Binding="{Binding GroupName}" Width="*"/>
-                        <DataGridTextColumn Header="Members" Binding="{Binding MemberCount}" Width="100"/>
-                        <!-- The rights a group grants (Ronny, 2026-12-08: a group only grants, never refuses). -->
-                        <DataGridTemplateColumn Header="File server" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:GroupInfo">
-                                    <CheckBox IsChecked="{Binding GrantsXmsgFileServer}" HorizontalAlignment="Center"
-                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
-                                              CommandParameter="{Binding}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Console" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:GroupInfo">
-                                    <CheckBox IsChecked="{Binding GrantsXmsgConsole}" HorizontalAlignment="Center"
-                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
-                                              CommandParameter="{Binding}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Sync" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:GroupInfo">
-                                    <CheckBox IsChecked="{Binding GrantsXmsgSync}" HorizontalAlignment="Center"
-                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
-                                              CommandParameter="{Binding}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="X.25" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:GroupInfo">
-                                    <CheckBox IsChecked="{Binding GrantsX25Call}" HorizontalAlignment="Center"
-                                              ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
-                                              CommandParameter="{Binding}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Hub" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:GroupInfo">
-                                    <CheckBox IsChecked="{Binding GrantsEthernetHub}" HorizontalAlignment="Center"
-                                              ToolTip.Tip="Members may join the Ethernet hub, unless their own setting refuses it. Saved at once."
-                                              Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
-                                              CommandParameter="{Binding}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Actions" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="services:GroupInfo">
-                                    <Panel>
-                                        <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
-                                                Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.AskDeleteGroupCommand}"
-                                                CommandParameter="{Binding}"/>
-                                        <!-- The question before every delete (style guide section 7). -->
-                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                            <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
-                                            <Button Content="Delete" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.DeleteGroupCommand}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="Keep" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.KeepRowCommand}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </Panel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </StackPanel>
-        </Border>
-    </StackPanel>
+                                    <TextBox PlaceholderText="E-mail"
+                                             Text="{Binding EditEmail}"/>
+
+                                    <CheckBox Content="Active (a user who is not active cannot log in)"
+                                              IsChecked="{Binding EditIsActive}"
+                                              Foreground="{DynamicResource UiTextBrush}"/>
+
+                                    <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                    <ItemsControl ItemsSource="{Binding EditUserGroups}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="services:GroupChoice">
+                                                <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
+                                                          Foreground="{DynamicResource UiTextBrush}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="20">
+                                        <CheckBox Content="Allow TNFS"
+                                                  IsChecked="{Binding EditAllowTnfs}"
+                                                  Foreground="{DynamicResource UiTextBrush}"/>
+                                        <CheckBox Content="Allow Econet"
+                                                  IsChecked="{Binding EditAllowEconet}"
+                                                  Foreground="{DynamicResource UiTextBrush}"/>
+                                        <CheckBox Content="Allow dial-up"
+                                                  IsChecked="{Binding EditAllowDialUp}"
+                                                  Foreground="{DynamicResource UiTextBrush}"/>
+                                    </StackPanel>
+
+                                    <!-- The user's own right settings (Ronny, 2026-12-08): groups = the user's groups decide (off when
+                                         none grants it); allow and refuse decide for this user whatever the groups say. -->
+                                    <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+                                        <TextBlock Grid.Row="0" Text="XMSG file server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                        <ComboBox Grid.Row="0" Grid.Column="1" Name="EditXmsgFileServerChoice" Margin="0,2"
+                                                  ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                                  SelectedItem="{Binding EditXmsgFileServer}"
+                                                  ToolTip.Tip="Use RetroServer's file server from a SINTRAN machine. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                                        <TextBlock Grid.Row="1" Text="XMSG console" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1" Name="EditXmsgConsoleChoice" Margin="0,2"
+                                                  ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                                  SelectedItem="{Binding EditXmsgConsole}"
+                                                  ToolTip.Tip="Log in to the XMSG node's console and connect to SINTRAN machines. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                                        <TextBlock Grid.Row="2" Text="XMSG sync" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                        <ComboBox Grid.Row="2" Grid.Column="1" Name="EditXmsgSyncChoice" Margin="0,2"
+                                                  ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                                  SelectedItem="{Binding EditXmsgSync}"
+                                                  ToolTip.Tip="Use file sync between RetroServer and SINTRAN machines. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                                        <TextBlock Grid.Row="3" Text="X.25 calls" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                        <ComboBox Grid.Row="3" Grid.Column="1" Name="EditX25CallChoice" Margin="0,2"
+                                                  ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                                  SelectedItem="{Binding EditX25Call}"
+                                                  ToolTip.Tip="Make X.25 calls. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                                        <TextBlock Grid.Row="4" Text="Ethernet hub" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                        <ComboBox Grid.Row="4" Grid.Column="1" Name="EditEthernetHubChoice" Margin="0,2"
+                                                  ItemsSource="{x:Static vm:UsersViewModel.RightChoices}"
+                                                  SelectedItem="{Binding EditEthernetHub}"
+                                                  ToolTip.Tip="Join the Ethernet hub from another computer (a machine or a far hub logging in on the hub's TLS port). The hub carries XMSG and NDIX TCP/IP. groups: the user's groups decide (no, when none grants it). allow / refuse: this user, whatever the groups say."/>
+                                    </Grid>
+
+                                    <!-- Econet file server limits (RetroIO c4144cd). -->
+                                    <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding EditAllowEconet}">
+                                        <TextBox Text="{Binding EditEconetFreeSpace}" Width="260"
+                                                 PlaceholderText="Econet free space in bytes (empty: 263172)"
+                                                 ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
+                                        <CheckBox Content="Econet low privilege" IsChecked="{Binding EditEconetLowPrivilege}"
+                                                  ToolTip.Tip="May log in, but may not change the password or the boot option."
+                                                  Foreground="{DynamicResource UiTextBrush}"/>
+                                        <CheckBox Content="Econet locked" IsChecked="{Binding EditEconetLocked}"
+                                                  ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
+                                                  Foreground="{DynamicResource UiTextBrush}"/>
+                                    </StackPanel>
+                                    <!-- Econet folders and discs (RetroIO de4f1fa). -->
+                                    <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding EditAllowEconet}">
+                                        <TextBox Grid.Column="0" Text="{Binding EditEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
+                                        <TextBox Grid.Column="1" Text="{Binding EditEconetLibrary}" PlaceholderText="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
+                                        <TextBox Grid.Column="2" Text="{Binding EditEconetHomeDisc}" PlaceholderText="Home disc" Margin="0,0,8,0"
+                                                 ToolTip.Tip="The disc number the home folder is on."/>
+                                        <TextBox Grid.Column="3" Text="{Binding EditEconetDiscs}" PlaceholderText="Discs the user sees, e.g. 0, 1, 3"
+                                                 ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
+                                    </Grid>
+                                    <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password; it is never read back. -->
+                                    <StackPanel Spacing="6" IsVisible="{Binding EditAllowTnfs}">
+                                        <TextBlock Text="{Binding EditTnfsPasswordState}" TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                                        <TextBox Text="{Binding EditTnfsPassword}" PasswordChar="*"
+                                                 PlaceholderText="New TNFS password (empty: keep the one set)"/>
+                                        <CheckBox Content="Remove the TNFS password" IsChecked="{Binding EditClearTnfsPassword}"
+                                                  ToolTip.Tip="The user can then no longer log in over TNFS by name. Ignored when a new TNFS password is typed."
+                                                  Foreground="{DynamicResource UiTextBrush}"/>
+                                        <TextBox Text="{Binding EditTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
+                                                 PlaceholderText="Addresses this user may use TNFS from, one range per line (empty: every address)"/>
+                                    </StackPanel>
+
+                                    <TextBox PlaceholderText="Fixed dial-up address (empty: one from the pool)"
+                                             Text="{Binding EditDialUpAddress}"/>
+
+                                    <TextBox PlaceholderText="New password (leave blank to keep current)"
+                                             Text="{Binding EditPassword}"
+                                             PasswordChar="*"/>
+
+                                    <Button Classes="accent" Content="Save changes"
+                                            Command="{Binding SaveUserCommand}"
+                                            HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="GroupsPart" Spacing="12" IsVisible="{Binding Sections.Items[1].IsSelected}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="accent" Content="Create group..." Command="{Binding CreateGroupCommand}"/>
+                        <Button Content="Reload" Command="{Binding LoadUsersCommand}"/>
+                    </StackPanel>
+                    <Border Classes="card">
+                        <DataGrid ItemsSource="{Binding Groups}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  Background="{DynamicResource UiWindowBrush}"
+                                  GridLinesVisibility="None"
+                                  Height="150">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Group Name" Binding="{Binding GroupName}" Width="*"/>
+                                <DataGridTextColumn Header="Members" Binding="{Binding MemberCount}" Width="100"/>
+                                <!-- The rights a group grants (Ronny, 2026-12-08: a group only grants, never refuses). -->
+                                <DataGridTemplateColumn Header="File server" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="services:GroupInfo">
+                                            <CheckBox IsChecked="{Binding GrantsXmsgFileServer}" HorizontalAlignment="Center"
+                                                      ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                                      Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Console" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="services:GroupInfo">
+                                            <CheckBox IsChecked="{Binding GrantsXmsgConsole}" HorizontalAlignment="Center"
+                                                      ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                                      Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Sync" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="services:GroupInfo">
+                                            <CheckBox IsChecked="{Binding GrantsXmsgSync}" HorizontalAlignment="Center"
+                                                      ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                                      Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="X.25" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="services:GroupInfo">
+                                            <CheckBox IsChecked="{Binding GrantsX25Call}" HorizontalAlignment="Center"
+                                                      ToolTip.Tip="Members get this right unless their own setting refuses it. Saved at once."
+                                                      Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Hub" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="services:GroupInfo">
+                                            <CheckBox IsChecked="{Binding GrantsEthernetHub}" HorizontalAlignment="Center"
+                                                      ToolTip.Tip="Members may join the Ethernet hub, unless their own setting refuses it. Saved at once."
+                                                      Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.SaveGroupRightsCommand}"
+                                                      CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Actions" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate x:DataType="services:GroupInfo">
+                                            <Panel>
+                                                <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
+                                                        Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.AskDeleteGroupCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                                <!-- The question before every delete (style guide section 7). -->
+                                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+                                                    <TextBlock Text="Delete this group?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
+                                                    <Button Content="Delete" MinWidth="80"
+                                                            Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.DeleteGroupCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                    <Button Content="Keep" MinWidth="80"
+                                                            Command="{Binding $parent[UserControl].((vm:UsersViewModel)DataContext)?.KeepRowCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </Panel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

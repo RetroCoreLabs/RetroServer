@@ -5,48 +5,52 @@
              x:DataType="vm:SecuritySettingsViewModel">
 
     <!-- Every key of security-config.json: traffic limits and the audit log. Read at start. -->
-    <StackPanel Spacing="10">
-        <TextBlock Classes="heading" Text="Limits and Audit"/>
+    <!-- The Server page layout (2026-12-26): the heading, then the page, which scrolls when the window is short. -->
+    <DockPanel>
+        <TextBlock Classes="heading" Text="Limits and Audit" DockPanel.Dock="Top" Margin="0,0,0,12"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="section" Text="Traffic limits (take effect when RetroServer restarts; an empty box means no limit)"
+                                   TextWrapping="Wrap"/>
+                        <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Text="Requests per second, one user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding PerUserRequestsPerSecond}" Margin="0,2"/>
+                            <TextBlock Grid.Row="1" Text="Megabytes per hour, one user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PerUserMegabytesPerHour}" Margin="0,2"/>
+                            <CheckBox Grid.Row="2" Grid.Column="1" Content="Administrators are not limited" IsChecked="{Binding SkipLimitsForAdmins}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Grid.Row="3" Text="Requests per second, one address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding PerIpRequestsPerSecond}" Margin="0,2"/>
+                            <TextBlock Grid.Row="4" Text="Megabytes per hour, one address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PerIpMegabytesPerHour}" Margin="0,2"/>
+                            <TextBlock Grid.Row="5" Text="Requests per second, whole server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding ServerRequestsPerSecond}" Margin="0,2"/>
+                            <TextBlock Grid.Row="6" Text="Megabytes per hour, whole server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding ServerMegabytesPerHour}" Margin="0,2"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto">
+                            <TextBlock Grid.Row="0" Text="Save the counters every (s)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding RateLimitSaveIntervalSeconds}" Margin="0,2"/>
+                            <CheckBox Grid.Row="1" Grid.Column="1" Content="Keep the counters over a restart" IsChecked="{Binding RestoreRateLimitStateOnStartup}" Foreground="{DynamicResource UiTextBrush}"/>
+                        </Grid>
 
-        <Border Classes="card">
-            <StackPanel Spacing="6">
-                <TextBlock Classes="section" Text="Traffic limits (take effect when RetroServer restarts; an empty box means no limit)"
-                           TextWrapping="Wrap"/>
-                <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Text="Requests per second, one user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding PerUserRequestsPerSecond}" Margin="0,2"/>
-                    <TextBlock Grid.Row="1" Text="Megabytes per hour, one user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PerUserMegabytesPerHour}" Margin="0,2"/>
-                    <CheckBox Grid.Row="2" Grid.Column="1" Content="Administrators are not limited" IsChecked="{Binding SkipLimitsForAdmins}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <TextBlock Grid.Row="3" Text="Requests per second, one address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding PerIpRequestsPerSecond}" Margin="0,2"/>
-                    <TextBlock Grid.Row="4" Text="Megabytes per hour, one address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PerIpMegabytesPerHour}" Margin="0,2"/>
-                    <TextBlock Grid.Row="5" Text="Requests per second, whole server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding ServerRequestsPerSecond}" Margin="0,2"/>
-                    <TextBlock Grid.Row="6" Text="Megabytes per hour, whole server" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding ServerMegabytesPerHour}" Margin="0,2"/>
-                </Grid>
-                <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Grid.Row="0" Text="Save the counters every (s)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding RateLimitSaveIntervalSeconds}" Margin="0,2"/>
-                    <CheckBox Grid.Row="1" Grid.Column="1" Content="Keep the counters over a restart" IsChecked="{Binding RestoreRateLimitStateOnStartup}" Foreground="{DynamicResource UiTextBrush}"/>
-                </Grid>
+                        <TextBlock Classes="section" Text="Audit log (the audit-logs folder in the data folder)" Margin="0,8,0,0"/>
+                        <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto">
+                            <TextBlock Grid.Row="0" Text="Entries held before writing" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding AuditBatchSize}" Margin="0,2"/>
+                            <TextBlock Grid.Row="1" Text="Write at least every (s)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AuditFlushIntervalSeconds}" Margin="0,2"/>
+                        </Grid>
 
-                <TextBlock Classes="section" Text="Audit log (the audit-logs folder in the data folder)" Margin="0,8,0,0"/>
-                <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Grid.Row="0" Text="Entries held before writing" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding AuditBatchSize}" Margin="0,2"/>
-                    <TextBlock Grid.Row="1" Text="Write at least every (s)" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AuditFlushIntervalSeconds}" Margin="0,2"/>
-                </Grid>
-
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
-                </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                            <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
-        </Border>
-    </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

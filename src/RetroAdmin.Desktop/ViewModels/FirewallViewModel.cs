@@ -79,6 +79,13 @@ public partial class FirewallViewModel : ViewModelBase
     [ObservableProperty]
     private string _status = string.Empty;
 
+    /// <summary>
+    /// Gets the page's tabs: the firewall's settings, and its rules (the Server page layout, <see cref="PageSections"/>).
+    /// </summary>
+    public PageSections Sections { get; } = new PageSections(
+        new PageSection("settings", "Settings", RetroFrame.Avalonia.Controls.LineIcons.Gear),
+        new PageSection("rules", "Rules", RetroFrame.Avalonia.Controls.LineIcons.Shield));
+
     /// <summary>Creates the view model and starts the first load.</summary>
     /// <param name="connection">Connection to the server being managed.</param>
     public FirewallViewModel(ManagementConnection connection)

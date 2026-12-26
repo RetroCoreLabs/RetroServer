@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:rf="using:RetroFrame.Avalonia.Controls"
+             x:Class="RetroAdmin.Desktop.Views.SectionTabRow"
+             x:DataType="vm:PageSections">
+
+    <!-- The tab row of a Server page, drawn as a module page's Monitor and Settings row is (ModulePageView). -->
+    <Border Classes="tab-row" Padding="0" Margin="0,0,0,16">
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageSection">
+                    <StackPanel Classes="page-tab" Classes.chosen="{Binding IsSelected}">
+                        <Button Classes="tab-title" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <rf:ItemTile Icon="{Binding Icon}"/>
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>

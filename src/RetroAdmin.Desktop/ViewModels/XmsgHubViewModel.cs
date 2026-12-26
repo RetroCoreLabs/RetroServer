@@ -44,7 +44,7 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     public const int MaxLogRows = 2000;
 
     private readonly ManagementConnection _connection;
-    private readonly Timer _timer;
+    private readonly Timer? _timer;
     private long _lastLog;
     private long _lastFrame;
     private int _polling;
@@ -192,16 +192,33 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     public ObservableCollection<XmsgHubFrameRow> Frames { get; } = new();
 
     /// <summary>
-    /// Initialises the page and starts polling.
+    /// Initialises the Monitor page and starts polling.
     /// </summary>
     /// <param name="connection">
     /// The connection to the server.
     /// </param>
     public XmsgHubViewModel(ManagementConnection connection)
+        : this(connection, true)
+    {
+    }
+
+    /// <summary>
+    /// Initialises the page: the Monitor page polls the hub, the Settings page only reads and saves the settings.
+    /// </summary>
+    /// <param name="connection">
+    /// The connection to the server.
+    /// </param>
+    /// <param name="monitor">
+    /// True for the Monitor page, which polls the state, members, log and frames every 2 seconds.
+    /// </param>
+    protected XmsgHubViewModel(ManagementConnection connection, bool monitor)
     {
         _connection = connection;
         _ = LoadSettingsAsync();
-        _timer = new Timer(_ => _ = PollAsync(), null, TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(2));
+        if (monitor)
+        {
+            _timer = new Timer(_ => _ = PollAsync(), null, TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(2));
+        }
     }
 
     /// <summary>
@@ -209,7 +226,7 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     /// </summary>
     public void Dispose()
     {
-        _timer.Dispose();
+        _timer?.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -643,5 +660,23 @@ public sealed class XmsgHubFrameRow
         }
 
         return text.ToString();
+    }
+}
+
+/// <summary>
+/// The XMSG hub's Settings page: the same settings as before, on a page of their own beside the Monitor page (Ronny,
+/// 2026-12-26: one page per job, as for Dial-up and the X.25 switch). It does not poll the hub.
+/// </summary>
+public sealed class XmsgHubSettingsViewModel : XmsgHubViewModel
+{
+    /// <summary>
+    /// Initialises the page and reads the settings.
+    /// </summary>
+    /// <param name="connection">
+    /// The connection to the server.
+    /// </param>
+    public XmsgHubSettingsViewModel(ManagementConnection connection)
+        : base(connection, false)
+    {
     }
 }

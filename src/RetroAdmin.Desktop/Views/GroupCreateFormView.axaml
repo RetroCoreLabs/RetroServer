@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.GroupCreateFormView"
+             x:DataType="vm:GroupCreateForm">
+
+    <!-- The name of a new group, in a FormWindow opened by "Create group". -->
+    <StackPanel Spacing="10">
+        <TextBox x:Name="NewGroupName" PlaceholderText="Group name" Text="{Binding Page.NewGroupName}"/>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:services="using:RetroAdmin.Desktop.Services"
+             x:Class="RetroAdmin.Desktop.Views.UserCreateFormView"
+             x:DataType="vm:UserCreateForm">
+
+    <!-- The fields of a new user, in a FormWindow opened by "Create user" (2026-12-26; they stood on the Users page
+         all the time before). They are the page's own new-user fields. -->
+    <StackPanel Spacing="10" DataContext="{Binding Page}" x:DataType="vm:UsersViewModel">
+        <TextBox x:Name="NewUserName" PlaceholderText="Username"
+                 Text="{Binding NewUsername}"/>
+
+        <TextBox x:Name="NewUserPassword" PlaceholderText="Password"
+                 Text="{Binding NewPassword}"
+                 PasswordChar="*"/>
+
+        <TextBox PlaceholderText="Display name (empty = the username)"
+                 Text="{Binding NewDisplayName}"/>
+
+        <TextBox PlaceholderText="E-mail (optional)"
+                 Text="{Binding NewEmail}"/>
+
+        <TextBlock Text="Groups" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <ItemsControl ItemsSource="{Binding NewUserGroups}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="services:GroupChoice">
+                    <CheckBox Content="{Binding GroupName}" IsChecked="{Binding IsChecked}" Margin="0,0,16,0"
+                              Foreground="{DynamicResource UiTextBrush}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Orientation="Horizontal" Spacing="20">
+            <CheckBox Content="Allow TNFS"
+                      IsChecked="{Binding NewAllowTnfs}"
+                      Foreground="{DynamicResource UiTextBrush}"/>
+            <CheckBox Content="Allow Econet"
+                      IsChecked="{Binding NewAllowEconet}"
+                      Foreground="{DynamicResource UiTextBrush}"/>
+            <CheckBox Content="Allow dial-up"
+                      IsChecked="{Binding NewAllowDialUp}"
+                      Foreground="{DynamicResource UiTextBrush}"/>
+        </StackPanel>
+
+        <!-- Econet file server limits (RetroIO c4144cd). -->
+        <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding NewAllowEconet}">
+            <TextBox Text="{Binding NewEconetFreeSpace}" Width="260"
+                     PlaceholderText="Econet free space in bytes (empty: 263172)"
+                     ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
+            <CheckBox Content="Econet low privilege" IsChecked="{Binding NewEconetLowPrivilege}"
+                      ToolTip.Tip="May log in, but may not change the password or the boot option."
+                      Foreground="{DynamicResource UiTextBrush}"/>
+            <CheckBox Content="Econet locked" IsChecked="{Binding NewEconetLocked}"
+                      ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
+                      Foreground="{DynamicResource UiTextBrush}"/>
+        </StackPanel>
+        <!-- Econet folders and discs (RetroIO de4f1fa). -->
+        <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding NewAllowEconet}">
+            <TextBox Grid.Column="0" Text="{Binding NewEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" Text="{Binding NewEconetLibrary}" PlaceholderText="Econet library folder (empty: the default)" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="2" Text="{Binding NewEconetHomeDisc}" PlaceholderText="Home disc" Margin="0,0,8,0"
+                     ToolTip.Tip="The disc number the home folder is on."/>
+            <TextBox Grid.Column="3" Text="{Binding NewEconetDiscs}" PlaceholderText="Discs the user sees, e.g. 0, 1, 3"
+                     ToolTip.Tip="Disc numbers 0 to 15, separated by commas."/>
+        </Grid>
+        <!-- TNFS login (RetroIO 84721b3): a TNFS login by name checks only this password. -->
+        <StackPanel Spacing="6" IsVisible="{Binding NewAllowTnfs}">
+            <TextBox Text="{Binding NewTnfsPassword}" PasswordChar="*"
+                     PlaceholderText="TNFS password (empty: this user cannot log in over TNFS by name)"/>
+            <TextBox Text="{Binding NewTnfsAddresses}" AcceptsReturn="True" MinHeight="40"
+                     PlaceholderText="Addresses this user may use TNFS from, one range per line, such as 192.168.1.0/24 (empty: every address)"/>
+        </StackPanel>
+
+        <TextBox PlaceholderText="Fixed dial-up address, for example 10.42.0.20 (empty: one from the pool)"
+                 Text="{Binding NewDialUpAddress}"/>
+    </StackPanel>
+</UserControl>

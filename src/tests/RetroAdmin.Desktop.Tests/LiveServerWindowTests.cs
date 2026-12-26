@@ -668,6 +668,22 @@ public class LiveServerWindowTests
         Assert.Fail("the module page has no " + title + " tab");
     }
 
+    // Picks a tab in a Server page's tab row (SectionTabRow).
+    internal static Task OpenSectionTab(Control page, string title)
+    {
+        List<Button> buttons = LiveUi.All<Button>(page);
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            if (AutomationProperties.GetName(buttons[i]) == title && buttons[i].IsEffectivelyVisible)
+            {
+                LiveUi.Press(buttons[i]);
+                return Task.CompletedTask;
+            }
+        }
+
+        Assert.Fail("the page has no " + title + " tab");
+        return Task.CompletedTask;
+    }
     // Waits for a page of this type to be on screen in the window.
     internal static async Task<T> OnScreen<T>(Window window)
         where T : Control

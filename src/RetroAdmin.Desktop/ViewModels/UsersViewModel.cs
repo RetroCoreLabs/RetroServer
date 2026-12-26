@@ -418,13 +418,40 @@ public partial class UsersViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Gets the page's tabs: the users, and the groups (the Server page layout, <see cref="PageSections"/>).
+    /// </summary>
+    public PageSections Sections { get; } = new PageSections(
+        new PageSection("users", "Users", RetroFrame.Avalonia.Controls.LineIcons.Users),
+        new PageSection("groups", "Groups", RetroFrame.Avalonia.Controls.LineIcons.Users));
+
+    /// <summary>
+    /// Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.
+    /// </summary>
+    public ShowFormHandler? ShowForm { get; set; }
+
+    // "Create user" in the users list: a blocking form with Cancel and "Create user" (style guide: a short job with one
+    // answer is a blocking dialog, as for the volumes and the disk packs). Until 2026-12-26 the fields stood on the
+    // page all the time; Ronny: there is never a fixed new-user panel.
     [RelayCommand]
     private async Task CreateUserAsync()
     {
+        ShowFormHandler? show = ShowForm;
+        if (show == null)
+        {
+            return;
+        }
+
+        ClearNewUser();
+        await show(new UserCreateForm(this), "Create a user", "Create user", SendNewUserAsync);
+    }
+
+    // Sends the form's user to the server: null when it was made, else the reason.
+    private async Task<string?> SendNewUserAsync()
+    {
         if (string.IsNullOrWhiteSpace(NewUsername) || string.IsNullOrWhiteSpace(NewPassword))
         {
-            LogUi("Warning", "Username and password are required to create a user.");
-            return;
+            return "A user name and a password are needed.";
         }
 
         try
@@ -455,36 +482,41 @@ public partial class UsersViewModel : ViewModelBase
             ApiResponse<UserDto>? created = await _connection.Api.CreateUserAsync(request);
             if (created is not { Success: true })
             {
-                LogUi("Warning", created?.Error?.Message ?? "Could not create the user.");
-                return;
+                return created?.Error?.Message ?? "Could not create the user.";
             }
 
-            NewUsername = string.Empty;
-            NewDisplayName = string.Empty;
-            NewEmail = string.Empty;
-            TickGroups(NewUserGroups, []);
-            NewPassword = string.Empty;
-            NewAllowTnfs = true;
-            NewAllowEconet = false;
-            NewAllowDialUp = false;
-            NewDialUpAddress = string.Empty;
-            NewEconetFreeSpace = string.Empty;
-            NewEconetLowPrivilege = false;
-            NewEconetLocked = false;
-            NewEconetHome = string.Empty;
-            NewEconetLibrary = string.Empty;
-            NewEconetHomeDisc = string.Empty;
-            NewEconetDiscs = string.Empty;
-            NewTnfsPassword = string.Empty;
-            NewTnfsAddresses = string.Empty;
-
+            ClearNewUser();
             LogUi("Info", "User created.");
             await LoadUsersAsync();
+            return null;
         }
         catch (Exception ex)
         {
-            LogUi("Error", $"Error creating user: {ex.Message}");
+            return "Error creating the user: " + ex.Message;
         }
+    }
+
+    // Empties the new-user fields, for a fresh form.
+    private void ClearNewUser()
+    {
+        NewUsername = string.Empty;
+        NewDisplayName = string.Empty;
+        NewEmail = string.Empty;
+        TickGroups(NewUserGroups, []);
+        NewPassword = string.Empty;
+        NewAllowTnfs = true;
+        NewAllowEconet = false;
+        NewAllowDialUp = false;
+        NewDialUpAddress = string.Empty;
+        NewEconetFreeSpace = string.Empty;
+        NewEconetLowPrivilege = false;
+        NewEconetLocked = false;
+        NewEconetHome = string.Empty;
+        NewEconetLibrary = string.Empty;
+        NewEconetHomeDisc = string.Empty;
+        NewEconetDiscs = string.Empty;
+        NewTnfsPassword = string.Empty;
+        NewTnfsAddresses = string.Empty;
     }
 
     [RelayCommand]
@@ -617,26 +649,46 @@ public partial class UsersViewModel : ViewModelBase
         }
     }
 
+    // "Create group" in the groups list: a blocking form with Cancel and "Create group", as for a user.
     [RelayCommand]
     private async Task CreateGroupAsync()
     {
+        ShowFormHandler? show = ShowForm;
+        if (show == null)
+        {
+            return;
+        }
+
+        NewGroupName = string.Empty;
+        await show(new GroupCreateForm(this), "Create a group", "Create group", SendNewGroupAsync);
+    }
+
+    // Sends the form's group to the server: null when it was made, else the reason. The answer was not read before
+    // 2026-12-26, so a refused group looked made.
+    private async Task<string?> SendNewGroupAsync()
+    {
         if (string.IsNullOrWhiteSpace(NewGroupName))
         {
-            LogUi("Warning", "Group name is required.");
-            return;
+            return "A group name is needed.";
         }
 
         try
         {
-            var request = new CreateGroupRequest { GroupName = NewGroupName };
-            await _connection.Api.CreateGroupAsync(request);
+            var request = new CreateGroupRequest { GroupName = NewGroupName.Trim() };
+            ApiResponse<GroupDto>? created = await _connection.Api.CreateGroupAsync(request);
+            if (created is not { Success: true })
+            {
+                return created?.Error?.Message ?? "Could not create the group.";
+            }
+
             NewGroupName = string.Empty;
             LogUi("Info", "Group created.");
             await LoadUsersAsync();
+            return null;
         }
         catch (Exception ex)
         {
-            LogUi("Error", $"Error creating group: {ex.Message}");
+            return "Error creating the group: " + ex.Message;
         }
     }
 
@@ -822,3 +874,19 @@ public partial class UsersViewModel : ViewModelBase
         }
     }
 }
+
+/// <summary>
+/// The form to create a user; its fields are the page's new-user fields.
+/// </summary>
+/// <param name="Page">
+/// The Users and Groups page.
+/// </param>
+public sealed record UserCreateForm(UsersViewModel Page);
+
+/// <summary>
+/// The form to create a group; its field is the page's new group name.
+/// </summary>
+/// <param name="Page">
+/// The Users and Groups page.
+/// </param>
+public sealed record GroupCreateForm(UsersViewModel Page);

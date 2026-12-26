@@ -586,7 +586,11 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         if (XmsgHubOn)
+        {
             keep.Add("XmsgHub");
+            keep.Add("XmsgHubSettings");
+        }
+
         if (XmsgNodeOn)
         {
             keep.Add("XmsgNode");
@@ -703,7 +707,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         "TNFS" or "TnfsSettings" => ModuleTab + ModulesViewModel.Tnfs,
         "Econet" or "EconetSettings" => ModuleTab + ModulesViewModel.Econet,
         "DriveWireMonitor" or "DriveWire" => ModuleTab + ModulesViewModel.DriveWire,
-        "XmsgHub" => ModuleTab + ModulesViewModel.XmsgHub,
+        "XmsgHub" or "XmsgHubSettings" => ModuleTab + ModulesViewModel.XmsgHub,
         "XmsgNodeMonitor" or "XmsgNode" => ModuleTab + ModulesViewModel.XmsgNode,
         "CosmosFileServer" => ModuleTab + ModulesViewModel.CosmosFileServer,
         "DialUpMonitor" or "DialUp" => ModuleTab + ModulesViewModel.DialUp,
@@ -717,7 +721,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         ModulesViewModel.Tnfs => new[] { new ModuleView("TNFS", "Monitor", false), new ModuleView("TnfsSettings", "Settings", true) },
         ModulesViewModel.Econet => new[] { new ModuleView("Econet", "Monitor", false), new ModuleView("EconetSettings", "Settings", true) },
         ModulesViewModel.DriveWire => new[] { new ModuleView("DriveWireMonitor", "Monitor", false), new ModuleView("DriveWire", "Settings", true) },
-        ModulesViewModel.XmsgHub => new[] { new ModuleView("XmsgHub", "Hub", true) },
+        ModulesViewModel.XmsgHub => new[] { new ModuleView("XmsgHub", "Monitor", false), new ModuleView("XmsgHubSettings", "Settings", true) },
         ModulesViewModel.XmsgNode => new[] { new ModuleView("XmsgNodeMonitor", "Monitor", false), new ModuleView("XmsgNode", "Settings", true) },
         ModulesViewModel.CosmosFileServer => new[] { new ModuleView("CosmosFileServer", "Settings", true) },
         ModulesViewModel.DialUp => new[] { new ModuleView("DialUpMonitor", "Monitor", false), new ModuleView("DialUp", "Settings", true) },
@@ -835,7 +839,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         "X25Switch" => "X.25 Switch Settings",
         "X25SwitchMonitor" => "X.25 Switch Monitor",
         "Econet" => "Econet Monitor",
-        "XmsgHub" => "XMSG Hub",
+        "XmsgHub" => "XMSG Hub Monitor",
+        "XmsgHubSettings" => "XMSG Hub Settings",
         "StorageFolders" => "Who Sees What",
         "FileRights" => "Files and Rights",
         "CosmosPacks" => "Norsk Data Disk Packs",
@@ -853,6 +858,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         "TNFS" => new TnfsMonitorViewModel(_connection),
         "Econet" => new EconetMonitorViewModel(_connection),
         "XmsgHub" => new XmsgHubViewModel(_connection),
+        "XmsgHubSettings" => new XmsgHubSettingsViewModel(_connection),
         "XmsgNode" => _nodeSettings ??= new XmsgNodeSettingsViewModel(_connection),
         "CosmosFileServer" => new CosmosFileServerPage(_nodeSettings ??= new XmsgNodeSettingsViewModel(_connection)),
         "Telemetry" => new TelemetryViewModel(_connection),

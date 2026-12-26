@@ -3,135 +3,145 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:views="using:RetroAdmin.Desktop.Views"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="RetroAdmin.Desktop.Views.FirewallView"
              x:DataType="vm:FirewallViewModel">
 
-    <StackPanel Spacing="20">
-        <TextBlock Classes="heading" Text="Firewall Configuration"/>
+    <!-- The Server page layout (2026-12-26, PageSections): the heading, a row of tabs (Settings, Rules), and the
+         chosen tab, which scrolls when the window is short. -->
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="heading" Text="Firewall Configuration" Margin="0,0,0,12"/>
+        <views:SectionTabRow DockPanel.Dock="Top" DataContext="{Binding Sections}"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
+            <Panel>
+                <StackPanel Spacing="20" IsVisible="{Binding Sections.Items[0].IsSelected}">
+                    <TextBlock Text="{Binding Status}" Foreground="{DynamicResource UiTextBrush}"/>
 
-        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource UiTextBrush}"/>
+                    <!-- Settings: every field of firewall-config.json except the rules -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="section" Text="Settings"
+                                       Foreground="{DynamicResource UiTextBrush}"/>
 
-        <!-- Settings: every field of firewall-config.json except the rules -->
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Settings"
-                           Foreground="{DynamicResource UiTextBrush}"/>
+                            <CheckBox IsChecked="{Binding FirewallEnabled}"
+                                      Content="Firewall on (off: every address is let in)"
+                                      Foreground="{DynamicResource UiTextBrush}"/>
 
-                <CheckBox IsChecked="{Binding FirewallEnabled}"
-                          Content="Firewall on (off: every address is let in)"
-                          Foreground="{DynamicResource UiTextBrush}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="An address no rule names is:" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource UiTextBrush}"/>
+                                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding DefaultPolicy}" Width="110"/>
+                            </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="An address no rule names is:" VerticalAlignment="Center"
-                               Foreground="{DynamicResource UiTextBrush}"/>
-                    <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding DefaultPolicy}" Width="110"/>
+                            <CheckBox IsChecked="{Binding AllowLocalhost}"
+                                      Content="Always let in this computer (127.0.0.1, ::1)"
+                                      Foreground="{DynamicResource UiTextBrush}"/>
+                            <CheckBox IsChecked="{Binding AllowPrivateNetworks}"
+                                      Content="Always let in private networks (10.x, 172.16-31.x, 192.168.x)"
+                                      Foreground="{DynamicResource UiTextBrush}"/>
+
+                            <Grid ColumnDefinitions="*,10,*,10,*">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Always let in (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
+                                    <TextBox Text="{Binding AllowedAddresses}" AcceptsReturn="True" Height="90"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="4">
+                                    <TextBlock Text="Always refuse (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
+                                    <TextBox Text="{Binding BlockedAddresses}" AcceptsReturn="True" Height="90"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Spacing="4">
+                                    <TextBlock Text="Networks always let in (e.g. 192.168.1.0/24)" Foreground="{DynamicResource UiTextBrush}"/>
+                                    <TextBox Text="{Binding AllowedNetworks}" AcceptsReturn="True" Height="90"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="Remember a decision for (seconds):" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource UiTextBrush}"/>
+                                <NumericUpDown Value="{Binding CacheTtlSeconds}" Minimum="0" Maximum="86400" Increment="10" Width="140"
+                                               FormatString="0"/>
+                            </StackPanel>
+
+                            <Button Classes="accent" Content="Save settings"
+                                    Command="{Binding SaveSettingsCommand}"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
+                <StackPanel Spacing="20" IsVisible="{Binding Sections.Items[1].IsSelected}">
+                    <!-- Add Rule -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="section" Text="Add Firewall Rule"
+                                       Foreground="{DynamicResource UiTextBrush}"/>
 
-                <CheckBox IsChecked="{Binding AllowLocalhost}"
-                          Content="Always let in this computer (127.0.0.1, ::1)"
-                          Foreground="{DynamicResource UiTextBrush}"/>
-                <CheckBox IsChecked="{Binding AllowPrivateNetworks}"
-                          Content="Always let in private networks (10.x, 172.16-31.x, 192.168.x)"
-                          Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBox PlaceholderText="Rule Name"
+                                     Text="{Binding NewRuleName}"/>
 
-                <Grid ColumnDefinitions="*,10,*,10,*">
-                    <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock Text="Always let in (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding AllowedAddresses}" AcceptsReturn="True" Height="90"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock Text="Always refuse (one address per line)" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding BlockedAddresses}" AcceptsReturn="True" Height="90"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="4" Spacing="4">
-                        <TextBlock Text="Networks always let in (e.g. 192.168.1.0/24)" Foreground="{DynamicResource UiTextBrush}"/>
-                        <TextBox Text="{Binding AllowedNetworks}" AcceptsReturn="True" Height="90"/>
-                    </StackPanel>
-                </Grid>
+                            <TextBox PlaceholderText="IP Pattern (e.g., 192.168.1.0/24)"
+                                     Text="{Binding NewIpAddress}"/>
 
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="Remember a decision for (seconds):" VerticalAlignment="Center"
-                               Foreground="{DynamicResource UiTextBrush}"/>
-                    <NumericUpDown Value="{Binding CacheTtlSeconds}" Minimum="0" Maximum="86400" Increment="10" Width="140"
-                                   FormatString="0"/>
+                            <!-- ItemsSource of plain strings: SelectedItem then IS the text sent. With
+                                 ComboBoxItem children it was the item object, so the choice never reached
+                                 SelectedAction (2026-11-10). -->
+                            <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedAction}"/>
+
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="Priority (lower is tried first):" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource UiTextBrush}"/>
+                                <NumericUpDown Value="{Binding NewRulePriority}" Minimum="0" Maximum="100000" Width="140" FormatString="0"/>
+                            </StackPanel>
+
+                            <Button Classes="accent" Content="Add Rule"
+                                    Command="{Binding AddRuleCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Rules List -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="section" Text="Firewall Rules"
+                                       Foreground="{DynamicResource UiTextBrush}"/>
+
+                            <DataGrid ItemsSource="{Binding Rules}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      Background="{DynamicResource UiWindowBrush}"
+                                      GridLinesVisibility="None"
+                                      Height="300">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Pattern" Binding="{Binding IpPattern}" Width="*"/>
+                                    <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="100"/>
+                                    <DataGridTextColumn Header="Priority" Binding="{Binding Priority}" Width="90"/>
+                                    <DataGridCheckBoxColumn Header="On" Binding="{Binding Enabled}" Width="60"/>
+                                    <DataGridTemplateColumn Header="Actions" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:FirewallRuleInfo">
+                                                <Panel>
+                                                    <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
+                                                            Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext)?.AskDeleteRuleCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                    <!-- The question before every delete (style guide section 7). -->
+                                                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+                                                        <TextBlock Text="Delete this rule?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
+                                                        <Button Content="Delete" MinWidth="80"
+                                                                Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext)?.DeleteRuleCommand}"
+                                                                CommandParameter="{Binding}"/>
+                                                        <Button Content="Keep" MinWidth="80"
+                                                                Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext)?.KeepRuleCommand}"
+                                                                CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-
-                <Button Classes="accent" Content="Save settings"
-                        Command="{Binding SaveSettingsCommand}"/>
-            </StackPanel>
-        </Border>
-
-        <!-- Add Rule -->
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Add Firewall Rule"
-                           Foreground="{DynamicResource UiTextBrush}"/>
-
-                <TextBox PlaceholderText="Rule Name"
-                         Text="{Binding NewRuleName}"/>
-
-                <TextBox PlaceholderText="IP Pattern (e.g., 192.168.1.0/24)"
-                         Text="{Binding NewIpAddress}"/>
-
-                <!-- ItemsSource of plain strings: SelectedItem then IS the text sent. With
-                     ComboBoxItem children it was the item object, so the choice never reached
-                     SelectedAction (2026-11-10). -->
-                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedAction}"/>
-
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="Priority (lower is tried first):" VerticalAlignment="Center"
-                               Foreground="{DynamicResource UiTextBrush}"/>
-                    <NumericUpDown Value="{Binding NewRulePriority}" Minimum="0" Maximum="100000" Width="140" FormatString="0"/>
-                </StackPanel>
-
-                <Button Classes="accent" Content="Add Rule"
-                        Command="{Binding AddRuleCommand}"/>
-            </StackPanel>
-        </Border>
-
-        <!-- Rules List -->
-        <Border Classes="card">
-            <StackPanel Spacing="10">
-                <TextBlock Classes="section" Text="Firewall Rules"
-                           Foreground="{DynamicResource UiTextBrush}"/>
-
-                <DataGrid ItemsSource="{Binding Rules}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          Background="{DynamicResource UiWindowBrush}"
-                          GridLinesVisibility="None"
-                          Height="300">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="Pattern" Binding="{Binding IpPattern}" Width="*"/>
-                        <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="100"/>
-                        <DataGridTextColumn Header="Priority" Binding="{Binding Priority}" Width="90"/>
-                        <DataGridCheckBoxColumn Header="On" Binding="{Binding Enabled}" Width="60"/>
-                        <DataGridTemplateColumn Header="Actions" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate x:DataType="vm:FirewallRuleInfo">
-                                    <Panel>
-                                        <Button Content="Delete" MinWidth="80" IsVisible="{Binding !IsConfirmingDelete}"
-                                                Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext)?.AskDeleteRuleCommand}"
-                                                CommandParameter="{Binding}"/>
-                                        <!-- The question before every delete (style guide section 7). -->
-                                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
-                                            <TextBlock Text="Delete this rule?" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
-                                            <Button Content="Delete" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext)?.DeleteRuleCommand}"
-                                                    CommandParameter="{Binding}"/>
-                                            <Button Content="Keep" MinWidth="80"
-                                                    Command="{Binding $parent[UserControl].((vm:FirewallViewModel)DataContext)?.KeepRuleCommand}"
-                                                    CommandParameter="{Binding}"/>
-                                        </StackPanel>
-                                    </Panel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </StackPanel>
-        </Border>
-    </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

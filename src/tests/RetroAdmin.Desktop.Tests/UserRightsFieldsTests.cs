@@ -49,6 +49,7 @@ public class UserRightsFieldsTests
         await using ManagementConnection connection = Offline();
         UsersViewModel page = new UsersViewModel(connection);
         page.Groups.Add(new GroupInfo { GroupId = "g1", GroupName = "ND", GrantsXmsgConsole = true });
+        page.Sections.Select("groups");
         Avalonia.Controls.Window window = new Avalonia.Controls.Window
         {
             Width = 1400,

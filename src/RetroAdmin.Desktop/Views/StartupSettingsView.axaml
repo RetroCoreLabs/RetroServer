@@ -5,50 +5,54 @@
              x:DataType="vm:StartupSettingsViewModel">
 
     <!-- RetroServer's appsettings.json. A save keeps every key this page does not show. -->
-    <StackPanel Spacing="10">
-        <TextBlock Classes="heading" Text="Start-up File"/>
+    <!-- The Server page layout (2026-12-26): the heading, then the page, which scrolls when the window is short. -->
+    <DockPanel>
+        <TextBlock Classes="heading" Text="Start-up File" DockPanel.Dock="Top" Margin="0,0,0,12"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
+            <StackPanel Spacing="10">
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto">
+                            <TextBlock Grid.Row="0" Text="File" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FilePath}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Grid.Row="1" Text="Data folder" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DataFolder}" Foreground="{DynamicResource UiTextBrush}"
+                                                 ToolTip.Tip="Set by the RETROFS_DATA_PATH environment variable, not by a file, so it is shown only."/>
+                        </Grid>
 
-        <Border Classes="card">
-            <StackPanel Spacing="6">
-                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Grid.Row="0" Text="File" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FilePath}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <TextBlock Grid.Row="1" Text="Data folder" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DataFolder}" Foreground="{DynamicResource UiTextBrush}"
-                                         ToolTip.Tip="Set by the RETROFS_DATA_PATH environment variable, not by a file, so it is shown only."/>
-                </Grid>
+                        <TextBlock Classes="help" Text="Log levels, one per line (category = Trace, Debug, Information, Warning, Error, Critical or None)"
+                                   TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <TextBox Text="{Binding LogLevels}" AcceptsReturn="True" Height="90" PlaceholderText="Default = Information&#10;Microsoft = Warning"/>
 
-                <TextBlock Classes="help" Text="Log levels, one per line (category = Trace, Debug, Information, Warning, Error, Critical or None)"
-                           TextWrapping="Wrap" Margin="0,8,0,0"/>
-                <TextBox Text="{Binding LogLevels}" AcceptsReturn="True" Height="90" PlaceholderText="Default = Information&#10;Microsoft = Warning"/>
+                        <TextBlock Classes="section" Text="File storage" Margin="0,8,0,0"/>
+                        <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Text="Store files" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Backends}" SelectedItem="{Binding FileSystemBackend}" Margin="0,2"/>
+                            <TextBlock Grid.Row="1" Text="Azure connection string" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ConnectionStringState}" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Grid.Row="2" Text="New connection string" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding NewConnectionString}" PasswordChar="*" PlaceholderText="leave empty to keep the stored one" Margin="0,2"/>
+                            <CheckBox Grid.Row="3" Grid.Column="1" Content="Remove the stored connection string" IsChecked="{Binding RemoveConnectionString}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Grid.Row="4" Text="Azure container" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AzureContainerName}" Margin="0,2"/>
+                            <CheckBox Grid.Row="5" Grid.Column="1" Content="Use this machine's own Azure identity instead of a connection string" IsChecked="{Binding AzureUseManagedIdentity}" Foreground="{DynamicResource UiTextBrush}"/>
+                            <TextBlock Grid.Row="6" Text="Storage account address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding AzureStorageAccountUri}" PlaceholderText="https://ACCOUNT.blob.core.windows.net" Margin="0,2"/>
+                            <CheckBox Grid.Row="7" Grid.Column="1" Content="Make the container when it is missing" IsChecked="{Binding AzureCreateContainerIfNotExists}" Foreground="{DynamicResource UiTextBrush}"/>
+                        </Grid>
 
-                <TextBlock Classes="section" Text="File storage" Margin="0,8,0,0"/>
-                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Text="Store files" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Backends}" SelectedItem="{Binding FileSystemBackend}" Margin="0,2"/>
-                    <TextBlock Grid.Row="1" Text="Azure connection string" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ConnectionStringState}" VerticalAlignment="Center" Foreground="{DynamicResource UiTextBrush}"/>
-                    <TextBlock Grid.Row="2" Text="New connection string" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding NewConnectionString}" PasswordChar="*" PlaceholderText="leave empty to keep the stored one" Margin="0,2"/>
-                    <CheckBox Grid.Row="3" Grid.Column="1" Content="Remove the stored connection string" IsChecked="{Binding RemoveConnectionString}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <TextBlock Grid.Row="4" Text="Azure container" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AzureContainerName}" Margin="0,2"/>
-                    <CheckBox Grid.Row="5" Grid.Column="1" Content="Use this machine's own Azure identity instead of a connection string" IsChecked="{Binding AzureUseManagedIdentity}" Foreground="{DynamicResource UiTextBrush}"/>
-                    <TextBlock Grid.Row="6" Text="Storage account address" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding AzureStorageAccountUri}" PlaceholderText="https://ACCOUNT.blob.core.windows.net" Margin="0,2"/>
-                    <CheckBox Grid.Row="7" Grid.Column="1" Content="Make the container when it is missing" IsChecked="{Binding AzureCreateContainerIfNotExists}" Foreground="{DynamicResource UiTextBrush}"/>
-                </Grid>
+                        <TextBlock Classes="section" Text="Management addresses" Margin="0,8,0,0"/>
+                        <TextBox Text="{Binding ManagementUrls}" PlaceholderText="empty = http://localhost:5000;https://localhost:5001"
+                                 ToolTip.Tip="Where RetroAdmin reaches the server, separated by ';'. A wrong address can lock RetroAdmin out after a restart."/>
 
-                <TextBlock Classes="section" Text="Management addresses" Margin="0,8,0,0"/>
-                <TextBox Text="{Binding ManagementUrls}" PlaceholderText="empty = http://localhost:5000;https://localhost:5001"
-                         ToolTip.Tip="Where RetroAdmin reaches the server, separated by ';'. A wrong address can lock RetroAdmin out after a restart."/>
-
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
-                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
-                </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+                            <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
+                            <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
-        </Border>
-    </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

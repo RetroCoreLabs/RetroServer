@@ -161,12 +161,13 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         _ => null,
     };
 
-    // The page the card's Settings button opens. The hub's settings are on its one page, which Monitor opens.
+    // The page the card's Settings button opens.
     private static string? SettingsOf(string key) => key switch
     {
         ModulesViewModel.Tnfs => "TnfsSettings",
         ModulesViewModel.Econet => "EconetSettings",
         ModulesViewModel.DriveWire => "DriveWire",
+        ModulesViewModel.XmsgHub => "XmsgHubSettings",
         ModulesViewModel.XmsgNode => "XmsgNode",
         ModulesViewModel.CosmosFileServer => "CosmosFileServer",
         ModulesViewModel.DialUp => "DialUp",

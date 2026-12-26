@@ -1,0 +1,20 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      Every data grid in RetroAdmin (Ronny, 2026-12-26): columns can be made wider or narrower by dragging the line
+      between two headers, a click on a header sorts by that column (a second click sorts the other way), and the grid
+      shows a scroll bar across and down when its rows or columns do not fit. Set here once, so a new grid gets it
+      without anyone remembering. A grid may still turn one of these off on itself, with a comment saying why.
+
+      A template column sorts only when it names what to sort by (SortMemberPath); a column of buttons does not sort.
+      The DataGrid control itself comes from the RetroFrame styles included before this file in App.axaml; without
+      that include no grid draws at all.
+    -->
+    <Style Selector="DataGrid">
+        <Setter Property="CanUserResizeColumns" Value="True"/>
+        <Setter Property="CanUserSortColumns" Value="True"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+</Styles>
