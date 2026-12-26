@@ -20,41 +20,30 @@ using RetroIO.Management.Contracts;
 namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
-/// The "Norsk Data Disk Packs" page: the packs the COSMOS file server offers, adding a folder or a disk image as
-/// a pack, and finding and mounting a floppy from the Norsk Data software archive.
+/// The "Norsk Data Disk Packs" page: the packs the COSMOS file server offers, in a grid with one row per pack; adding a
+/// folder or a disk image as a pack, changing a pack and removing one, each through a form or a question; and finding
+/// and mounting a floppy from the Norsk Data software archive.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The packs and their rules are RetroIO's (management API <c>api/v1/cosmos-packs</c> and <c>api/v1/archive</c>,
-/// RetroIO cd84e79). Every change applies at once. A machine writes a pack name before the user, as in
-/// (PACK-TWO:BOB)FILE:SYMB; with no pack name it gets the first pack in the list.
+/// RetroIO cd84e79). Every change applies at once: RetroIO's CosmosPackHost changes the running file server's packs. A
+/// machine writes a pack name before the user, as in (PACK-TWO:BOB)FILE:SYMB; with no pack name it gets the first pack
+/// in the list.
+/// </para>
+/// <para>
+/// Until 2026-12-26 the page was a list with the chosen pack's switches beside it and an add form always on the page.
+/// Ronny asked for the same grid and forms as the mounted volumes: Add, Edit and Remove each open a form or a question
+/// with Cancel.
+/// </para>
 /// </remarks>
 public partial class CosmosPacksViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedExample))]
     private PackRow? _selectedPack;
-
-    [ObservableProperty]
-    private string _newName = string.Empty;
-
-    [ObservableProperty]
-    private bool _confirmingRemove;
-
-    [ObservableProperty]
-    private bool _addFromImage = true;
-
-    [ObservableProperty]
-    private string _addPath = string.Empty;
-
-    [ObservableProperty]
-    private string _addName = string.Empty;
-
-    [ObservableProperty]
-    private bool _addReadOnly = true;
-
-    [ObservableProperty]
-    private bool _addSecurity = true;
 
     [ObservableProperty]
     private string _searchText = string.Empty;
@@ -86,26 +75,8 @@ public partial class CosmosPacksViewModel : ViewModelBase
     public CosmosPacksViewModel(ManagementConnection connection)
     {
         _connection = connection;
-        Picker = new ServerFilePickerViewModel(connection);
-
-        // The picker's answer goes into the path box; the person still presses Add.
-        Picker.Picked += path => AddPath = path;
         _ = LoadPacksAsync();
     }
-
-    /// <summary>
-    /// Gets the picker for a folder or a disk image on the server computer, instead of typing a path.
-    /// </summary>
-    public ServerFilePickerViewModel Picker { get; }
-
-    /// <summary>
-    /// Opens the picker for what the add form wants: a disk image file or a folder.
-    /// </summary>
-    /// <returns>
-    /// A task that completes when the picker shows the allowed top folders.
-    /// </returns>
-    [RelayCommand]
-    private Task BrowseAsync() => Picker.OpenAsync(!AddFromImage);
 
     /// <summary>
     /// Gets the packs, the default one first.
@@ -113,9 +84,24 @@ public partial class CosmosPacksViewModel : ViewModelBase
     public ObservableCollection<PackRow> Packs { get; } = new();
 
     /// <summary>
+    /// Gets what a machine writes to reach BOB's file on the chosen pack, or empty when none is chosen.
+    /// </summary>
+    public string SelectedExample => SelectedPack?.Example ?? string.Empty;
+
+    /// <summary>
     /// Gets the archive search results.
     /// </summary>
     public ObservableCollection<ArchiveRow> SearchResults { get; } = new();
+
+    /// <summary>
+    /// Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.
+    /// </summary>
+    public ShowFormHandler? ShowForm { get; set; }
+
+    /// <summary>
+    /// Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.
+    /// </summary>
+    public ConfirmRemoveHandler? ConfirmRemove { get; set; }
 
     /// <summary>
     /// Gets the server's explanation of the security switch.
@@ -156,16 +142,6 @@ public partial class CosmosPacksViewModel : ViewModelBase
     /// Gets the server's explanation of the name given when mounting from the archive.
     /// </summary>
     public string MountNameHelp { get; } = Describe(typeof(ArchiveMountRequest), nameof(ArchiveMountRequest.NameOverride));
-
-    /// <summary>
-    /// Gets the help line for the path box, which depends on whether a folder or an image is being added.
-    /// </summary>
-    public string AddPathHelp => AddFromImage ? ImageHelp : FolderHelp;
-
-    /// <summary>
-    /// Gets the watermark of the path box.
-    /// </summary>
-    public string AddPathWatermark => AddFromImage ? "a disk image file, for example D:\\nd\\sintran.img" : "a folder holding one folder per user";
 
     /// <summary>
     /// Turns the server's word for where a pack comes from into plain words.
@@ -218,7 +194,7 @@ public partial class CosmosPacksViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Builds the request to add a pack from the page's add form.
+    /// Builds the request to add a pack from the add form.
     /// </summary>
     /// <param name="fromImage">
     /// True for a disk image file, false for a folder.
@@ -303,122 +279,133 @@ public partial class CosmosPacksViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Gives the chosen pack a new name.
+    /// Opens the form to add a folder or a disk image as a pack.
     /// </summary>
     /// <returns>
-    /// A task that completes when the server has answered.
-    /// </returns>
-    [RelayCommand]
-    private async Task RenameAsync()
-    {
-        PackRow? pack = SelectedPack;
-        if (pack == null)
-        {
-            return;
-        }
-
-        string name = (NewName ?? string.Empty).Trim().ToUpperInvariant();
-        await ApplyAsync(_connection.Api.RenameCosmosPackAsync(pack.Name, name), "Renamed " + pack.Name + " to " + name + ".", name);
-    }
-
-    /// <summary>
-    /// Sends a pack's read-only switch as the page now shows it.
-    /// </summary>
-    /// <param name="pack">
-    /// The pack whose switch was clicked.
-    /// </param>
-    /// <returns>
-    /// A task that completes when the server has answered.
-    /// </returns>
-    [RelayCommand]
-    private async Task SetReadOnlyAsync(PackRow? pack)
-    {
-        if (pack == null)
-        {
-            return;
-        }
-
-        await ApplyAsync(
-            _connection.Api.SetCosmosPackReadOnlyAsync(pack.Name, pack.ReadOnly),
-            pack.Name + (pack.ReadOnly ? " is read-only now." : " can be written now."),
-            pack.Name);
-    }
-
-    /// <summary>
-    /// Sends a pack's security switch as the page now shows it.
-    /// </summary>
-    /// <param name="pack">
-    /// The pack whose switch was clicked.
-    /// </param>
-    /// <returns>
-    /// A task that completes when the server has answered.
-    /// </returns>
-    [RelayCommand]
-    private async Task SetSecurityAsync(PackRow? pack)
-    {
-        if (pack == null)
-        {
-            return;
-        }
-
-        await ApplyAsync(
-            _connection.Api.SetCosmosPackSecurityAsync(pack.Name, pack.Security),
-            pack.Name + (pack.Security ? ": only known users get in now." : ": any user name with a folder gets in now."),
-            pack.Name);
-    }
-
-    /// <summary>
-    /// Asks before removing: the first press shows the question, the second removes.
-    /// </summary>
-    [RelayCommand]
-    private void AskRemove()
-    {
-        ConfirmingRemove = SelectedPack != null;
-    }
-
-    /// <summary>
-    /// Takes back the remove question.
-    /// </summary>
-    [RelayCommand]
-    private void CancelRemove()
-    {
-        ConfirmingRemove = false;
-    }
-
-    /// <summary>
-    /// Removes the chosen pack from the file server. Its files are not deleted.
-    /// </summary>
-    /// <returns>
-    /// A task that completes when the server has answered.
-    /// </returns>
-    [RelayCommand]
-    private async Task RemoveAsync()
-    {
-        ConfirmingRemove = false;
-        PackRow? pack = SelectedPack;
-        if (pack == null)
-        {
-            return;
-        }
-
-        await ApplyAsync(_connection.Api.RemoveCosmosPackAsync(pack.Name), pack.Name + " is no longer offered.", null);
-    }
-
-    /// <summary>
-    /// Adds the folder or disk image from the add form as a pack.
-    /// </summary>
-    /// <returns>
-    /// A task that completes when the server has answered.
+    /// A task that completes when the form is closed.
     /// </returns>
     [RelayCommand]
     private async Task AddAsync()
     {
-        CosmosPackAddRequest request = BuildAddRequest(AddFromImage, AddPath, AddName, AddReadOnly, AddSecurity);
-        bool added = await ApplyAsync(_connection.Api.AddCosmosPackAsync(request), "Added.", null);
+        ShowFormHandler? show = ShowForm;
+        if (show == null)
+        {
+            return;
+        }
+
+        PackAddFormViewModel form = new PackAddFormViewModel(_connection, this);
+        bool added = await show(form, "Add a disk pack", "Create", () =>
+        {
+            CosmosPackAddRequest request = BuildAddRequest(form.FromImage, form.Path, form.Name, form.ReadOnly, form.Security);
+            return SendAsync(_connection.Api.AddCosmosPackAsync(request), "Added.", form.Name);
+        });
         if (added)
         {
-            AddPath = string.Empty;
-            AddName = string.Empty;
+            Message = "Pack added. The file server offers it now.";
+        }
+    }
+
+    /// <summary>
+    /// Opens the form to change a pack's name, read-only and security settings.
+    /// </summary>
+    /// <param name="pack">
+    /// The pack; null means the one chosen in the grid.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the form is closed.
+    /// </returns>
+    [RelayCommand]
+    private async Task EditAsync(PackRow? pack)
+    {
+        pack ??= SelectedPack;
+        ShowFormHandler? show = ShowForm;
+        if (pack == null || show == null)
+        {
+            return;
+        }
+
+        PackEditFormViewModel form = new PackEditFormViewModel(pack, this);
+        bool saved = await show(form, "Change the pack " + pack.Name, "Save", () => SaveEditAsync(pack, form));
+        if (saved)
+        {
+            Message = "Pack " + form.Name.Trim().ToUpperInvariant() + " saved. The file server uses it now.";
+        }
+    }
+
+    // Sends each setting that changed, one at a time, as the server takes them; null when all of them worked.
+    private async Task<string?> SaveEditAsync(PackRow pack, PackEditFormViewModel form)
+    {
+        string name = (form.Name ?? string.Empty).Trim().ToUpperInvariant();
+        string current = pack.Name;
+        if (name.Length == 0)
+        {
+            return "Give the pack a name.";
+        }
+
+        if (!string.Equals(name, current, StringComparison.Ordinal))
+        {
+            string? renamed = await SendAsync(_connection.Api.RenameCosmosPackAsync(current, name), "Renamed.", name);
+            if (renamed != null)
+            {
+                return renamed;
+            }
+
+            current = name;
+        }
+
+        if (form.ReadOnly != pack.ReadOnly)
+        {
+            string? done = await SendAsync(_connection.Api.SetCosmosPackReadOnlyAsync(current, form.ReadOnly), "Saved.", current);
+            if (done != null)
+            {
+                return done;
+            }
+        }
+
+        if (form.Security != pack.Security)
+        {
+            string? done = await SendAsync(_connection.Api.SetCosmosPackSecurityAsync(current, form.Security), "Saved.", current);
+            if (done != null)
+            {
+                return done;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Asks, then removes a pack from the file server. Its files are not deleted.
+    /// </summary>
+    /// <param name="pack">
+    /// The pack; null means the one chosen in the grid.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the server has answered, or the question was answered with Keep.
+    /// </returns>
+    [RelayCommand]
+    private async Task RemoveAsync(PackRow? pack)
+    {
+        pack ??= SelectedPack;
+        ConfirmRemoveHandler? confirm = ConfirmRemove;
+        if (pack == null || confirm == null)
+        {
+            return;
+        }
+
+        bool remove = await confirm(
+            "Remove the pack " + pack.Name + "?",
+            "Machines can no longer reach it. Its files are not deleted, and it can be added again.",
+            "Remove");
+        if (!remove)
+        {
+            return;
+        }
+
+        string? problem = await SendAsync(_connection.Api.RemoveCosmosPackAsync(pack.Name), pack.Name + " is no longer offered.", null);
+        if (problem != null)
+        {
+            _connection.RaiseError("Not done: " + problem);
         }
     }
 
@@ -475,25 +462,14 @@ public partial class CosmosPacksViewModel : ViewModelBase
             NameOverride = (MountName ?? string.Empty).Trim().ToUpperInvariant(),
             Security = MountSecurity,
         };
-        bool mounted = await ApplyAsync(_connection.Api.MountArchiveImageAsync(image.Md5, request), "Mounted " + image.Title + ".", null);
-        if (mounted)
+        string? problem = await SendAsync(_connection.Api.MountArchiveImageAsync(image.Md5, request), "Mounted " + image.Title + ".", null);
+        if (problem != null)
         {
-            MountName = string.Empty;
+            _connection.RaiseError("Not done: " + problem);
+            return;
         }
-    }
 
-    partial void OnSelectedPackChanged(PackRow? value)
-    {
-        NewName = value?.Name ?? string.Empty;
-        ConfirmingRemove = false;
-    }
-
-    partial void OnAddFromImageChanged(bool value)
-    {
-        // The usual choice: an image is read-only, a folder is writable (CosmosPackAddRequest.ReadOnly).
-        AddReadOnly = value;
-        OnPropertyChanged(nameof(AddPathHelp));
-        OnPropertyChanged(nameof(AddPathWatermark));
+        MountName = string.Empty;
     }
 
     private static string Describe(Type type, string property)
@@ -503,26 +479,25 @@ public partial class CosmosPacksViewModel : ViewModelBase
         return description?.Description ?? string.Empty;
     }
 
-    private async Task<bool> ApplyAsync(Task<ApiResponse<List<CosmosPackDto>>?> call, string done, string? select)
+    // One change sent to the server; the grid shows the server's list after it. Null when it worked, else the reason.
+    private async Task<string?> SendAsync(Task<ApiResponse<List<CosmosPackDto>>?> call, string done, string? select)
     {
         if (!_connection.IsAuthenticated)
         {
-            _connection.RaiseError("Not connected.");
-            return false;
+            return "Not connected.";
         }
 
         ApiResponse<List<CosmosPackDto>>? response = await call;
         if (response is not { Success: true, Data: not null })
         {
-            _connection.RaiseError("Not done: " + (response?.Error?.Message ?? "the server did not answer."));
-            await LoadPacksAsync();
-            _connection.RaiseError("Not done: " + (response?.Error?.Message ?? "the server did not answer."));
-            return false;
+            string reason = response?.Error?.Message ?? "the server did not answer.";
+            await ReadPacksAsync(false);
+            return reason;
         }
 
         Show(response.Data, select);
         Message = done;
-        return true;
+        return null;
     }
 
     private void Show(List<CosmosPackDto> packs, string? select = null)
@@ -545,16 +520,10 @@ public partial class CosmosPacksViewModel : ViewModelBase
 }
 
 /// <summary>
-/// One pack as the page shows it.
+/// One pack as the grid shows it.
 /// </summary>
-public partial class PackRow : ObservableObject
+public sealed class PackRow
 {
-    [ObservableProperty]
-    private bool _readOnly;
-
-    [ObservableProperty]
-    private bool _security;
-
     /// <summary>
     /// Creates the row from what the server sent.
     /// </summary>
@@ -566,9 +535,9 @@ public partial class PackRow : ObservableObject
         Name = pack.Name;
         Kind = pack.Kind;
         Source = pack.Source;
-        _readOnly = pack.ReadOnly;
+        ReadOnly = pack.ReadOnly;
         AlwaysReadOnly = pack.AlwaysReadOnly;
-        _security = pack.Security;
+        Security = pack.Security;
         IsDefault = pack.IsDefault;
         Saved = pack.Saved;
     }
@@ -589,9 +558,19 @@ public partial class PackRow : ObservableObject
     public string Source { get; }
 
     /// <summary>
+    /// Gets a value indicating whether every change is refused.
+    /// </summary>
+    public bool ReadOnly { get; }
+
+    /// <summary>
     /// Gets a value indicating whether the pack can only ever be read (a packed or archive image).
     /// </summary>
     public bool AlwaysReadOnly { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether only known users get in.
+    /// </summary>
+    public bool Security { get; }
 
     /// <summary>
     /// Gets a value indicating whether this is the pack a machine gets when it names none.
@@ -604,38 +583,34 @@ public partial class PackRow : ObservableObject
     public bool Saved { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the read-only switch can be changed.
-    /// </summary>
-    public bool CanChangeReadOnly => !AlwaysReadOnly;
-
-    /// <summary>
     /// Gets where the pack comes from, in plain words.
     /// </summary>
     public string KindText => CosmosPacksViewModel.DescribeKind(Kind);
 
     /// <summary>
-    /// Gets the short state line under the name.
+    /// Gets the read-only column.
     /// </summary>
-    public string Badges =>
-        (IsDefault ? "Default pack   " : string.Empty)
-        + (ReadOnly ? "Read-only" : "Read and write")
-        + (Security ? "   Known users only" : "   Open to all")
-        + (Saved ? string.Empty : "   Lost when the server stops");
+    public string ReadOnlyText => AlwaysReadOnly ? "Always" : ReadOnly ? "Yes" : "No";
+
+    /// <summary>
+    /// Gets the security column.
+    /// </summary>
+    public string SecurityText => Security ? "Known users only" : "Open to all";
+
+    /// <summary>
+    /// Gets the default column.
+    /// </summary>
+    public string DefaultText => IsDefault ? "Default" : string.Empty;
+
+    /// <summary>
+    /// Gets the state column: the file server offers every listed pack now; a pack not saved goes when it stops.
+    /// </summary>
+    public string State => Saved ? "Offered now, kept after a restart" : "Offered now, until the server stops";
 
     /// <summary>
     /// Gets what a machine writes to reach a user's file on this pack.
     /// </summary>
     public string Example => "(" + Name + ":BOB)FILE:SYMB";
-
-    partial void OnReadOnlyChanged(bool value)
-    {
-        OnPropertyChanged(nameof(Badges));
-    }
-
-    partial void OnSecurityChanged(bool value)
-    {
-        OnPropertyChanged(nameof(Badges));
-    }
 }
 
 /// <summary>

@@ -232,19 +232,16 @@ public class PageScreenTests
     }
 
     /// <summary>
-    /// The Norsk Data Disk Packs page asking before a pack is removed.
+    /// The form that changes one Norsk Data disk pack (opened by Edit on the Disk Packs page).
     /// </summary>
     [AvaloniaTest]
-    public void DiskPacks_RemoveQuestion_Draws()
+    public void DiskPacks_EditForm_Draws()
     {
         CosmosPacksViewModel page = new CosmosPacksViewModel(Offline());
-        page.FileServerOn = true;
-        page.Packs.Add(new PackRow(new CosmosPackDto { Name = "PACK-ONE", Kind = "folder", Source = @"D:\cosmos", Security = true, IsDefault = true, Saved = true }));
-        page.SelectedPack = page.Packs[0];
-        page.ConfirmingRemove = true;
-        page.Message = string.Empty;
+        PackRow pack = new PackRow(new CosmosPackDto { Name = "PACK-ONE", Kind = "folder", Source = @"D:\cosmos", Security = true, IsDefault = true, Saved = true });
+        PackEditFormViewModel form = new PackEditFormViewModel(pack, page);
 
-        Draw(page, typeof(CosmosPacksView), "4-norsk-data-disk-packs-remove");
+        Draw(form, typeof(PackEditFormView), "4-norsk-data-disk-packs-edit");
     }
 
     /// <summary>
@@ -253,10 +250,9 @@ public class PageScreenTests
     [AvaloniaTest]
     public void DiskPacks_Picker_Draws()
     {
-        CosmosPacksViewModel page = new CosmosPacksViewModel(Offline());
-        page.FileServerOn = true;
-        page.Packs.Add(new PackRow(new CosmosPackDto { Name = "PACK-ONE", Kind = "folder", Source = @"D:\cosmos", Security = true, IsDefault = true, Saved = true }));
-        page.AddFromImage = true;
+        CosmosPacksViewModel owner = new CosmosPacksViewModel(Offline());
+        PackAddFormViewModel page = new PackAddFormViewModel(Offline(), owner);
+        page.FromImage = true;
         page.Picker.PickFolder = false;
         page.Picker.CurrentPath = @"D:\nd\floppies";
         page.Picker.Roots.Add(new HostFolderRootDto { Path = @"D:\nd", Exists = true });
@@ -267,9 +263,8 @@ public class PageScreenTests
         page.Picker.SelectedEntry = page.Picker.Entries[1];
         page.Picker.Message = string.Empty;
         page.Picker.IsOpen = true;
-        page.Message = string.Empty;
 
-        Draw(page, typeof(CosmosPacksView), "5-norsk-data-disk-packs-picker");
+        Draw(page, typeof(PackAddFormView), "5-norsk-data-disk-packs-picker");
     }
 
     /// <summary>

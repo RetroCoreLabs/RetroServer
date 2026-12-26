@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             xmlns:views="using:RetroAdmin.Desktop.Views"
+             x:Class="RetroAdmin.Desktop.Views.PackAddFormView"
+             x:DataType="vm:PackAddFormViewModel">
+
+    <!-- A folder or a disk image on the server computer, added as a disk pack. The grey help text is the server's own. -->
+    <StackPanel Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <RadioButton x:Name="PackFromImage" Content="A disk image file" IsChecked="{Binding FromImage}" GroupName="PackKind"/>
+            <RadioButton x:Name="PackFromFolder" Content="A folder" IsChecked="{Binding !FromImage}" GroupName="PackKind"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox x:Name="PackPath" Text="{Binding Path}" PlaceholderText="{Binding PathWatermark}"/>
+            <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Command="{Binding BrowseCommand}"
+                    ToolTip.Tip="Pick the folder or disk image on the server computer, like Explorer."/>
+        </Grid>
+        <views:ServerFilePickerView DataContext="{Binding Picker}" IsVisible="{Binding IsOpen}"/>
+        <TextBlock Classes="help" TextWrapping="Wrap" Text="{Binding PathHelp}"/>
+        <Grid ColumnDefinitions="Auto,220,*">
+            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" x:Name="PackName" Text="{Binding Name}" PlaceholderText="PACK-TWO"/>
+        </Grid>
+        <TextBlock Classes="help" TextWrapping="Wrap" Text="{Binding Page.NameHelp}"/>
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <CheckBox x:Name="PackReadOnly" Content="Read-only" IsChecked="{Binding ReadOnly}" ToolTip.Tip="{Binding Page.AddReadOnlyHelp}"/>
+            <CheckBox x:Name="PackSecurity" Content="Known users only" IsChecked="{Binding Security}" ToolTip.Tip="{Binding Page.SecurityHelp}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

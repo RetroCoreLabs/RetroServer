@@ -1,163 +1,79 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
-             xmlns:views="using:RetroAdmin.Desktop.Views"
              x:Class="RetroAdmin.Desktop.Views.CosmosPacksView"
              x:DataType="vm:CosmosPacksViewModel">
 
     <!-- The packs of the Norsk Data (COSMOS) file server, and the Norsk Data archive (RetroIO api/v1/cosmos-packs, api/v1/archive).
-         Every change applies at once. The grey help text is the server's own description of each setting. -->
-    <!-- No local styles: buttons, headings and help text come from RetroFrame (UI style guide sections 10 and 11).
-         The local Plain (standard button), Main (bold wide main button) and Head (centred column heading) styles were
-         replaced 2026-12-02 by the standard button, the accent class and the section heading. -->
+         Every change applies at once. One row per pack; Add, Edit and Remove each open a form or a question (2026-12-26,
+         replacing the list with switches beside it and the add form that was always on the page). -->
+    <!-- No local styles: buttons, headings and help text come from RetroFrame (UI style guide sections 10 and 11). -->
 
-    <ScrollViewer>
-        <StackPanel Spacing="14" MaxWidth="1000" HorizontalAlignment="Left">
-            <TextBlock Classes="heading" Text="Norsk Data Disk Packs"/>
-            <TextBlock Classes="help" FontSize="13"
-                       Text="The disk packs the Norsk Data file server offers. A machine names a pack before the user, as in (PACK-TWO:BOB)FILE:SYMB; with no pack name it gets the default pack, the first in the list. Every change here applies at once."/>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">
+        <TextBlock Classes="heading" Text="Norsk Data Disk Packs"/>
+        <TextBlock Grid.Row="1" Classes="help" FontSize="13" TextWrapping="Wrap"
+                   Text="The disk packs the Norsk Data file server offers. A machine names a pack before the user, as in (PACK-TWO:BOB)FILE:SYMB; with no pack name it gets the default pack, the first in the list. Every change here applies at once."/>
+        <TextBlock Grid.Row="2" Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold"/>
 
-            <StackPanel Spacing="14" IsVisible="{Binding FileServerOn}">
-                <!-- The packs -->
-                <Border Classes="card">
-                    <Grid ColumnDefinitions="320,*">
-                        <StackPanel Grid.Column="0" Spacing="6">
-                            <TextBlock Classes="section" Text="Packs"/>
-                            <ListBox ItemsSource="{Binding Packs}" SelectedItem="{Binding SelectedPack}" MinHeight="200" MaxHeight="420">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:PackRow">
-                                        <StackPanel Spacing="2" Margin="0,4">
-                                            <TextBlock Text="{Binding Name}" FontSize="15" Foreground="{DynamicResource UiTextBrush}"/>
-                                            <TextBlock Text="{Binding KindText}" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                                            <TextBlock Text="{Binding Badges}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                            <Button Content="Reload" Command="{Binding LoadPacksCommand}"/>
-                        </StackPanel>
-
-                        <!-- The chosen pack -->
-                        <StackPanel Grid.Column="1" Margin="20,0,0,0" Spacing="10" DataContext="{Binding SelectedPack}" x:DataType="vm:PackRow"
-                                    IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Text="{Binding Name}" FontSize="20" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBlock Text="{Binding KindText}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <TextBlock Text="{Binding Source}" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                            <TextBlock FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}">
-                                <Run Text="A machine reaches BOB's files here as "/><Run Text="{Binding Example}" FontFamily="Consolas,Menlo,monospace" FontWeight="SemiBold" Foreground="{DynamicResource UiAccentBrush}"/>
-                            </TextBlock>
-
-                            <Separator/>
-
-                            <CheckBox Content="Read-only" IsChecked="{Binding ReadOnly}" IsEnabled="{Binding CanChangeReadOnly}"
-                                      Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.SetReadOnlyCommand}" CommandParameter="{Binding}"
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBlock Classes="help" Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.ReadOnlyHelp}"/>
-                            <TextBlock Classes="help" IsVisible="{Binding AlwaysReadOnly}"
-                                       Text="This pack can only ever be read: it is a packed image or a floppy from the archive, served from a copy."/>
-
-                            <CheckBox Content="Known users only" IsChecked="{Binding Security}"
-                                      Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.SetSecurityCommand}" CommandParameter="{Binding}"
-                                      Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBlock Classes="help" Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.SecurityHelp}"/>
-
-                            <TextBlock Classes="help" IsVisible="{Binding IsDefault}" Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.DefaultHelp}"/>
-                            <TextBlock Classes="help" IsVisible="{Binding !Saved}"
-                                       Text="Changes to this pack last until the server stops. To keep them, change the file server's storage on the XMSG Node page."/>
-
-                            <Separator/>
-
-                            <TextBlock Text="Rename" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBox Text="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.NewName}" Width="220" PlaceholderText="P-ONE"/>
-                                <Button Content="Rename" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.RenameCommand}"/>
-                            </StackPanel>
-
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                                <Button Content="Remove this pack..." Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.AskRemoveCommand}"
-                                        IsVisible="{Binding !$parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.ConfirmingRemove, TargetNullValue=False}"/>
-                            </StackPanel>
-                            <Border IsVisible="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.ConfirmingRemove, TargetNullValue=False}"
-                                    BorderBrush="{DynamicResource UiWarningBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
-                                <StackPanel Spacing="8">
-                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiTextBrush}"
-                                               Text="Stop offering this pack? Machines can no longer reach it. Its files are not deleted, and you can add it again."/>
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Button Classes="danger" Content="Yes, remove it"
-                                                Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.RemoveCommand}"/>
-                                        <!-- Esc keeps the pack; Enter is not bound here, so a stray Enter never removes one. -->
-                                        <Button Content="Keep it" IsCancel="True" Command="{Binding $parent[UserControl].((vm:CosmosPacksViewModel)DataContext)?.CancelRemoveCommand}"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Archive -->
-                <Border Classes="card">
-                    <StackPanel Spacing="10">
-                        <TextBlock Classes="section" Text="Mount a floppy from the Norsk Data archive"/>
-                        <TextBlock Classes="help"
-                                   Text="Search by pack name, image name or product number. Pick one and press Mount. It is downloaded once and is always read-only."/>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding SearchText}" PlaceholderText="for example SINTRAN, COBOL or ND-250306">
-                                <TextBox.KeyBindings>
-                                    <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
-                                </TextBox.KeyBindings>
-                            </TextBox>
-                            <Button Grid.Column="1" Classes="accent" Content="Search" Margin="8,0,0,0" Command="{Binding SearchCommand}"/>
-                        </Grid>
-                        <TextBlock Text="{Binding SearchMessage}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                        <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedImage}" MaxHeight="320">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ArchiveRow">
-                                    <StackPanel Spacing="2" Margin="0,3">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
-                                        <TextBlock Text="{Binding Details}" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <Grid ColumnDefinitions="Auto,220,Auto,*,Auto" IsVisible="{Binding SelectedImage, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBox Grid.Column="1" Text="{Binding MountName}" PlaceholderText="the name in the image" ToolTip.Tip="{Binding MountNameHelp}"/>
-                            <CheckBox Grid.Column="2" Content="Known users only" IsChecked="{Binding MountSecurity}" Margin="16,0,0,0"
-                                      Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
-                            <Button Grid.Column="4" Classes="accent" Content="Mount" Command="{Binding MountCommand}"/>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <!-- Add a folder or image -->
-                <Border Classes="card">
-                    <StackPanel Spacing="10">
-                        <TextBlock Classes="section" Text="Add a pack from this computer"/>
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <RadioButton Content="A disk image file" IsChecked="{Binding AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource UiTextBrush}"/>
-                            <RadioButton Content="A folder" IsChecked="{Binding !AddFromImage}" GroupName="AddKind" Foreground="{DynamicResource UiTextBrush}"/>
-                        </StackPanel>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Text="{Binding AddPath}" PlaceholderText="{Binding AddPathWatermark}"/>
-                            <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Command="{Binding BrowseCommand}"
-                                    ToolTip.Tip="Pick the folder or disk image on the server computer, like Explorer."/>
-                        </Grid>
-                        <views:ServerFilePickerView DataContext="{Binding Picker}" IsVisible="{Binding IsOpen}"/>
-                        <TextBlock Classes="help" Text="{Binding AddPathHelp}"/>
-                        <Grid ColumnDefinitions="Auto,220,*">
-                            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
-                            <TextBox Grid.Column="1" Text="{Binding AddName}" PlaceholderText="PACK-TWO"/>
-                        </Grid>
-                        <TextBlock Classes="help" Text="{Binding NameHelp}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <CheckBox Content="Read-only" IsChecked="{Binding AddReadOnly}" Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding AddReadOnlyHelp}"/>
-                            <CheckBox Content="Known users only" IsChecked="{Binding AddSecurity}" Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
-                        </StackPanel>
-                        <Button Classes="accent" Content="Add pack" Command="{Binding AddCommand}" HorizontalAlignment="Left"/>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" IsVisible="{Binding FileServerOn}">
+            <Button Classes="accent" Content="Add pack..." Command="{Binding AddCommand}"/>
+            <Button Content="Edit..." Command="{Binding EditCommand}" CommandParameter="{Binding SelectedPack}"
+                    IsEnabled="{Binding SelectedPack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Button Content="Remove..." Command="{Binding RemoveCommand}" CommandParameter="{Binding SelectedPack}"
+                    IsEnabled="{Binding SelectedPack, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Button Content="Reload" Command="{Binding LoadPacksCommand}"/>
         </StackPanel>
-    </ScrollViewer>
+
+        <DataGrid x:Name="PacksGrid" Grid.Row="4" ItemsSource="{Binding Packs}" SelectedItem="{Binding SelectedPack}" IsVisible="{Binding FileServerOn}"
+                  AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="120" DoubleTapped="OnRowDoubleTapped">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="120"/>
+                <DataGridTextColumn Header="Kind" Binding="{Binding KindText}" Width="200"/>
+                <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="2*"/>
+                <DataGridTextColumn Header="Read-only" Binding="{Binding ReadOnlyText}" Width="90"/>
+                <DataGridTextColumn Header="Security" Binding="{Binding SecurityText}" Width="130"/>
+                <DataGridTextColumn Header="Default" Binding="{Binding DefaultText}" Width="80"/>
+                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="5" Classes="help" TextWrapping="Wrap" IsVisible="{Binding FileServerOn}">
+            <Run Text="A machine reaches BOB's files on the chosen pack as "/><Run Text="{Binding SelectedExample}" FontFamily="Consolas,Menlo,monospace" FontWeight="SemiBold"/>
+        </TextBlock>
+
+        <!-- Archive: a floppy from the Norsk Data archive is added here, by searching. -->
+        <Border Grid.Row="6" Classes="card" IsVisible="{Binding FileServerOn}">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="Mount a floppy from the Norsk Data archive"/>
+                <TextBlock Classes="help"
+                           Text="Search by pack name, image name or product number. Pick one and press Mount. It is downloaded once and is always read-only."/>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Text="{Binding SearchText}" PlaceholderText="for example SINTRAN, COBOL or ND-250306">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="1" Content="Search" Margin="8,0,0,0" Command="{Binding SearchCommand}"/>
+                </Grid>
+                <TextBlock Text="{Binding SearchMessage}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedImage}" MaxHeight="200">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ArchiveRow">
+                            <StackPanel Spacing="2" Margin="0,3">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource UiTextBrush}"/>
+                                <TextBlock Text="{Binding Details}" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Grid ColumnDefinitions="Auto,220,Auto,*,Auto" IsVisible="{Binding SelectedImage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource UiTextBrush}"/>
+                    <TextBox Grid.Column="1" Text="{Binding MountName}" PlaceholderText="the name in the image" ToolTip.Tip="{Binding MountNameHelp}"/>
+                    <CheckBox Grid.Column="2" Content="Known users only" IsChecked="{Binding MountSecurity}" Margin="16,0,0,0"
+                              Foreground="{DynamicResource UiTextBrush}" ToolTip.Tip="{Binding SecurityHelp}"/>
+                    <Button Grid.Column="4" Content="Mount" Command="{Binding MountCommand}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
 </UserControl>

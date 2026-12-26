@@ -6,25 +6,37 @@
 //
 
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RetroIO.Management.Contracts;
-using RetroAdmin.Desktop.Services;
 using RetroAdmin.Desktop.Services.ServerControl;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
-/// The mounted volumes list (mounts.json), which Econet discs name with <c>mount:ID</c>. Read at start.
+/// The mounted volumes (mounts.json), which Econet discs and the COSMOS file server name with <c>mount:ID</c>: a grid
+/// with one row per volume, and Add, Edit and Remove, each through a form.
 /// </summary>
+/// <remarks>
+/// <para>
+/// Until 2026-12-26 this page was one big text box, one volume per line, and a change applied after a restart. Ronny
+/// asked for a grid and forms, and for changes to apply at once. The server (RetroIO's MountRegistry) moves every running
+/// Econet disc and COSMOS file server made from a changed volume to its new storage, and refuses to remove a volume that
+/// a module's settings name; the reason is shown in the form or in the page's red strip.
+/// </para>
+/// <para>
+/// Every save sends the whole list, as the server takes it. The rows not being changed keep their stored passwords
+/// (<see cref="MountDto.NewPassword"/> null).
+/// </para>
+/// </remarks>
 public partial class MountsViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
-    /// <summary>One volume per line (see <see cref="SettingsLines"/>).</summary>
     [ObservableProperty]
-    private string _mounts = string.Empty;
+    private MountRow? _selectedMount;
 
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
@@ -37,8 +49,17 @@ public partial class MountsViewModel : ViewModelBase
         _ = LoadSettingsAsync();
     }
 
+    /// <summary>Gets the volumes, one row each.</summary>
+    public ObservableCollection<MountRow> Mounts { get; } = new ObservableCollection<MountRow>();
+
+    /// <summary>Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.</summary>
+    public ShowFormHandler? ShowForm { get; set; }
+
+    /// <summary>Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.</summary>
+    public ConfirmRemoveHandler? ConfirmRemove { get; set; }
+
     /// <summary>Reads the list from the server.</summary>
-    /// <returns>A task that completes when the box is filled.</returns>
+    /// <returns>A task that completes when the grid is filled.</returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -55,37 +76,210 @@ public partial class MountsViewModel : ViewModelBase
             return;
         }
 
-        Mounts = SettingsLines.FormatMounts(response.Data);
-        SettingsMessage = string.Empty;
+        Fill(response.Data);
     }
 
-    /// <summary>Saves the whole list; the server checks it and writes mounts.json.</summary>
-    /// <returns>A task that completes when the server has answered.</returns>
+    /// <summary>Opens the form for a new volume.</summary>
+    /// <returns>A task that completes when the form is closed.</returns>
     [RelayCommand]
-    private async Task SaveSettingsAsync()
+    private async Task AddAsync()
     {
-        if (!_connection.IsAuthenticated)
+        ShowFormHandler? show = ShowForm;
+        if (show == null)
         {
-            _connection.RaiseError("Not connected.");
             return;
         }
 
-        List<MountDto> mounts = new List<MountDto>();
-        string? problem = SettingsLines.ParseMounts(Mounts, mounts);
+        MountFormViewModel form = new MountFormViewModel(null);
+        bool saved = await show(form, "Add a volume", "Create", () => SaveWithAsync(form, null));
+        if (saved)
+        {
+            SettingsMessage = "Volume " + form.VolumeId.Trim() + " added.";
+        }
+    }
+
+    /// <summary>Opens the form for a volume, filled in.</summary>
+    /// <param name="row">The volume; null means the one chosen in the grid.</param>
+    /// <returns>A task that completes when the form is closed.</returns>
+    [RelayCommand]
+    private async Task EditAsync(MountRow? row)
+    {
+        row ??= SelectedMount;
+        ShowFormHandler? show = ShowForm;
+        if (row == null || show == null)
+        {
+            return;
+        }
+
+        MountFormViewModel form = new MountFormViewModel(row.Dto);
+        bool saved = await show(form, "Change the volume " + row.Name, "Save", () => SaveWithAsync(form, row));
+        if (saved)
+        {
+            SettingsMessage = "Volume " + form.VolumeId.Trim() + " saved. It is used at once.";
+        }
+    }
+
+    /// <summary>Asks, then removes a volume.</summary>
+    /// <param name="row">The volume; null means the one chosen in the grid.</param>
+    /// <returns>A task that completes when the server has answered, or the question was answered with Keep.</returns>
+    [RelayCommand]
+    private async Task RemoveAsync(MountRow? row)
+    {
+        row ??= SelectedMount;
+        ConfirmRemoveHandler? confirm = ConfirmRemove;
+        if (row == null || confirm == null)
+        {
+            return;
+        }
+
+        bool remove = await confirm(
+            "Remove the volume " + row.Name + "?",
+            "The volume is taken out of the list. Its files are not deleted. A volume that a module uses cannot be removed.",
+            "Remove");
+        if (!remove)
+        {
+            return;
+        }
+
+        List<MountDto> list = new List<MountDto>();
+        for (int i = 0; i < Mounts.Count; i++)
+        {
+            if (!ReferenceEquals(Mounts[i], row))
+            {
+                list.Add(Keep(Mounts[i].Dto));
+            }
+        }
+
+        string? problem = await SaveListAsync(list);
         if (problem != null)
         {
             _connection.RaiseError(problem);
             return;
         }
 
-        ApiResponse<List<MountDto>>? response = await _connection.Api.UpdateMountsAsync(mounts);
-        if (response is not { Success: true, Data: not null })
+        SettingsMessage = "Volume " + row.Name + " removed.";
+    }
+
+    // The whole list with one volume added or changed, sent to the server; null when it worked.
+    private async Task<string?> SaveWithAsync(MountFormViewModel form, MountRow? editing)
+    {
+        string? wrong = form.Check();
+        if (wrong != null)
         {
-            _connection.RaiseError(response?.Error?.Message ?? "Could not save the mounted volumes.");
-            return;
+            return wrong;
         }
 
-        Mounts = SettingsLines.FormatMounts(response.Data);
-        SettingsMessage = "Saved. Restart RetroServer to use them.";
+        List<MountDto> list = new List<MountDto>();
+        for (int i = 0; i < Mounts.Count; i++)
+        {
+            list.Add(ReferenceEquals(Mounts[i], editing) ? form.ToDto() : Keep(Mounts[i].Dto));
+        }
+
+        if (editing == null)
+        {
+            list.Add(form.ToDto());
+        }
+
+        return await SaveListAsync(list);
     }
+
+    private async Task<string?> SaveListAsync(List<MountDto> list)
+    {
+        if (!_connection.IsAuthenticated)
+        {
+            return "Not connected.";
+        }
+
+        ApiResponse<List<MountDto>>? response = await _connection.Api.UpdateMountsAsync(list);
+        if (response is not { Success: true, Data: not null })
+        {
+            return response?.Error?.Message ?? "Could not save the mounted volumes.";
+        }
+
+        // Read again, so the "used by" and state columns are the server's own.
+        await LoadSettingsAsync();
+        return null;
+    }
+
+    // A volume sent back as it is: its stored password stays (NewPassword null), nothing renamed.
+    private static MountDto Keep(MountDto dto)
+    {
+        return new MountDto
+        {
+            VolumeId = dto.VolumeId,
+            ProviderType = dto.ProviderType,
+            SourceUri = dto.SourceUri,
+            IsReadOnly = dto.IsReadOnly,
+            FileSystemType = dto.FileSystemType,
+            Username = dto.Username,
+            NewPassword = null,
+            PreviousVolumeId = null,
+        };
+    }
+
+    private void Fill(List<MountDto> mounts)
+    {
+        string? chosen = SelectedMount?.Name;
+        Mounts.Clear();
+        for (int i = 0; i < mounts.Count; i++)
+        {
+            MountRow row = new MountRow(mounts[i]);
+            Mounts.Add(row);
+            if (row.Name == chosen)
+            {
+                SelectedMount = row;
+            }
+        }
+    }
+}
+
+/// <summary>
+/// One volume in the grid.
+/// </summary>
+public sealed class MountRow
+{
+    /// <summary>Creates the row.</summary>
+    /// <param name="dto">The volume as the server sent it.</param>
+    public MountRow(MountDto dto)
+    {
+        Dto = dto;
+    }
+
+    /// <summary>Gets the volume as the server sent it.</summary>
+    public MountDto Dto { get; }
+
+    /// <summary>Gets the volume's id, which a disc names.</summary>
+    public string Name => Dto.VolumeId;
+
+    /// <summary>Gets the kind of storage, in words.</summary>
+    public string Type => MountFormViewModel.KindWords(Dto.ProviderType);
+
+    /// <summary>Gets the folder, file or server address, with the file system and user when set.</summary>
+    public string Source
+    {
+        get
+        {
+            string text = Dto.SourceUri;
+            if (!string.IsNullOrEmpty(Dto.FileSystemType))
+            {
+                text += " (file system " + Dto.FileSystemType + ")";
+            }
+
+            if (!string.IsNullOrEmpty(Dto.Username))
+            {
+                text += ", user " + Dto.Username + (Dto.PasswordSet ? " with a password" : string.Empty);
+            }
+
+            return text;
+        }
+    }
+
+    /// <summary>Gets "Yes" when the volume refuses writes.</summary>
+    public string ReadOnly => Dto.IsReadOnly ? "Yes" : "No";
+
+    /// <summary>Gets which modules' settings name the volume.</summary>
+    public string UsedBy => Dto.UsedBy.Count == 0 ? "Nothing" : string.Join(", ", Dto.UsedBy);
+
+    /// <summary>Gets what serves the volume right now.</summary>
+    public string State => Dto.State;
 }

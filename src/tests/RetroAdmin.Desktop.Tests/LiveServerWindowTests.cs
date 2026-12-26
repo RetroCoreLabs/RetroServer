@@ -470,7 +470,7 @@ public class LiveServerWindowTests
     }
 
     // Signs in through the real sign-in window, as a person does, then opens the main window the way the program does.
-    private static async Task<(MainWindow Window, MainWindowViewModel Shell)> SignInAsync(ManagementConnection connection)
+    internal static async Task<(MainWindow Window, MainWindowViewModel Shell)> SignInAsync(ManagementConnection connection)
     {
         LoginViewModel login = new LoginViewModel(connection);
         LoginWindow signIn = new LoginWindow { DataContext = login };
@@ -508,7 +508,7 @@ public class LiveServerWindowTests
         return (window, shell);
     }
 
-    private static void Close(MainWindow window, MainWindowViewModel shell)
+    internal static void Close(MainWindow window, MainWindowViewModel shell)
     {
         window.Close();
         shell.Dispose();
@@ -635,7 +635,7 @@ public class LiveServerWindowTests
     private static string ModuleTabKey(string key) => MainWindowViewModel.ModuleTab + key;
 
     // Picks a side panel entry, as a click on it does.
-    private static void ClickSide(Window window, string key)
+    internal static void ClickSide(Window window, string key)
     {
         List<SideNavItem> items = LiveUi.All<SideNavItem>(window);
         for (int i = 0; i < items.Count; i++)
@@ -652,7 +652,7 @@ public class LiveServerWindowTests
     }
 
     // Picks Monitor or Settings in a module's tab row.
-    private static async Task OpenModuleView(Window window, string title)
+    internal static async Task OpenModuleView(Window window, string title)
     {
         ModulePageView module = await OnScreen<ModulePageView>(window);
         List<Button> buttons = LiveUi.All<Button>(module);
@@ -669,7 +669,7 @@ public class LiveServerWindowTests
     }
 
     // Waits for a page of this type to be on screen in the window.
-    private static async Task<T> OnScreen<T>(Window window)
+    internal static async Task<T> OnScreen<T>(Window window)
         where T : Control
     {
         T? found = null;

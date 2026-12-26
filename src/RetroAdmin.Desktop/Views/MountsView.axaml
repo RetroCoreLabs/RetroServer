@@ -4,23 +4,35 @@
              x:Class="RetroAdmin.Desktop.Views.MountsView"
              x:DataType="vm:MountsViewModel">
 
-    <!-- The whole of mounts.json: storage volumes that Econet discs can name with mount:ID. Read at start. -->
-    <StackPanel Spacing="10">
+    <!-- The mounted volumes (mounts.json): storage that Econet discs and the COSMOS file server name with mount:ID.
+         One row per volume; Add, Edit and Remove each open a form or a question (2026-12-26, replacing the text box).
+         A change is used at once: the server moves everything running that was made from a changed volume. -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
         <TextBlock Classes="heading" Text="Mounted Volumes"/>
+        <TextBlock Grid.Row="1" Classes="help" TextWrapping="Wrap"
+                   Text="Storage that Econet discs and the COSMOS file server can use by its name. A change is used at once. A volume that a module uses cannot be removed."/>
 
-        <Border Classes="card">
-            <StackPanel Spacing="6">
-                <TextBlock Classes="section" Text="One volume per line (takes effect when RetroServer restarts)"/>
-                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource UiTextSecondaryBrush}"
-                           Text="id | storage kind | address | options. Options, separated by commas: read-only, fs=TYPE, user=NAME, password=SECRET. A stored password shows as password=(kept); leave it to keep the password, take it out to remove it. A password may not contain a comma or a '|'."/>
-                <TextBox Text="{Binding Mounts}" AcceptsReturn="True" Height="240"
-                         PlaceholderText="work | tnfs | tnfs://host:16384/work | read-only&#10;games | native | /discs/games"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                    <Button Classes="accent" Content="Save" Command="{Binding SaveSettingsCommand}"/>
-                    <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
-                </StackPanel>
-                <TextBlock Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
-            </StackPanel>
-        </Border>
-    </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+            <Button Classes="accent" Content="Add volume..." Command="{Binding AddCommand}"/>
+            <Button Content="Edit..." Command="{Binding EditCommand}" CommandParameter="{Binding SelectedMount}"
+                    IsEnabled="{Binding SelectedMount, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Button Content="Remove..." Command="{Binding RemoveCommand}" CommandParameter="{Binding SelectedMount}"
+                    IsEnabled="{Binding SelectedMount, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <Button Content="Reload" Command="{Binding LoadSettingsCommand}"/>
+        </StackPanel>
+
+        <DataGrid x:Name="MountsGrid" Grid.Row="3" ItemsSource="{Binding Mounts}" SelectedItem="{Binding SelectedMount}"
+                  AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" DoubleTapped="OnRowDoubleTapped">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="140"/>
+                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="200"/>
+                <DataGridTextColumn Header="Path or source" Binding="{Binding Source}" Width="2*"/>
+                <DataGridTextColumn Header="Read-only" Binding="{Binding ReadOnly}" Width="90"/>
+                <DataGridTextColumn Header="Used by" Binding="{Binding UsedBy}" Width="*"/>
+                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="4" Text="{Binding SettingsMessage}" TextWrapping="Wrap"/>
+    </Grid>
 </UserControl>

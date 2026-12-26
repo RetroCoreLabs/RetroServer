@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.MountFormView"
+             x:DataType="vm:MountFormViewModel">
+
+    <!-- One mounted volume: every field the old text line had (id | kind | address | read-only, fs=, user=, password=). -->
+    <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+        <TextBlock Grid.Row="0" Text="Name" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="VolumeName" Text="{Binding VolumeId}" PlaceholderText="work"/>
+
+        <TextBlock Grid.Row="1" Text="Kind of storage" VerticalAlignment="Center"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="VolumeKind" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:KindChoice">
+                    <TextBlock Text="{Binding Words}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="2" Text="Path or address" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="2" Grid.Column="1" x:Name="VolumeAddress" Text="{Binding Address}" PlaceholderText="a folder, an image file, or tnfs://host:16384/work"/>
+
+        <CheckBox Grid.Row="3" Grid.Column="1" x:Name="VolumeReadOnly" Content="Read-only" IsChecked="{Binding IsReadOnly}"/>
+
+        <TextBlock Grid.Row="4" Text="File system" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="VolumeFileSystem" Text="{Binding FileSystem}" PlaceholderText="empty: found from the image"/>
+
+        <TextBlock Grid.Row="5" Text="User name" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="5" Grid.Column="1" x:Name="VolumeUser" Text="{Binding User}" PlaceholderText="empty: none"/>
+
+        <TextBlock Grid.Row="6" Text="Password" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="6" Grid.Column="1" x:Name="VolumePassword" Text="{Binding NewPassword}" PasswordChar="*"/>
+        <TextBlock Grid.Row="7" Grid.Column="1" Classes="help" TextWrapping="Wrap" Text="{Binding PasswordHelp}"/>
+        <CheckBox Grid.Row="8" Grid.Column="1" x:Name="VolumeRemovePassword" Content="Remove the stored password"
+                  IsChecked="{Binding RemovePassword}" IsVisible="{Binding PasswordSet}"/>
+    </Grid>
+</UserControl>

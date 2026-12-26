@@ -157,13 +157,13 @@ public class PacksAndRightsPageTests
             Mode = ServerConnectionMode.Remote,
             Address = "http://127.0.0.1:1",
         });
-        CosmosPacksViewModel page = new CosmosPacksViewModel(connection);
+        PackAddFormViewModel page = new PackAddFormViewModel(connection, new CosmosPacksViewModel(connection));
         page.Picker.IsOpen = true;
         PickerEntryRow file = new PickerEntryRow(new HostFolderEntryDto { Name = "sintran.img", FullPath = @"D:\nd\sintran.img", Size = 327680 });
 
         await page.Picker.OpenEntryCommand.ExecuteAsync(file);
 
-        Assert.That(page.AddPath, Is.EqualTo(@"D:\nd\sintran.img"));
+        Assert.That(page.Path, Is.EqualTo(@"D:\nd\sintran.img"));
         Assert.That(page.Picker.IsOpen, Is.False);
         Assert.That(file.Details, Does.StartWith("320 KB"));
     }

@@ -49,6 +49,7 @@
     <PackageVersion Include="RetroIO.Server.Core" Version="0.1.0-local.*" />
     <PackageVersion Include="RetroIO.Server.Hosting" Version="0.1.0-local.*" />
     <PackageVersion Include="RetroIO.Storage.Azure" Version="0.1.0-local.*" />
+    <PackageVersion Include="RetroIO.Storage.Ndfs" Version="0.1.0-local.*" />
     <PackageVersion Include="RetroIO.Storage.Utilities" Version="0.1.0-local.*" />
   </ItemGroup>
 </Project>

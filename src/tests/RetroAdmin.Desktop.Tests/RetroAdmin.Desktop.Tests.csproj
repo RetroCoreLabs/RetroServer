@@ -23,6 +23,9 @@
     <!-- An MCP client, to talk to RetroAdmin's MCP server over real HTTP (AdminMcpServerTests). -->
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="NUnit3TestAdapter" />
+    <!-- An Econet file server client, to read a file through the real server's Econet disc (LiveStorageWindowTests). -->
+    <PackageReference Include="RetroIO.Protocols.Econet" />
+    <PackageReference Include="RetroIO.Storage.Ndfs" />
     <PackageReference Include="NUnit.Analyzers">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

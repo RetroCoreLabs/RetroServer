@@ -53,6 +53,17 @@
         <DataTemplate DataType="vm:MountsViewModel">
             <views:MountsView />
         </DataTemplate>
+        <!-- The form for one volume, shown in a FormWindow. -->
+        <DataTemplate DataType="vm:MountFormViewModel">
+            <views:MountFormView />
+        </DataTemplate>
+        <!-- The forms to add and change a disk pack, shown in a FormWindow. -->
+        <DataTemplate DataType="vm:PackAddFormViewModel">
+            <views:PackAddFormView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:PackEditFormViewModel">
+            <views:PackEditFormView />
+        </DataTemplate>
         <DataTemplate DataType="vm:StartupSettingsViewModel">
             <views:StartupSettingsView />
         </DataTemplate>

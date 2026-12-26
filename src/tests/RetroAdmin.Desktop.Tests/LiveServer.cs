@@ -102,10 +102,25 @@ public sealed class LiveServer : IAsyncDisposable
     /// <returns>
     /// The running server.
     /// </returns>
-    public static async Task<LiveServer> StartAsync()
+    public static Task<LiveServer> StartAsync()
+    {
+        return StartAsync(null);
+    }
+
+    /// <summary>
+    /// Starts the server with settings files written into its data folder first, and waits until its HTTP side answers.
+    /// </summary>
+    /// <param name="prepare">
+    /// Writes files into the data folder before the server starts; null for none.
+    /// </param>
+    /// <returns>
+    /// The running server.
+    /// </returns>
+    public static async Task<LiveServer> StartAsync(Action<string>? prepare)
     {
         string data = Path.Combine(Path.GetTempPath(), "retroadmin-live-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(data);
+        prepare?.Invoke(data);
         Directory.CreateDirectory(Path.Combine(data, "tnfs"));
         Directory.CreateDirectory(Path.Combine(data, "econet"));
         Directory.CreateDirectory(Path.Combine(data, "cosmos"));

@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RetroAdmin.Desktop.ViewModels"
+             x:Class="RetroAdmin.Desktop.Views.PackEditFormView"
+             x:DataType="vm:PackEditFormViewModel">
+
+    <!-- One disk pack: its name, read-only and security. Where it comes from is shown, not changed: remove it and add
+         it again for another folder or image. The grey help text is the server's own. -->
+    <StackPanel Spacing="10">
+        <TextBlock Text="{Binding Pack.KindText}" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <TextBlock Text="{Binding Pack.Source}" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" FontSize="13" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
+        <Grid ColumnDefinitions="Auto,220,*">
+            <TextBlock Text="Pack name" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" x:Name="PackName" Text="{Binding Name}"/>
+        </Grid>
+        <CheckBox x:Name="PackReadOnly" Content="Read-only" IsChecked="{Binding ReadOnly}" IsEnabled="{Binding CanChangeReadOnly}"/>
+        <TextBlock Classes="help" TextWrapping="Wrap" Text="{Binding Page.ReadOnlyHelp}"/>
+        <TextBlock Classes="help" TextWrapping="Wrap" IsVisible="{Binding Pack.AlwaysReadOnly}"
+                   Text="This pack can only ever be read: it is a packed image or a floppy from the archive, served from a copy."/>
+        <CheckBox x:Name="PackSecurity" Content="Known users only" IsChecked="{Binding Security}"/>
+        <TextBlock Classes="help" TextWrapping="Wrap" Text="{Binding Page.SecurityHelp}"/>
+        <TextBlock Classes="help" TextWrapping="Wrap" IsVisible="{Binding Pack.IsDefault}" Text="{Binding Page.DefaultHelp}"/>
+        <TextBlock Classes="help" TextWrapping="Wrap" IsVisible="{Binding !Pack.Saved}"
+                   Text="Changes to this pack last until the server stops. To keep them, change the file server's storage on the XMSG Node page."/>
+    </StackPanel>
+</UserControl>
