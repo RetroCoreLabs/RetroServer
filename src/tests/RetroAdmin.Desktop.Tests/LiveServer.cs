@@ -375,34 +375,54 @@ public sealed class LiveServer : IAsyncDisposable
     }
 
     // A port the system says is free now, for TCP (and UDP too when asked), not one of a developer's own server.
+    //
+    // A port for both is asked of UDP first, then checked for TCP. Until 2026-12-26 it was asked of TCP and checked
+    // for UDP, and a whole set-up failed now and then with "no free port found in 50 tries". Measured that day: Windows
+    // hands out TCP ports one after another, one counter for every program on the PC (13162, 13163, ...), and it blocks
+    // UDP in whole ranges of 100 (netsh int ipv4 show excludedportrange protocol=udp: 49152-52646 here). When the TCP
+    // counter walked into such a range, every next pick failed the UDP check. UDP's own pick never gives a blocked
+    // UDP port.
     private static int FreePort(HashSet<int> taken, bool udpToo)
     {
         for (int attempt = 0; attempt < 50; attempt++)
         {
-            TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
-            listener.Start();
-            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-            listener.Stop();
-            if (Array.IndexOf(Forbidden, port) >= 0 || !taken.Add(port))
+            int port = udpToo ? UdpThenTcp() : TcpOnly();
+            if (port == 0 || Array.IndexOf(Forbidden, port) >= 0 || !taken.Add(port))
             {
                 continue;
-            }
-
-            if (udpToo)
-            {
-                try
-                {
-                    using UdpClient udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, port));
-                }
-                catch (SocketException)
-                {
-                    continue;
-                }
             }
 
             return port;
         }
 
         throw new InvalidOperationException("no free port found in 50 tries");
+    }
+
+    private static int TcpOnly()
+    {
+        TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
+    }
+
+    // A UDP port the system picks, that TCP can also listen on; 0 when TCP cannot.
+    private static int UdpThenTcp()
+    {
+        using UdpClient udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        int port = ((IPEndPoint)udp.Client.LocalEndPoint!).Port;
+        TcpListener listener = new TcpListener(IPAddress.Loopback, port);
+        try
+        {
+            listener.Start();
+        }
+        catch (SocketException)
+        {
+            return 0;
+        }
+
+        listener.Stop();
+        return port;
     }
 }
