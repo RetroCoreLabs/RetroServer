@@ -199,14 +199,18 @@ public class Program
         return 0;
     }
 
-    /// <summary>Addresses the embedded management API listens on by default.</summary>
+    /// <summary>
+    /// Addresses the embedded management API listens on by default.
+    /// </summary>
     private static readonly string[] DefaultManagementApiUrls =
     {
         "http://localhost:5000",
         "https://localhost:5001"
     };
 
-    /// <summary>Configuration key that overrides those addresses.</summary>
+    /// <summary>
+    /// Configuration key that overrides those addresses.
+    /// </summary>
     /// <remarks>
     /// Pass <c>--Management:Urls=http://localhost:5100;https://localhost:5101</c> to move the
     /// management API off the standard ports. Needed because they were fixed constants: a second
@@ -215,9 +219,15 @@ public class Program
     /// </remarks>
     private const string ManagementUrlsKey = "Management:Urls";
 
-    /// <summary>Resolves the addresses to bind, honouring the configuration override.</summary>
-    /// <param name="configuration">Host configuration.</param>
-    /// <returns>Addresses to bind.</returns>
+    /// <summary>
+    /// Resolves the addresses to bind, honouring the configuration override.
+    /// </summary>
+    /// <param name="configuration">
+    /// Host configuration.
+    /// </param>
+    /// <returns>
+    /// Addresses to bind.
+    /// </returns>
     private static string[] ResolveManagementUrls(IConfiguration configuration)
     {
         string? configured = configuration[ManagementUrlsKey];
@@ -230,9 +240,15 @@ public class Program
     /// <summary>
     /// Recognises the service registration switches.
     /// </summary>
-    /// <param name="args">Raw command line arguments.</param>
-    /// <param name="command">Set to "install" or "uninstall" when one was given.</param>
-    /// <returns>True when the command line asks to register or remove the service.</returns>
+    /// <param name="args">
+    /// Raw command line arguments.
+    /// </param>
+    /// <param name="command">
+    /// Set to "install" or "uninstall" when one was given.
+    /// </param>
+    /// <returns>
+    /// True when the command line asks to register or remove the service.
+    /// </returns>
     private static bool TryGetServiceCommand(string[] args, out string command)
     {
         command = string.Empty;
@@ -258,8 +274,12 @@ public class Program
     /// <summary>
     /// True when the command line asks for the build identity rather than a server run.
     /// </summary>
-    /// <param name="args">Raw command line arguments.</param>
-    /// <returns>True for --version.</returns>
+    /// <param name="args">
+    /// Raw command line arguments.
+    /// </param>
+    /// <returns>
+    /// True for --version.
+    /// </returns>
     private static bool WantsVersion(string[] args)
     {
         for (int i = 0; i < args.Length; i++)
@@ -276,8 +296,12 @@ public class Program
     /// <summary>
     /// True when the command line asks for usage text rather than a server run.
     /// </summary>
-    /// <param name="args">Raw command line arguments.</param>
-    /// <returns>True if usage was requested.</returns>
+    /// <param name="args">
+    /// Raw command line arguments.
+    /// </param>
+    /// <returns>
+    /// True if usage was requested.
+    /// </returns>
     /// <remarks>
     /// Accepts the three spellings people actually type. Checked before the host is built so
     /// --help never has to start listeners, touch the config files or create the data directory
@@ -303,7 +327,9 @@ public class Program
     /// <summary>
     /// Sends every part's metrics and log to an OpenTelemetry collector, when one is configured.
     /// </summary>
-    /// <param name="builder">The host builder.</param>
+    /// <param name="builder">
+    /// The host builder.
+    /// </param>
     /// <remarks>
     /// Off unless <c>Telemetry:OtlpEndpoint</c> is set to the collector's OTLP/HTTP address (for
     /// example <c>http://collector:4318</c>). The metrics are every RetroIO part's meter

@@ -60,9 +60,15 @@ public class ProtocolStatisticsService : IDisposable
     /// <summary>
     /// Records the server's cumulative counters, as read from the management API.
     /// </summary>
-    /// <param name="totalRequests">Requests served since the server started.</param>
-    /// <param name="totalBytes">Bytes transferred since the server started.</param>
-    /// <param name="totalFiles">Files transferred since the server started.</param>
+    /// <param name="totalRequests">
+    /// Requests served since the server started.
+    /// </param>
+    /// <param name="totalBytes">
+    /// Bytes transferred since the server started.
+    /// </param>
+    /// <param name="totalFiles">
+    /// Files transferred since the server started.
+    /// </param>
     /// <remarks>
     /// RecordRequest above is for a server running in THIS process, counting one event at a time.
     /// A management client never sees the individual events -- it polls totals -- so it needs to

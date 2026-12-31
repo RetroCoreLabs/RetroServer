@@ -32,31 +32,49 @@ namespace RetroAdmin.Desktop.Tests;
 [Category("ProcessSpawn")]
 public class ManagementConnectionIntegrationTests
 {
-    /// <summary>Credentials RetroIdpBootstrap creates on a fresh data directory.</summary>
+    /// <summary>
+    /// Credentials RetroIdpBootstrap creates on a fresh data directory.
+    /// </summary>
     private const string AdminUser = "admin";
 
-    /// <summary>Default password for that account on a fresh install.</summary>
+    /// <summary>
+    /// Default password for that account on a fresh install.
+    /// </summary>
     private const string AdminPassword = "retroadmin";
 
-    /// <summary>Line the server logs once the HTTP surface is up.</summary>
+    /// <summary>
+    /// Line the server logs once the HTTP surface is up.
+    /// </summary>
     private const string ReadyMarker = "Application started";
 
-    /// <summary>HTTPS address this fixture's server binds, away from the standard ports.</summary>
+    /// <summary>
+    /// HTTPS address this fixture's server binds, away from the standard ports.
+    /// </summary>
     private const string TestApiAddress = "https://localhost:5111";
 
-    /// <summary>Both addresses, in the form --Management:Urls expects.</summary>
+    /// <summary>
+    /// Both addresses, in the form --Management:Urls expects.
+    /// </summary>
     private const string TestManagementUrls = "http://localhost:5110;https://localhost:5111";
 
-    /// <summary>TNFS ports for this fixture, away from the defaults.</summary>
+    /// <summary>
+    /// TNFS ports for this fixture, away from the defaults.
+    /// </summary>
     private const int TestTnfsPort = 16390;
 
-    /// <summary>Econet AUN port for this fixture, away from the default.</summary>
+    /// <summary>
+    /// Econet AUN port for this fixture, away from the default.
+    /// </summary>
     private const int TestEconetPort = 32790;
 
-    /// <summary>DriveWire TCP port for this fixture, away from the default 65504 an emulator or a running server uses.</summary>
+    /// <summary>
+    /// DriveWire TCP port for this fixture, away from the default 65504 an emulator or a running server uses.
+    /// </summary>
     private const int TestDriveWirePort = 65510;
 
-    /// <summary>Sectors in the OS-9 volume served as DriveWire drive 0: a 35-track single-sided floppy.</summary>
+    /// <summary>
+    /// Sectors in the OS-9 volume served as DriveWire drive 0: a 35-track single-sided floppy.
+    /// </summary>
     private const int DriveWireVolumeSectors = 630;
 
     private Process? _server;
@@ -196,10 +214,18 @@ public class ManagementConnectionIntegrationTests
     /// in; the 16-bit sum of those bytes goes out; one status byte comes in. A status of $F3 (E$CRC) is retried with
     /// OP_REREADEX ($F2), as the driver does.
     /// </summary>
-    /// <param name="stream">The connection to the server.</param>
-    /// <param name="drive">The drive number.</param>
-    /// <param name="lsn">The logical sector number.</param>
-    /// <returns>The status byte and the sector bytes.</returns>
+    /// <param name="stream">
+    /// The connection to the server.
+    /// </param>
+    /// <param name="drive">
+    /// The drive number.
+    /// </param>
+    /// <param name="lsn">
+    /// The logical sector number.
+    /// </param>
+    /// <returns>
+    /// The status byte and the sector bytes.
+    /// </returns>
     private static async Task<(byte Status, byte[] Data)> ReadSectorAsync(Stream stream, byte drive, uint lsn)
     {
         byte op = 0xD2;
@@ -233,9 +259,15 @@ public class ManagementConnectionIntegrationTests
     /// <summary>
     /// Builds a headerless OS-9 (RBF) volume holding one file, HELLO, from the field layout in NitrOS-9 defs/rbf.d.
     /// </summary>
-    /// <param name="totalSectors">The size of the volume in 256-byte sectors.</param>
-    /// <param name="helloSector">Set to the sector that holds the file's data.</param>
-    /// <returns>The image bytes, the whole volume.</returns>
+    /// <param name="totalSectors">
+    /// The size of the volume in 256-byte sectors.
+    /// </param>
+    /// <param name="helloSector">
+    /// Set to the sector that holds the file's data.
+    /// </param>
+    /// <returns>
+    /// The image bytes, the whole volume.
+    /// </returns>
     private static byte[] BuildOs9Volume(int totalSectors, out int helloSector)
     {
         const int SectorSize = 256;
@@ -293,7 +325,9 @@ public class ManagementConnectionIntegrationTests
         return image;
     }
 
-    /// <summary>Writes an OS-9 name: the last character has its top bit set.</summary>
+    /// <summary>
+    /// Writes an OS-9 name: the last character has its top bit set.
+    /// </summary>
     private static void PutName(byte[] data, int at, string name)
     {
         for (int i = 0; i < name.Length; i++)
@@ -304,7 +338,9 @@ public class ManagementConnectionIntegrationTests
         data[at + name.Length - 1] |= 0x80;
     }
 
-    /// <summary>Writes a 24-bit big-endian number.</summary>
+    /// <summary>
+    /// Writes a 24-bit big-endian number.
+    /// </summary>
     private static void PutUInt24(byte[] data, int at, int value)
     {
         data[at] = (byte)(value >> 16);
@@ -312,8 +348,12 @@ public class ManagementConnectionIntegrationTests
         data[at + 2] = (byte)value;
     }
 
-    /// <summary>Builds a connection pointed at the spawned server.</summary>
-    /// <returns>The connection.</returns>
+    /// <summary>
+    /// Builds a connection pointed at the spawned server.
+    /// </summary>
+    /// <returns>
+    /// The connection.
+    /// </returns>
     private static ManagementConnection Connect() => new ManagementConnection(
         new ServerConnectionSettings
         {

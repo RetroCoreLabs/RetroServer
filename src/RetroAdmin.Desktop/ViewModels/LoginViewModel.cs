@@ -14,7 +14,9 @@ using RetroServer.Service;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
-/// <summary>Connects to a server, then signs in — in that order.</summary>
+/// <summary>
+/// Connects to a server, then signs in — in that order.
+/// </summary>
 /// <remarks>
 /// The order is the whole point. An earlier version asked for a user name and password first and
 /// only then tried to reach the server, so "nothing is listening on that port" surfaced as a
@@ -32,11 +34,15 @@ public partial class LoginViewModel : ViewModelBase
     // False only while switching server, until the first Connect: no server was looked for, so none is missing.
     private bool _asked = true;
 
-    /// <summary>Address being connected to.</summary>
+    /// <summary>
+    /// Address being connected to.
+    /// </summary>
     [ObservableProperty]
     private string _address = string.Empty;
 
-    /// <summary>How the server is reached, for display.</summary>
+    /// <summary>
+    /// How the server is reached, for display.
+    /// </summary>
     [ObservableProperty]
     private string _connectionDescription = string.Empty;
 
@@ -49,7 +55,9 @@ public partial class LoginViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(StateHeadline))]
     private Reachability _state = Reachability.NoServer;
 
-    /// <summary>True when the probe found something wrong the user must act on.</summary>
+    /// <summary>
+    /// True when the probe found something wrong the user must act on.
+    /// </summary>
     /// <remarks>
     /// Drives the status strip's colour through a style class rather than a brush set here.
     /// The view model must not pick colours: the app has eight themes and a hardcoded one would
@@ -60,10 +68,14 @@ public partial class LoginViewModel : ViewModelBase
                                    or Reachability.NotRetroFs
                                    or Reachability.CertificateRejected;
 
-    /// <summary>True when a RetroFS server answered.</summary>
+    /// <summary>
+    /// True when a RetroFS server answered.
+    /// </summary>
     public bool IsFound => !IsSignInRefused && (State is Reachability.NeedsCredentials or Reachability.Ready);
 
-    /// <summary>One-line headline for the status strip.</summary>
+    /// <summary>
+    /// One-line headline for the status strip.
+    /// </summary>
     public string StateHeadline => !_asked ? "Choose a server" : IsSignInRefused ? "Sign-in refused" : State switch
     {
         Reachability.NoServer => "No server found",
@@ -74,7 +86,9 @@ public partial class LoginViewModel : ViewModelBase
         _ => string.Empty
     };
 
-    /// <summary>True once a server has answered, which is when credentials become relevant.</summary>
+    /// <summary>
+    /// True once a server has answered, which is when credentials become relevant.
+    /// </summary>
     public bool ShowCredentials => State == Reachability.NeedsCredentials;
 
     /// <summary>
@@ -87,7 +101,9 @@ public partial class LoginViewModel : ViewModelBase
     public bool ShowStartServer =>
         State == Reachability.NoServer && _connection.Lifecycle.SupportsLifecycleControl;
 
-    /// <summary>True while the user still needs to establish that a server is there.</summary>
+    /// <summary>
+    /// True while the user still needs to establish that a server is there.
+    /// </summary>
     public bool ShowConnect => State != Reachability.NeedsCredentials;
 
     [ObservableProperty]
@@ -106,7 +122,9 @@ public partial class LoginViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(SignInButtonText))]
     private bool _isBusy;
 
-    /// <summary>Label on the primary connect button.</summary>
+    /// <summary>
+    /// Label on the primary connect button.
+    /// </summary>
     /// <remarks>
     /// The button stays enabled and accent-coloured throughout; only its text changes. Disabling
     /// it during the opening probe made the window arrive with a dead grey primary button that
@@ -115,21 +133,33 @@ public partial class LoginViewModel : ViewModelBase
     /// </remarks>
     public string ConnectButtonText => IsBusy ? "Connecting..." : "Connect";
 
-    /// <summary>The Sign in button's text: says when it is working, so a press never looks ignored.</summary>
+    /// <summary>
+    /// The Sign in button's text: says when it is working, so a press never looks ignored.
+    /// </summary>
     public string SignInButtonText => IsBusy ? "Signing in..." : "Sign in";
 
-    /// <summary>This program's build, shown from the moment the window opens.</summary>
+    /// <summary>
+    /// This program's build, shown from the moment the window opens.
+    /// </summary>
     public string LocalBuild { get; } = BuildIdentity.Describe("RetroAdmin");
 
-    /// <summary>The server's build once it has answered, else what is known about it.</summary>
+    /// <summary>
+    /// The server's build once it has answered, else what is known about it.
+    /// </summary>
     [ObservableProperty]
     private string _serverBuild = "RetroServer: not connected yet";
 
-    /// <summary>Raised once signed in and the shell may open.</summary>
+    /// <summary>
+    /// Raised once signed in and the shell may open.
+    /// </summary>
     public event Action? Connected;
 
-    /// <summary>Creates the view model and probes straight away.</summary>
-    /// <param name="connection">Connection to use.</param>
+    /// <summary>
+    /// Creates the view model and probes straight away.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to use.
+    /// </param>
     /// <param name="switching">
     /// True when the user came here to manage another server: nothing is asked until they press Connect, since the
     /// token still held for the old server would open it again at once.
@@ -152,8 +182,12 @@ public partial class LoginViewModel : ViewModelBase
         _ = ConnectAsync();
     }
 
-    /// <summary>Checks whether a server is there. Sends no credentials.</summary>
-    /// <returns>A task that completes once the probe has finished.</returns>
+    /// <summary>
+    /// Checks whether a server is there. Sends no credentials.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once the probe has finished.
+    /// </returns>
     [RelayCommand]
     private async Task ConnectAsync()
     {
@@ -196,8 +230,12 @@ public partial class LoginViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Starts a local server, then probes again.</summary>
-    /// <returns>A task that completes once the server has been started and re-probed.</returns>
+    /// <summary>
+    /// Starts a local server, then probes again.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once the server has been started and re-probed.
+    /// </returns>
     [RelayCommand]
     private async Task StartServerAsync()
     {
@@ -249,8 +287,12 @@ public partial class LoginViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Signs in. Only reachable once a server has answered.</summary>
-    /// <returns>A task that completes once the attempt has finished.</returns>
+    /// <summary>
+    /// Signs in. Only reachable once a server has answered.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once the attempt has finished.
+    /// </returns>
     [RelayCommand]
     private async Task SignIn()
     {
@@ -293,7 +335,9 @@ public partial class LoginViewModel : ViewModelBase
         }
     }
 
-    /// <summary>True after a sign-in the server refused, until the next attempt or a new address.</summary>
+    /// <summary>
+    /// True after a sign-in the server refused, until the next attempt or a new address.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsProblem))]
     [NotifyPropertyChangedFor(nameof(StateHeadline))]
@@ -303,7 +347,9 @@ public partial class LoginViewModel : ViewModelBase
     /// <summary>
     /// Enter in the window: signs in when the name and password are showing, else connects.
     /// </summary>
-    /// <returns>The command's work.</returns>
+    /// <returns>
+    /// The command's work.
+    /// </returns>
     [RelayCommand]
     private Task EnterAsync()
     {

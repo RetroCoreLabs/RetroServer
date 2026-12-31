@@ -40,25 +40,39 @@ public partial class MountsViewModel : ViewModelBase
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
-    /// <summary>Creates the page and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the page and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public MountsViewModel(ManagementConnection connection)
     {
         _connection = connection;
         _ = LoadSettingsAsync();
     }
 
-    /// <summary>Gets the volumes, one row each.</summary>
+    /// <summary>
+    /// Gets the volumes, one row each.
+    /// </summary>
     public ObservableCollection<MountRow> Mounts { get; } = new ObservableCollection<MountRow>();
 
-    /// <summary>Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.</summary>
+    /// <summary>
+    /// Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.
+    /// </summary>
     public ShowFormHandler? ShowForm { get; set; }
 
-    /// <summary>Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.</summary>
+    /// <summary>
+    /// Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.
+    /// </summary>
     public ConfirmRemoveHandler? ConfirmRemove { get; set; }
 
-    /// <summary>Reads the list from the server.</summary>
-    /// <returns>A task that completes when the grid is filled.</returns>
+    /// <summary>
+    /// Reads the list from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the grid is filled.
+    /// </returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -78,8 +92,12 @@ public partial class MountsViewModel : ViewModelBase
         Fill(response.Data);
     }
 
-    /// <summary>Opens the form for a new volume.</summary>
-    /// <returns>A task that completes when the form is closed.</returns>
+    /// <summary>
+    /// Opens the form for a new volume.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the form is closed.
+    /// </returns>
     [RelayCommand]
     private async Task AddAsync()
     {
@@ -97,9 +115,15 @@ public partial class MountsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Opens the form for a volume, filled in.</summary>
-    /// <param name="row">The volume; null means the one chosen in the grid.</param>
-    /// <returns>A task that completes when the form is closed.</returns>
+    /// <summary>
+    /// Opens the form for a volume, filled in.
+    /// </summary>
+    /// <param name="row">
+    /// The volume; null means the one chosen in the grid.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the form is closed.
+    /// </returns>
     [RelayCommand]
     private async Task EditAsync(MountRow? row)
     {
@@ -118,9 +142,15 @@ public partial class MountsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Asks, then removes a volume.</summary>
-    /// <param name="row">The volume; null means the one chosen in the grid.</param>
-    /// <returns>A task that completes when the server has answered, or the question was answered with Keep.</returns>
+    /// <summary>
+    /// Asks, then removes a volume.
+    /// </summary>
+    /// <param name="row">
+    /// The volume; null means the one chosen in the grid.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the server has answered, or the question was answered with Keep.
+    /// </returns>
     [RelayCommand]
     private async Task RemoveAsync(MountRow? row)
     {
@@ -237,23 +267,35 @@ public partial class MountsViewModel : ViewModelBase
 /// </summary>
 public sealed class MountRow
 {
-    /// <summary>Creates the row.</summary>
-    /// <param name="dto">The volume as the server sent it.</param>
+    /// <summary>
+    /// Creates the row.
+    /// </summary>
+    /// <param name="dto">
+    /// The volume as the server sent it.
+    /// </param>
     public MountRow(MountDto dto)
     {
         Dto = dto;
     }
 
-    /// <summary>Gets the volume as the server sent it.</summary>
+    /// <summary>
+    /// Gets the volume as the server sent it.
+    /// </summary>
     public MountDto Dto { get; }
 
-    /// <summary>Gets the volume's id, which a disc names.</summary>
+    /// <summary>
+    /// Gets the volume's id, which a disc names.
+    /// </summary>
     public string Name => Dto.VolumeId;
 
-    /// <summary>Gets the kind of storage, in words.</summary>
+    /// <summary>
+    /// Gets the kind of storage, in words.
+    /// </summary>
     public string Type => MountFormViewModel.KindWords(Dto.ProviderType);
 
-    /// <summary>Gets the folder, file or server address, with the file system and user when set.</summary>
+    /// <summary>
+    /// Gets the folder, file or server address, with the file system and user when set.
+    /// </summary>
     public string Source
     {
         get
@@ -273,12 +315,18 @@ public sealed class MountRow
         }
     }
 
-    /// <summary>Gets "Yes" when the volume refuses writes.</summary>
+    /// <summary>
+    /// Gets "Yes" when the volume refuses writes.
+    /// </summary>
     public string ReadOnly => Dto.IsReadOnly ? "Yes" : "No";
 
-    /// <summary>Gets which modules' settings name the volume.</summary>
+    /// <summary>
+    /// Gets which modules' settings name the volume.
+    /// </summary>
     public string UsedBy => Dto.UsedBy.Count == 0 ? "Nothing" : string.Join(", ", Dto.UsedBy);
 
-    /// <summary>Gets what serves the volume right now.</summary>
+    /// <summary>
+    /// Gets what serves the volume right now.
+    /// </summary>
     public string State => Dto.State;
 }

@@ -39,7 +39,9 @@ public partial class DriveWireSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _transactionTimeoutMilliseconds = 250;
 
-    /// <summary>The drives, one per line: <c>number = image file</c>, with <c>, read-only</c> at the end to refuse writes.</summary>
+    /// <summary>
+    /// The drives, one per line: <c>number = image file</c>, with <c>, read-only</c> at the end to refuse writes.
+    /// </summary>
     [ObservableProperty]
     private string _drives = string.Empty;
 
@@ -52,16 +54,24 @@ public partial class DriveWireSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
-    /// <summary>Creates the page and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the page and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public DriveWireSettingsViewModel(ManagementConnection connection)
     {
         _connection = connection;
         _ = LoadSettingsAsync();
     }
 
-    /// <summary>Reads the settings from the server.</summary>
-    /// <returns>A task that completes when the fields are filled.</returns>
+    /// <summary>
+    /// Reads the settings from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the fields are filled.
+    /// </returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -82,8 +92,12 @@ public partial class DriveWireSettingsViewModel : ViewModelBase
         SettingsMessage = string.Empty;
     }
 
-    /// <summary>Saves the settings; the server checks them and writes drivewire-config.json.</summary>
-    /// <returns>A task that completes when the server has answered.</returns>
+    /// <summary>
+    /// Saves the settings; the server checks them and writes drivewire-config.json.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {
@@ -144,9 +158,15 @@ public partial class DriveWireSettingsViewModel : ViewModelBase
         PrintDirectory = s.PrintDirectory ?? string.Empty;
     }
 
-    /// <summary>Writes the drive list as the box shows it, one drive per line.</summary>
-    /// <param name="drives">The drives.</param>
-    /// <returns>The text.</returns>
+    /// <summary>
+    /// Writes the drive list as the box shows it, one drive per line.
+    /// </summary>
+    /// <param name="drives">
+    /// The drives.
+    /// </param>
+    /// <returns>
+    /// The text.
+    /// </returns>
     public static string FormatDrives(List<DriveWireDriveSettingDto> drives)
     {
         StringBuilder text = new StringBuilder();
@@ -167,11 +187,21 @@ public partial class DriveWireSettingsViewModel : ViewModelBase
         return text.ToString();
     }
 
-    /// <summary>Reads the drive box: <c>number = file</c> per line, <c>, read-only</c> optional; blank lines skipped.</summary>
-    /// <param name="text">The box.</param>
-    /// <param name="drives">Receives the drives.</param>
-    /// <returns>Null when every line was understood, else what is wrong and on which line.</returns>
-    /// <remarks>Range and duplicate checks are the server's; this only reads the shape of each line.</remarks>
+    /// <summary>
+    /// Reads the drive box: <c>number = file</c> per line, <c>, read-only</c> optional; blank lines skipped.
+    /// </summary>
+    /// <param name="text">
+    /// The box.
+    /// </param>
+    /// <param name="drives">
+    /// Receives the drives.
+    /// </param>
+    /// <returns>
+    /// Null when every line was understood, else what is wrong and on which line.
+    /// </returns>
+    /// <remarks>
+    /// Range and duplicate checks are the server's; this only reads the shape of each line.
+    /// </remarks>
     public static string? ParseDrives(string text, List<DriveWireDriveSettingDto> drives)
     {
         string[] lines = (text ?? string.Empty).Split('\n');

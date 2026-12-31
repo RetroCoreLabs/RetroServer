@@ -25,10 +25,14 @@ public partial class UsersViewModel : ViewModelBase
     public ObservableCollection<UserInfo> Users { get; } = new();
     public ObservableCollection<GroupInfo> Groups { get; } = new();
 
-    /// <summary>The groups as tick boxes on the create form.</summary>
+    /// <summary>
+    /// The groups as tick boxes on the create form.
+    /// </summary>
     public ObservableCollection<GroupChoice> NewUserGroups { get; } = new();
 
-    /// <summary>The groups as tick boxes on the edit form, ticked for the selected user's groups.</summary>
+    /// <summary>
+    /// The groups as tick boxes on the edit form, ticked for the selected user's groups.
+    /// </summary>
     public ObservableCollection<GroupChoice> EditUserGroups { get; } = new();
 
     [ObservableProperty]
@@ -183,8 +187,12 @@ public partial class UsersViewModel : ViewModelBase
 
     public bool HasSelectedUser => SelectedUser != null;
 
-    /// <summary>Creates the view model and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the view model and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public UsersViewModel(ManagementConnection connection)
     {
         _connection = connection;
@@ -804,9 +812,15 @@ public partial class UsersViewModel : ViewModelBase
         });
     }
 
-    /// <summary>Surfaces a message to the user through the connection's status channel.</summary>
-    /// <param name="level">Severity, for the caller's benefit.</param>
-    /// <param name="message">Text to show.</param>
+    /// <summary>
+    /// Surfaces a message to the user through the connection's status channel.
+    /// </summary>
+    /// <param name="level">
+    /// Severity, for the caller's benefit.
+    /// </param>
+    /// <param name="message">
+    /// Text to show.
+    /// </param>
     /// <remarks>
     /// Both previous implementations were dead ends: one published into the log of the server
     /// hosted in this process, and the REST one wrote to a console a windowed application does
@@ -822,12 +836,24 @@ public partial class UsersViewModel : ViewModelBase
     }
 
 
-    /// <summary>Turns a user DTO into the row shape the grid binds to.</summary>
-    /// <param name="userId">User identifier.</param>
-    /// <param name="username">User name.</param>
-    /// <param name="groups">Names of the groups the user belongs to.</param>
-    /// <param name="user">The DTO.</param>
-    /// <returns>The row.</returns>
+    /// <summary>
+    /// Turns a user DTO into the row shape the grid binds to.
+    /// </summary>
+    /// <param name="userId">
+    /// User identifier.
+    /// </param>
+    /// <param name="username">
+    /// User name.
+    /// </param>
+    /// <param name="groups">
+    /// Names of the groups the user belongs to.
+    /// </param>
+    /// <param name="user">
+    /// The DTO.
+    /// </param>
+    /// <returns>
+    /// The row.
+    /// </returns>
     private static UserInfo MapUser(string userId, string username, string[] groups, UserDto user) =>
         new()
         {
@@ -863,9 +889,15 @@ public partial class UsersViewModel : ViewModelBase
             LastFailedLoginAt = user.LastFailedLoginAt,
         };
 
-    /// <summary>Ticks exactly the groups whose ids are given.</summary>
-    /// <param name="choices">The tick boxes.</param>
-    /// <param name="ids">The ids to tick.</param>
+    /// <summary>
+    /// Ticks exactly the groups whose ids are given.
+    /// </summary>
+    /// <param name="choices">
+    /// The tick boxes.
+    /// </param>
+    /// <param name="ids">
+    /// The ids to tick.
+    /// </param>
     public static void TickGroups(System.Collections.Generic.IList<GroupChoice> choices, string[] ids)
     {
         for (int i = 0; i < choices.Count; i++)

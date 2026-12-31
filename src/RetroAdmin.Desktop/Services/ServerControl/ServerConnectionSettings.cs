@@ -12,7 +12,9 @@ using System.Text.Json.Serialization;
 
 namespace RetroAdmin.Desktop.Services.ServerControl;
 
-/// <summary>How the UI reaches, and optionally controls, a RetroFS server.</summary>
+/// <summary>
+/// How the UI reaches, and optionally controls, a RetroFS server.
+/// </summary>
 public enum ServerConnectionMode
 {
     /// <summary>
@@ -26,10 +28,14 @@ public enum ServerConnectionMode
     /// </remarks>
     LocalSubprocess = 0,
 
-    /// <summary>A RetroServer installed as a Windows service, started and stopped through the SCM.</summary>
+    /// <summary>
+    /// A RetroServer installed as a Windows service, started and stopped through the SCM.
+    /// </summary>
     LocalService = 1,
 
-    /// <summary>A server on another machine. Reachable, but its lifetime is not ours to control.</summary>
+    /// <summary>
+    /// A server on another machine. Reachable, but its lifetime is not ours to control.
+    /// </summary>
     Remote = 2
 }
 
@@ -38,10 +44,14 @@ public enum ServerConnectionMode
 /// </summary>
 public sealed class ServerConnectionSettings
 {
-    /// <summary>Default management API address, matching the addresses RetroServer binds.</summary>
+    /// <summary>
+    /// Default management API address, matching the addresses RetroServer binds.
+    /// </summary>
     public const string DefaultAddress = "https://localhost:5001";
 
-    /// <summary>Service name used by <c>RetroServer.exe --install</c>.</summary>
+    /// <summary>
+    /// Service name used by <c>RetroServer.exe --install</c>.
+    /// </summary>
     /// <remarks>
     /// Must equal <c>WindowsServiceInstaller.ServiceName</c> in RetroServer.Service. With
     /// any other name RetroAdmin's start and stop in Windows-service mode go to a service that
@@ -49,14 +59,20 @@ public sealed class ServerConnectionSettings
     /// </remarks>
     public const string DefaultServiceName = "RetroServer";
 
-    /// <summary>How the UI reaches the server.</summary>
+    /// <summary>
+    /// How the UI reaches the server.
+    /// </summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public ServerConnectionMode Mode { get; set; } = ServerConnectionMode.LocalSubprocess;
 
-    /// <summary>Root address of the management API.</summary>
+    /// <summary>
+    /// Root address of the management API.
+    /// </summary>
     public string Address { get; set; } = DefaultAddress;
 
-    /// <summary>Windows service name, used only in <see cref="ServerConnectionMode.LocalService"/>.</summary>
+    /// <summary>
+    /// Windows service name, used only in <see cref="ServerConnectionMode.LocalService"/>.
+    /// </summary>
     public string ServiceName { get; set; } = DefaultServiceName;
 
     /// <summary>
@@ -70,7 +86,9 @@ public sealed class ServerConnectionSettings
     /// </remarks>
     public bool AllowUntrustedCertificate { get; set; }
 
-    /// <summary>True when this mode can start and stop the server.</summary>
+    /// <summary>
+    /// True when this mode can start and stop the server.
+    /// </summary>
     /// <remarks>
     /// A remote server's lifetime belongs to the machine it runs on. The UI must disable its
     /// start and stop buttons rather than offer them and fail.
@@ -82,18 +100,28 @@ public sealed class ServerConnectionSettings
 
     private static ServerConnectionSettings? _instance;
 
-    /// <summary>The process-wide settings, loaded from disk on first access.</summary>
+    /// <summary>
+    /// The process-wide settings, loaded from disk on first access.
+    /// </summary>
     public static ServerConnectionSettings Instance => _instance ??= Load();
 
-    /// <summary>Full path of the settings file.</summary>
-    /// <returns>Path to server-connection.json.</returns>
+    /// <summary>
+    /// Full path of the settings file.
+    /// </summary>
+    /// <returns>
+    /// Path to server-connection.json.
+    /// </returns>
     public static string GetSettingsPath()
     {
         return SettingsFolder.PathOf("server-connection.json");
     }
 
-    /// <summary>Reads the settings, falling back to defaults if anything is wrong with the file.</summary>
-    /// <returns>The loaded settings, or defaults.</returns>
+    /// <summary>
+    /// Reads the settings, falling back to defaults if anything is wrong with the file.
+    /// </summary>
+    /// <returns>
+    /// The loaded settings, or defaults.
+    /// </returns>
     private static ServerConnectionSettings Load()
     {
         try
@@ -117,7 +145,9 @@ public sealed class ServerConnectionSettings
         return new ServerConnectionSettings();
     }
 
-    /// <summary>Writes the settings to disk.</summary>
+    /// <summary>
+    /// Writes the settings to disk.
+    /// </summary>
     public void Save()
     {
         try

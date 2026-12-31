@@ -24,21 +24,31 @@ namespace RetroServer.Service;
 /// </remarks>
 public static class WindowsServiceInstaller
 {
-    /// <summary>Name the service is registered under.</summary>
+    /// <summary>
+    /// Name the service is registered under.
+    /// </summary>
     public const string ServiceName = "RetroServer";
 
-    /// <summary>Name shown in the Services console.</summary>
+    /// <summary>
+    /// Name shown in the Services console.
+    /// </summary>
     private const string DisplayName = "RetroServer";
 
-    /// <summary>Description shown in the Services console.</summary>
+    /// <summary>
+    /// Description shown in the Services console.
+    /// </summary>
     private const string Description =
         "Serves retro computers over TNFS and Econet, and hosts the RetroFS management API.";
 
     /// <summary>
     /// Runs an install or uninstall command.
     /// </summary>
-    /// <param name="command">Either "install" or "uninstall".</param>
-    /// <returns>Process exit code: 0 on success.</returns>
+    /// <param name="command">
+    /// Either "install" or "uninstall".
+    /// </param>
+    /// <returns>
+    /// Process exit code: 0 on success.
+    /// </returns>
     public static int Run(string command)
     {
         if (!OperatingSystem.IsWindows())
@@ -64,8 +74,12 @@ public static class WindowsServiceInstaller
     /// <summary>
     /// Registers the service and sets it to start automatically.
     /// </summary>
-    /// <param name="exePath">Full path to this executable.</param>
-    /// <returns>Process exit code.</returns>
+    /// <param name="exePath">
+    /// Full path to this executable.
+    /// </param>
+    /// <returns>
+    /// Process exit code.
+    /// </returns>
     private static int Install(string exePath)
     {
         // sc.exe is picky: the space after binPath= is required, and the path itself has to be
@@ -93,7 +107,9 @@ public static class WindowsServiceInstaller
     /// <summary>
     /// Stops the service if it is running, then removes the registration.
     /// </summary>
-    /// <returns>Process exit code.</returns>
+    /// <returns>
+    /// Process exit code.
+    /// </returns>
     private static int Uninstall()
     {
         // Stopping first is best effort: a service that is already stopped makes sc return a
@@ -119,8 +135,12 @@ public static class WindowsServiceInstaller
     /// <summary>
     /// Runs sc.exe with the given arguments and returns its exit code.
     /// </summary>
-    /// <param name="arguments">Arguments passed to sc.exe.</param>
-    /// <returns>sc.exe's exit code, or 1 if it could not be started.</returns>
+    /// <param name="arguments">
+    /// Arguments passed to sc.exe.
+    /// </param>
+    /// <returns>
+    /// sc.exe's exit code, or 1 if it could not be started.
+    /// </returns>
     private static int RunSc(string arguments)
     {
         ProcessStartInfo startInfo = new ProcessStartInfo

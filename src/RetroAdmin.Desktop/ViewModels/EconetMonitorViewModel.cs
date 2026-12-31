@@ -36,7 +36,9 @@ public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _logOffMessage = string.Empty;
 
-    /// <summary>Client-side sample history behind the chart series. See TnfsMonitorViewModel.</summary>
+    /// <summary>
+    /// Client-side sample history behind the chart series. See TnfsMonitorViewModel.
+    /// </summary>
     private readonly EconetStatisticsService _history = new();
 
     private readonly Timer _updateTimer;
@@ -72,8 +74,12 @@ public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
     public ObservableCollection<EconetCommandRow> RecentCommands { get; } = new();
     public ObservableCollection<EconetTransferRow> RecentTransfers { get; } = new();
 
-    /// <summary>Creates the view model and starts polling.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the view model and starts polling.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public EconetMonitorViewModel(ManagementConnection connection)
     {
         _connection = connection;
@@ -124,8 +130,12 @@ public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
             TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2));
     }
 
-    /// <summary>Reads the server's Econet address from its settings.</summary>
-    /// <returns>A task that completes once the address is known.</returns>
+    /// <summary>
+    /// Reads the server's Econet address from its settings.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once the address is known.
+    /// </returns>
     private async Task LoadServerInfoAsync()
     {
         // Was: deserialise econet-config.json off the local disk, which is only this machine's
@@ -154,8 +164,12 @@ public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Polls the server for counters, sessions and recent activity.</summary>
-    /// <returns>A task that completes when the poll has been applied.</returns>
+    /// <summary>
+    /// Polls the server for counters, sessions and recent activity.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the poll has been applied.
+    /// </returns>
     private async Task UpdateStatisticsAsync()
     {
         if (!_connection.IsAuthenticated) return;
@@ -207,8 +221,12 @@ public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
         });
     }
 
-    /// <summary>Fills the command and transfer grids from a polled activity response.</summary>
-    /// <param name="activity">Activity as returned by the server.</param>
+    /// <summary>
+    /// Fills the command and transfer grids from a polled activity response.
+    /// </summary>
+    /// <param name="activity">
+    /// Activity as returned by the server.
+    /// </param>
     private void UpdateActivityLog(EconetActivityResponse activity)
     {
         List<EconetCommandEntryDto> commands = activity.Commands;

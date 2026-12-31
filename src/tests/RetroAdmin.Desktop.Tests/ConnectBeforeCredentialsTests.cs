@@ -21,9 +21,15 @@ namespace RetroAdmin.Desktop.Tests;
 [TestFixture]
 public class ConnectBeforeCredentialsTests
 {
-    /// <summary>Settings pointing at a port with nothing on it.</summary>
-    /// <param name="mode">Connection mode to use.</param>
-    /// <returns>The settings.</returns>
+    /// <summary>
+    /// Settings pointing at a port with nothing on it.
+    /// </summary>
+    /// <param name="mode">
+    /// Connection mode to use.
+    /// </param>
+    /// <returns>
+    /// The settings.
+    /// </returns>
     private static ServerConnectionSettings NoServerAt(ServerConnectionMode mode) =>
         new ServerConnectionSettings
         {

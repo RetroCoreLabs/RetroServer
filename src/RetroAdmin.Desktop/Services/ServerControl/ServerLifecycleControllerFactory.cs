@@ -18,9 +18,15 @@ namespace RetroAdmin.Desktop.Services.ServerControl;
 /// </remarks>
 public static class ServerLifecycleControllerFactory
 {
-    /// <summary>Builds the controller for the given settings.</summary>
-    /// <param name="settings">Connection settings.</param>
-    /// <returns>A controller for that mode.</returns>
+    /// <summary>
+    /// Builds the controller for the given settings.
+    /// </summary>
+    /// <param name="settings">
+    /// Connection settings.
+    /// </param>
+    /// <returns>
+    /// A controller for that mode.
+    /// </returns>
     public static IServerLifecycleController Create(ServerConnectionSettings settings)
     {
         if (settings == null) throw new ArgumentNullException(nameof(settings));

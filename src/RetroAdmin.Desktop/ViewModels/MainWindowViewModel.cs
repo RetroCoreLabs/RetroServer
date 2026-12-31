@@ -21,7 +21,9 @@ using RetroAdmin.Desktop.Services.Ui;
 using RetroFrame.Avalonia.Themes;
 namespace RetroAdmin.Desktop.ViewModels;
 
-/// <summary>Shell view model: connection, navigation and the start/stop button.</summary>
+/// <summary>
+/// Shell view model: connection, navigation and the start/stop button.
+/// </summary>
 /// <remarks>
 /// It used to construct a RetroServerHost and start the protocol servers inside this process.
 /// Now it owns a ManagementConnection and asks a server, which may be a child process, a Windows
@@ -140,7 +142,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     // Uptime as the server last said it, empty when not known.
     private string _uptime = string.Empty;
 
-    /// <summary>True while the server is believed to be running.</summary>
+    /// <summary>
+    /// True while the server is believed to be running.
+    /// </summary>
     private bool _isRunning;
 
     /// <summary>
@@ -188,7 +192,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    /// <summary>Description of what is being managed, for the status bar.</summary>
+    /// <summary>
+    /// Description of what is being managed, for the status bar.
+    /// </summary>
     public string ConnectionDescription => _connection.Lifecycle.Description;
 
     /// <summary>
@@ -201,8 +207,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// </summary>
     public string BuildText => RetroServer.Service.BuildIdentity.Describe("RetroAdmin");
 
-    /// <summary>Creates the shell.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the shell.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public MainWindowViewModel(ManagementConnection connection)
     {
         _connection = connection;
@@ -441,16 +451,26 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         return $"The theme is {id}.";
     }
 
-    /// <summary>Applies a status push from the server.</summary>
-    /// <param name="status">Run state and uptime.</param>
+    /// <summary>
+    /// Applies a status push from the server.
+    /// </summary>
+    /// <param name="status">
+    /// Run state and uptime.
+    /// </param>
     private void OnServerStatusUpdate(ServerStatusUpdate status)
     {
         Dispatcher.UIThread.Post(() => ApplyRunState(status.IsRunning, status.Uptime));
     }
 
-    /// <summary>Repaints the status pill and the button.</summary>
-    /// <param name="running">Whether the server is running.</param>
-    /// <param name="uptime">Uptime text, when known.</param>
+    /// <summary>
+    /// Repaints the status pill and the button.
+    /// </summary>
+    /// <param name="running">
+    /// Whether the server is running.
+    /// </param>
+    /// <param name="uptime">
+    /// Uptime text, when known.
+    /// </param>
     private void ApplyRunState(bool running, string uptime = "")
     {
         _isRunning = running;
@@ -470,8 +490,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    /// <summary>Starts or stops the server, depending on its current state.</summary>
-    /// <returns>A task that completes once the attempt has been made.</returns>
+    /// <summary>
+    /// Starts or stops the server, depending on its current state.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once the attempt has been made.
+    /// </returns>
     [RelayCommand]
     private async Task ToggleServer()
     {

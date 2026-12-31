@@ -9,10 +9,14 @@ using Avalonia.Controls;
 
 namespace RetroAdmin.Desktop.Views;
 
-/// <summary>Sign-in window shown before the shell.</summary>
+/// <summary>
+/// Sign-in window shown before the shell.
+/// </summary>
 public partial class LoginWindow : Window
 {
-    /// <summary>Creates the window.</summary>
+    /// <summary>
+    /// Creates the window.
+    /// </summary>
     public LoginWindow()
     {
         InitializeComponent();

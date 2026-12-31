@@ -15,7 +15,9 @@ using RetroAdmin.Desktop.Services.ServerControl;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
-/// <summary>Lists what the server is serving.</summary>
+/// <summary>
+/// Lists what the server is serving.
+/// </summary>
 /// <remarks>
 /// This used to resolve IFileSystemBackend out of the in-process host's service provider, read
 /// tnfs-config.json off the local disk to find the root, and enumerate that directory directly.
@@ -26,7 +28,9 @@ public partial class VolumesViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
-    /// <summary>Volumes reported by the server.</summary>
+    /// <summary>
+    /// Volumes reported by the server.
+    /// </summary>
     public ObservableCollection<VolumeInfo> Volumes { get; } = new();
 
     [ObservableProperty]
@@ -35,16 +39,24 @@ public partial class VolumesViewModel : ViewModelBase
     [ObservableProperty]
     private string _status = string.Empty;
 
-    /// <summary>Creates the view model and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the view model and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public VolumesViewModel(ManagementConnection connection)
     {
         _connection = connection;
         _ = LoadVolumesAsync();
     }
 
-    /// <summary>Reloads the volume list from the server.</summary>
-    /// <returns>A task that completes when the list has been refreshed.</returns>
+    /// <summary>
+    /// Reloads the volume list from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the list has been refreshed.
+    /// </returns>
     [RelayCommand]
     private async Task LoadVolumesAsync()
     {
@@ -85,23 +97,37 @@ public partial class VolumesViewModel : ViewModelBase
         Status = $"{Volumes.Count} volume(s).";
     }
 
-    /// <summary>Sets the root path shown in the header.</summary>
-    /// <param name="rootPath">Root directory reported by the server's TNFS settings.</param>
+    /// <summary>
+    /// Sets the root path shown in the header.
+    /// </summary>
+    /// <param name="rootPath">
+    /// Root directory reported by the server's TNFS settings.
+    /// </param>
     public void SetRootPath(string rootPath) => TnfsRootPath = rootPath;
 }
 
-/// <summary>One row in the volumes list.</summary>
+/// <summary>
+/// One row in the volumes list.
+/// </summary>
 public class VolumeInfo
 {
-    /// <summary>File or directory name.</summary>
+    /// <summary>
+    /// File or directory name.
+    /// </summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Full path on the server.</summary>
+    /// <summary>
+    /// Full path on the server.
+    /// </summary>
     public string Path { get; set; } = string.Empty;
 
-    /// <summary>Human-readable type, as classified by the server.</summary>
+    /// <summary>
+    /// Human-readable type, as classified by the server.
+    /// </summary>
     public string Type { get; set; } = string.Empty;
 
-    /// <summary>Whether the volume is currently mounted.</summary>
+    /// <summary>
+    /// Whether the volume is currently mounted.
+    /// </summary>
     public bool IsMounted { get; set; }
 }

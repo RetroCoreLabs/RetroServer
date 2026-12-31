@@ -28,13 +28,19 @@ namespace RetroAdmin.Desktop.Services.ServerControl;
 [SupportedOSPlatform("windows")]
 public sealed class WindowsServiceLifecycleController : IServerLifecycleController
 {
-    /// <summary>How long to wait for the service to reach the requested state.</summary>
+    /// <summary>
+    /// How long to wait for the service to reach the requested state.
+    /// </summary>
     private static readonly TimeSpan StateChangeTimeout = TimeSpan.FromSeconds(30);
 
     private readonly string _serviceName;
 
-    /// <summary>Creates the controller.</summary>
-    /// <param name="serviceName">Name the service was registered under.</param>
+    /// <summary>
+    /// Creates the controller.
+    /// </summary>
+    /// <param name="serviceName">
+    /// Name the service was registered under.
+    /// </param>
     public WindowsServiceLifecycleController(string serviceName) => _serviceName = serviceName;
 
     /// <inheritdoc/>
@@ -51,9 +57,15 @@ public sealed class WindowsServiceLifecycleController : IServerLifecycleControll
     public Task<ServerControlResult> StopAsync(CancellationToken ct = default) =>
         Task.Run(() => Control(start: false), ct);
 
-    /// <summary>Starts or stops the service and waits for it to settle.</summary>
-    /// <param name="start">True to start, false to stop.</param>
-    /// <returns>What happened.</returns>
+    /// <summary>
+    /// Starts or stops the service and waits for it to settle.
+    /// </summary>
+    /// <param name="start">
+    /// True to start, false to stop.
+    /// </param>
+    /// <returns>
+    /// What happened.
+    /// </returns>
     private ServerControlResult Control(bool start)
     {
         try

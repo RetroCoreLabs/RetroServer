@@ -13,57 +13,95 @@ using RetroIO.Management.Contracts;
 
 namespace RetroAdmin.Desktop.Services.ServerControl;
 
-/// <summary>What a credential-free probe of the configured address found.</summary>
+/// <summary>
+/// What a credential-free probe of the configured address found.
+/// </summary>
 public enum Reachability
 {
-    /// <summary>Nothing answered. No server is running there.</summary>
+    /// <summary>
+    /// Nothing answered. No server is running there.
+    /// </summary>
     NoServer = 0,
 
-    /// <summary>A RetroFS server answered and wants credentials.</summary>
+    /// <summary>
+    /// A RetroFS server answered and wants credentials.
+    /// </summary>
     NeedsCredentials = 1,
 
-    /// <summary>A RetroFS server answered and already accepts the current token.</summary>
+    /// <summary>
+    /// A RetroFS server answered and already accepts the current token.
+    /// </summary>
     Ready = 2,
 
-    /// <summary>Something answered that is not a RetroFS server.</summary>
+    /// <summary>
+    /// Something answered that is not a RetroFS server.
+    /// </summary>
     NotRetroFs = 3,
 
-    /// <summary>A server answered but its TLS certificate was refused.</summary>
+    /// <summary>
+    /// A server answered but its TLS certificate was refused.
+    /// </summary>
     CertificateRejected = 4
 }
 
-/// <summary>Result of a reachability probe.</summary>
-/// <param name="State">What was found.</param>
-/// <param name="Message">Text safe to show the user.</param>
+/// <summary>
+/// Result of a reachability probe.
+/// </summary>
+/// <param name="State">
+/// What was found.
+/// </param>
+/// <param name="Message">
+/// Text safe to show the user.
+/// </param>
 public readonly record struct ReachabilityResult(Reachability State, string Message)
 {
-    /// <summary>True when a RetroFS server answered, whatever it wants next.</summary>
+    /// <summary>
+    /// True when a RetroFS server answered, whatever it wants next.
+    /// </summary>
     public bool ServerPresent =>
         State is Reachability.NeedsCredentials or Reachability.Ready;
 }
 
-/// <summary>Why a connection attempt did not succeed.</summary>
+/// <summary>
+/// Why a connection attempt did not succeed.
+/// </summary>
 public enum ConnectionOutcome
 {
-    /// <summary>Logged in and, where applicable, subscribed to live updates.</summary>
+    /// <summary>
+    /// Logged in and, where applicable, subscribed to live updates.
+    /// </summary>
     Connected = 0,
 
-    /// <summary>The server could not be reached at all.</summary>
+    /// <summary>
+    /// The server could not be reached at all.
+    /// </summary>
     Unreachable = 1,
 
-    /// <summary>The server answered, but rejected the credentials.</summary>
+    /// <summary>
+    /// The server answered, but rejected the credentials.
+    /// </summary>
     InvalidCredentials = 2,
 
-    /// <summary>Credentials accepted, but the account may not manage the server.</summary>
+    /// <summary>
+    /// Credentials accepted, but the account may not manage the server.
+    /// </summary>
     NotAnAdministrator = 3
 }
 
-/// <summary>Result of a connection attempt.</summary>
-/// <param name="Outcome">What happened.</param>
-/// <param name="Message">Text safe to show the user.</param>
+/// <summary>
+/// Result of a connection attempt.
+/// </summary>
+/// <param name="Outcome">
+/// What happened.
+/// </param>
+/// <param name="Message">
+/// Text safe to show the user.
+/// </param>
 public readonly record struct ConnectionResult(ConnectionOutcome Outcome, string Message)
 {
-    /// <summary>True when the UI may start issuing management calls.</summary>
+    /// <summary>
+    /// True when the UI may start issuing management calls.
+    /// </summary>
     public bool Connected => Outcome == ConnectionOutcome.Connected;
 }
 
@@ -89,36 +127,56 @@ public sealed class ManagementConnection : IAsyncDisposable
 
     private readonly bool _savesSettings;
 
-    /// <summary>REST client for the management API.</summary>
+    /// <summary>
+    /// REST client for the management API.
+    /// </summary>
     public ManagementApiClient Api { get; private set; }
 
-    /// <summary>Live push channel. Only connected after a successful login.</summary>
+    /// <summary>
+    /// Live push channel. Only connected after a successful login.
+    /// </summary>
     public ManagementHubClient Hub { get; private set; }
 
-    /// <summary>Starts and stops the server, when the mode allows it.</summary>
+    /// <summary>
+    /// Starts and stops the server, when the mode allows it.
+    /// </summary>
     public IServerLifecycleController Lifecycle { get; private set; }
 
-    /// <summary>Settings this connection was built from.</summary>
+    /// <summary>
+    /// Settings this connection was built from.
+    /// </summary>
     public ServerConnectionSettings Settings => _settings;
 
-    /// <summary>True once credentials have been accepted.</summary>
+    /// <summary>
+    /// True once credentials have been accepted.
+    /// </summary>
     public bool IsAuthenticated => Api.IsAuthenticated;
 
-    /// <summary>True while live updates are flowing.</summary>
+    /// <summary>
+    /// True while live updates are flowing.
+    /// </summary>
     public bool IsLive => Hub.IsConnected;
 
-    /// <summary>Name of the logged-in user, empty when not logged in.</summary>
+    /// <summary>
+    /// Name of the logged-in user, empty when not logged in.
+    /// </summary>
     public string Username { get; private set; } = string.Empty;
 
-    /// <summary>Raised with a human-readable line whenever the connection state changes.</summary>
+    /// <summary>
+    /// Raised with a human-readable line whenever the connection state changes.
+    /// </summary>
     /// <remarks>
     /// The host decides where these go. The classes underneath used to write them to the console,
     /// which is invisible in a WinExe.
     /// </remarks>
     public event Action<string>? StatusChanged;
 
-    /// <summary>Surfaces a message through <see cref="StatusChanged"/>.</summary>
-    /// <param name="message">Text to show.</param>
+    /// <summary>
+    /// Surfaces a message through <see cref="StatusChanged"/>.
+    /// </summary>
+    /// <param name="message">
+    /// Text to show.
+    /// </param>
     /// <remarks>
     /// Lets a view model report to the same place the connection does, instead of inventing its
     /// own sink. UsersViewModel used to write these to a console that a WinExe does not have.
@@ -150,8 +208,12 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// </param>
     public void RaiseError(string message) => ErrorRaised?.Invoke(message);
 
-    /// <summary>Builds a connection from settings, without contacting anything yet.</summary>
-    /// <param name="settings">Connection settings, or null for the persisted ones.</param>
+    /// <summary>
+    /// Builds a connection from settings, without contacting anything yet.
+    /// </summary>
+    /// <param name="settings">
+    /// Connection settings, or null for the persisted ones.
+    /// </param>
     public ManagementConnection(ServerConnectionSettings? settings = null)
     {
         _settings = settings ?? ServerConnectionSettings.Instance;
@@ -196,8 +258,12 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// <summary>
     /// Points the connection at another server address and, for the program's own settings, saves it for the next start.
     /// </summary>
-    /// <param name="address">The new address, for example https://localhost:5001.</param>
-    /// <returns>Null when the address was taken, else why it was refused, in words for the user.</returns>
+    /// <param name="address">
+    /// The new address, for example https://localhost:5001.
+    /// </param>
+    /// <returns>
+    /// Null when the address was taken, else why it was refused, in words for the user.
+    /// </returns>
     /// <remarks>
     /// The client is built again for the new address. Built once in the constructor, it would go on
     /// using the address read at start, and editing the box in the sign-in window would do nothing. Any token and live connection belong to the old server and are dropped.
@@ -234,7 +300,9 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// <summary>
     /// Asks the server which build it is (GET /version, no login needed).
     /// </summary>
-    /// <returns>The server's own one-line description, or null when it did not say.</returns>
+    /// <returns>
+    /// The server's own one-line description, or null when it did not say.
+    /// </returns>
     /// <remarks>
     /// Null also for an old RetroServer, which has no /version. The caller shows
     /// "unknown" then, never a guess.
@@ -270,8 +338,12 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// <summary>
     /// Checks whether a server is actually there, without sending any credentials.
     /// </summary>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>What was found, with a message safe to show the user.</returns>
+    /// <param name="ct">
+    /// Cancellation token.
+    /// </param>
+    /// <returns>
+    /// What was found, with a message safe to show the user.
+    /// </returns>
     /// <remarks>
     /// Step one of connecting. Nothing should ask the user for a name and password until this has
     /// said a server answered: prompting first and failing afterwards reports a credential
@@ -314,11 +386,21 @@ public sealed class ManagementConnection : IAsyncDisposable
         }
     }
 
-    /// <summary>Logs in and, on success, subscribes to live updates.</summary>
-    /// <param name="username">RetroIDP user name.</param>
-    /// <param name="password">Password.</param>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>What happened, with a message safe to show the user.</returns>
+    /// <summary>
+    /// Logs in and, on success, subscribes to live updates.
+    /// </summary>
+    /// <param name="username">
+    /// RetroIDP user name.
+    /// </param>
+    /// <param name="password">
+    /// Password.
+    /// </param>
+    /// <param name="ct">
+    /// Cancellation token.
+    /// </param>
+    /// <returns>
+    /// What happened, with a message safe to show the user.
+    /// </returns>
     public async Task<ConnectionResult> ConnectAsync(string username, string password,
                                                      CancellationToken ct = default)
     {
@@ -362,8 +444,12 @@ public sealed class ManagementConnection : IAsyncDisposable
         return new ConnectionResult(ConnectionOutcome.Connected, $"Connected to {_settings.Address}.");
     }
 
-    /// <summary>Drops the token and the live connection.</summary>
-    /// <returns>A task that completes once disconnected.</returns>
+    /// <summary>
+    /// Drops the token and the live connection.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once disconnected.
+    /// </returns>
     public async Task DisconnectAsync()
     {
         await Hub.DisconnectAsync().ConfigureAwait(false);
@@ -372,8 +458,12 @@ public sealed class ManagementConnection : IAsyncDisposable
         StatusChanged?.Invoke("Signed out.");
     }
 
-    /// <summary>Closes the connection and, in subprocess mode, the server it started.</summary>
-    /// <returns>A task that completes once everything is released.</returns>
+    /// <summary>
+    /// Closes the connection and, in subprocess mode, the server it started.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once everything is released.
+    /// </returns>
     public async ValueTask DisposeAsync()
     {
         await Hub.DisposeAsync().ConfigureAwait(false);

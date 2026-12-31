@@ -19,18 +19,18 @@ namespace RetroAdmin.Desktop.Services;
 /// </summary>
 /// <remarks>
 /// Shapes:
-/// <list type="bullet">
-/// <item><description>Econet reply format per machine: <c>1.100 = Classic1983</c></description></item>
-/// <item><description>Econet disc: <c>0 | Games | native:/discs/games | read-only, folder=0Games</c>; the storage is
-/// <c>native:</c> or <c>tnfs:</c> followed by its address, or <c>mount:</c> followed by a volume id</description></item>
-/// <item><description>Mounted volume: <c>work | tnfs | tnfs://host/work | read-only, fs=NDFS, user=bob, password=x</c>;
-/// <c>password=(kept)</c> keeps the stored one, no password item removes it</description></item>
-/// <item><description>Log level: <c>Microsoft = Warning</c></description></item>
-/// </list>
+///  - Econet reply format per machine: <c>1.100 = Classic1983</c>.
+///  - Econet disc: <c>0 | Games | native:/discs/games | read-only, folder=0Games</c>; the storage is
+///    <c>native:</c> or <c>tnfs:</c> followed by its address, or <c>mount:</c> followed by a volume id.
+///  - Mounted volume: <c>work | tnfs | tnfs://host/work | read-only, fs=NDFS, user=bob, password=x</c>;
+///    <c>password=(kept)</c> keeps the stored one, no password item removes it.
+///  - Log level: <c>Microsoft = Warning</c>.
 /// </remarks>
 public static class SettingsLines
 {
-    /// <summary>What a stored password is shown as; left in place, the password is kept.</summary>
+    /// <summary>
+    /// What a stored password is shown as; left in place, the password is kept.
+    /// </summary>
     public const string KeptPassword = "(kept)";
 
     private static string[] Lines(string text)
@@ -45,9 +45,15 @@ public static class SettingsLines
 
     // ---------------- Econet reply format per machine ----------------
 
-    /// <summary>Writes the per-machine reply formats, one per line.</summary>
-    /// <param name="overrides">The machines.</param>
-    /// <returns>The box text.</returns>
+    /// <summary>
+    /// Writes the per-machine reply formats, one per line.
+    /// </summary>
+    /// <param name="overrides">
+    /// The machines.
+    /// </param>
+    /// <returns>
+    /// The box text.
+    /// </returns>
     public static string FormatOverrides(List<EconetWireProfileOverrideDto> overrides)
     {
         List<string> lines = new List<string>();
@@ -60,10 +66,18 @@ public static class SettingsLines
         return Join(lines);
     }
 
-    /// <summary>Reads the per-machine reply format box.</summary>
-    /// <param name="text">The box.</param>
-    /// <param name="overrides">Receives the machines.</param>
-    /// <returns>Null when good, else what is wrong.</returns>
+    /// <summary>
+    /// Reads the per-machine reply format box.
+    /// </summary>
+    /// <param name="text">
+    /// The box.
+    /// </param>
+    /// <param name="overrides">
+    /// Receives the machines.
+    /// </param>
+    /// <returns>
+    /// Null when good, else what is wrong.
+    /// </returns>
     public static string? ParseOverrides(string text, List<EconetWireProfileOverrideDto> overrides)
     {
         string[] lines = Lines(text);
@@ -93,9 +107,15 @@ public static class SettingsLines
 
     // ---------------- Econet discs ----------------
 
-    /// <summary>Writes the disc list, one disc per line.</summary>
-    /// <param name="discs">The discs.</param>
-    /// <returns>The box text.</returns>
+    /// <summary>
+    /// Writes the disc list, one disc per line.
+    /// </summary>
+    /// <param name="discs">
+    /// The discs.
+    /// </param>
+    /// <returns>
+    /// The box text.
+    /// </returns>
     public static string FormatDiscs(List<EconetDiscDto> discs)
     {
         List<string> lines = new List<string>();
@@ -126,10 +146,18 @@ public static class SettingsLines
         return Join(lines);
     }
 
-    /// <summary>Reads the disc box.</summary>
-    /// <param name="text">The box.</param>
-    /// <param name="discs">Receives the discs.</param>
-    /// <returns>Null when good, else what is wrong.</returns>
+    /// <summary>
+    /// Reads the disc box.
+    /// </summary>
+    /// <param name="text">
+    /// The box.
+    /// </param>
+    /// <param name="discs">
+    /// Receives the discs.
+    /// </param>
+    /// <returns>
+    /// Null when good, else what is wrong.
+    /// </returns>
     public static string? ParseDiscs(string text, List<EconetDiscDto> discs)
     {
         string[] lines = Lines(text);
@@ -202,9 +230,15 @@ public static class SettingsLines
 
     // ---------------- Mounted volumes ----------------
 
-    /// <summary>Writes the mounted volumes, one per line. A stored password shows as <see cref="KeptPassword"/>.</summary>
-    /// <param name="mounts">The volumes.</param>
-    /// <returns>The box text.</returns>
+    /// <summary>
+    /// Writes the mounted volumes, one per line. A stored password shows as <see cref="KeptPassword"/>.
+    /// </summary>
+    /// <param name="mounts">
+    /// The volumes.
+    /// </param>
+    /// <returns>
+    /// The box text.
+    /// </returns>
     public static string FormatMounts(List<MountDto> mounts)
     {
         List<string> lines = new List<string>();
@@ -244,11 +278,21 @@ public static class SettingsLines
         return Join(lines);
     }
 
-    /// <summary>Reads the mounted volumes box.</summary>
-    /// <param name="text">The box.</param>
-    /// <param name="mounts">Receives the volumes, with <see cref="MountDto.NewPassword"/> set for the server's rule.</param>
-    /// <returns>Null when good, else what is wrong.</returns>
-    /// <remarks>A password may not contain a comma or a '|', because those separate the line.</remarks>
+    /// <summary>
+    /// Reads the mounted volumes box.
+    /// </summary>
+    /// <param name="text">
+    /// The box.
+    /// </param>
+    /// <param name="mounts">
+    /// Receives the volumes, with <see cref="MountDto.NewPassword"/> set for the server's rule.
+    /// </param>
+    /// <returns>
+    /// Null when good, else what is wrong.
+    /// </returns>
+    /// <remarks>
+    /// A password may not contain a comma or a '|', because those separate the line.
+    /// </remarks>
     public static string? ParseMounts(string text, List<MountDto> mounts)
     {
         string[] lines = Lines(text);
@@ -318,9 +362,15 @@ public static class SettingsLines
 
     // ---------------- Log levels ----------------
 
-    /// <summary>Writes the log levels, one category per line.</summary>
-    /// <param name="levels">Category and level.</param>
-    /// <returns>The box text.</returns>
+    /// <summary>
+    /// Writes the log levels, one category per line.
+    /// </summary>
+    /// <param name="levels">
+    /// Category and level.
+    /// </param>
+    /// <returns>
+    /// The box text.
+    /// </returns>
     public static string FormatLogLevels(Dictionary<string, string> levels)
     {
         StringBuilder text = new StringBuilder();
@@ -337,10 +387,18 @@ public static class SettingsLines
         return text.ToString();
     }
 
-    /// <summary>Reads the log level box. The levels themselves are checked by the server.</summary>
-    /// <param name="text">The box.</param>
-    /// <param name="levels">Receives category and level.</param>
-    /// <returns>Null when good, else what is wrong.</returns>
+    /// <summary>
+    /// Reads the log level box. The levels themselves are checked by the server.
+    /// </summary>
+    /// <param name="text">
+    /// The box.
+    /// </param>
+    /// <param name="levels">
+    /// Receives category and level.
+    /// </param>
+    /// <returns>
+    /// Null when good, else what is wrong.
+    /// </returns>
     public static string? ParseLogLevels(string text, Dictionary<string, string> levels)
     {
         string[] lines = Lines(text);

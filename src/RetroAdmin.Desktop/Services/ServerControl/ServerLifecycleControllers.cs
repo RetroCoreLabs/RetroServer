@@ -21,8 +21,12 @@ public sealed class RemoteServerLifecycleController : IServerLifecycleController
 {
     private readonly string _address;
 
-    /// <summary>Creates the controller.</summary>
-    /// <param name="address">Management API address.</param>
+    /// <summary>
+    /// Creates the controller.
+    /// </summary>
+    /// <param name="address">
+    /// Management API address.
+    /// </param>
     public RemoteServerLifecycleController(string address) => _address = address;
 
     /// <inheritdoc/>
@@ -52,13 +56,17 @@ public sealed class RemoteServerLifecycleController : IServerLifecycleController
 /// </remarks>
 public sealed class SubprocessServerLifecycleController : IServerLifecycleController, IDisposable
 {
-    /// <summary>Executable started, expected beside the UI.</summary>
+    /// <summary>
+    /// Executable started, expected beside the UI.
+    /// </summary>
     private const string ServerExecutable = "RetroServer.exe";
 
     private readonly string _exePath;
     private Process? _process;
 
-    /// <summary>Creates the controller, resolving the server executable beside the UI.</summary>
+    /// <summary>
+    /// Creates the controller, resolving the server executable beside the UI.
+    /// </summary>
     /// <param name="exePath">
     /// Explicit path to RetroServer.exe, or null to look in the UI's own directory.
     /// </param>
@@ -73,7 +81,9 @@ public sealed class SubprocessServerLifecycleController : IServerLifecycleContro
     /// <inheritdoc/>
     public string Description => $"Local server ({ServerExecutable})";
 
-    /// <summary>True while the child process exists and has not exited.</summary>
+    /// <summary>
+    /// True while the child process exists and has not exited.
+    /// </summary>
     public bool IsRunning => _process is { HasExited: false };
 
     /// <inheritdoc/>
@@ -144,7 +154,9 @@ public sealed class SubprocessServerLifecycleController : IServerLifecycleContro
         }
     }
 
-    /// <summary>Kills the child process so closing the UI does not strand a server.</summary>
+    /// <summary>
+    /// Kills the child process so closing the UI does not strand a server.
+    /// </summary>
     public void Dispose()
     {
         if (!IsRunning) return;

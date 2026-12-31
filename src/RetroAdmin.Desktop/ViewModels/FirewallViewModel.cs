@@ -16,7 +16,9 @@ using RetroAdmin.Desktop.Services.ServerControl;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
-/// <summary>Views and edits the server's firewall rules.</summary>
+/// <summary>
+/// Views and edits the server's firewall rules.
+/// </summary>
 /// <remarks>
 /// Previously reached into the live FirewallEngine and FirewallRuleManager belonging to the
 /// server hosted in this process. Now goes through the firewall endpoints, so it works against a
@@ -27,10 +29,14 @@ public partial class FirewallViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
-    /// <summary>Rules currently configured on the server.</summary>
+    /// <summary>
+    /// Rules currently configured on the server.
+    /// </summary>
     public ObservableCollection<FirewallRuleInfo> Rules { get; } = new();
 
-    /// <summary>The two values a rule's action and the default policy can take.</summary>
+    /// <summary>
+    /// The two values a rule's action and the default policy can take.
+    /// </summary>
     public IReadOnlyList<string> Choices { get; } = new[] { "Allow", "Deny" };
 
     // ---- the firewall's settings (firewall-config.json), loaded from and saved to the server ----
@@ -47,15 +53,21 @@ public partial class FirewallViewModel : ViewModelBase
     [ObservableProperty]
     private bool _allowPrivateNetworks = true;
 
-    /// <summary>Addresses always let in, one per line.</summary>
+    /// <summary>
+    /// Addresses always let in, one per line.
+    /// </summary>
     [ObservableProperty]
     private string _allowedAddresses = string.Empty;
 
-    /// <summary>Addresses always refused, one per line.</summary>
+    /// <summary>
+    /// Addresses always refused, one per line.
+    /// </summary>
     [ObservableProperty]
     private string _blockedAddresses = string.Empty;
 
-    /// <summary>Networks (CIDR) always let in, one per line.</summary>
+    /// <summary>
+    /// Networks (CIDR) always let in, one per line.
+    /// </summary>
     [ObservableProperty]
     private string _allowedNetworks = string.Empty;
 
@@ -84,16 +96,24 @@ public partial class FirewallViewModel : ViewModelBase
         new PageSection("settings", "Settings", RetroFrame.Avalonia.Controls.LineIcons.Gear),
         new PageSection("rules", "Rules", RetroFrame.Avalonia.Controls.LineIcons.Shield));
 
-    /// <summary>Creates the view model and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the view model and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public FirewallViewModel(ManagementConnection connection)
     {
         _connection = connection;
         _ = LoadRulesAsync();
     }
 
-    /// <summary>Reloads the rule list from the server.</summary>
-    /// <returns>A task that completes when the list has been refreshed.</returns>
+    /// <summary>
+    /// Reloads the rule list from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the list has been refreshed.
+    /// </returns>
     [RelayCommand]
     private async Task LoadRulesAsync()
     {
@@ -145,8 +165,12 @@ public partial class FirewallViewModel : ViewModelBase
         Status = $"{Rules.Count} rule(s).";
     }
 
-    /// <summary>Creates a rule from the entry fields.</summary>
-    /// <returns>A task that completes when the rule has been created and the list refreshed.</returns>
+    /// <summary>
+    /// Creates a rule from the entry fields.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the rule has been created and the list refreshed.
+    /// </returns>
     [RelayCommand]
     private async Task AddRuleAsync()
     {
@@ -179,8 +203,12 @@ public partial class FirewallViewModel : ViewModelBase
         await LoadRulesAsync();
     }
 
-    /// <summary>Saves the firewall's settings (not the rules) to the server, which writes firewall-config.json.</summary>
-    /// <returns>A task that completes when the settings have been saved and read back.</returns>
+    /// <summary>
+    /// Saves the firewall's settings (not the rules) to the server, which writes firewall-config.json.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the settings have been saved and read back.
+    /// </returns>
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {
@@ -213,9 +241,15 @@ public partial class FirewallViewModel : ViewModelBase
         Status = "Firewall settings saved. They are in force now and kept for the next start.";
     }
 
-    /// <summary>Splits a box of one-entry-per-line text into a list, skipping blank lines.</summary>
-    /// <param name="text">The text.</param>
-    /// <returns>The entries, trimmed.</returns>
+    /// <summary>
+    /// Splits a box of one-entry-per-line text into a list, skipping blank lines.
+    /// </summary>
+    /// <param name="text">
+    /// The text.
+    /// </param>
+    /// <returns>
+    /// The entries, trimmed.
+    /// </returns>
     public static List<string> Lines(string text)
     {
         List<string> entries = new List<string>();
@@ -267,27 +301,43 @@ public partial class FirewallViewModel : ViewModelBase
     }
 }
 
-/// <summary>One row in the firewall rule list.</summary>
+/// <summary>
+/// One row in the firewall rule list.
+/// </summary>
 public class FirewallRuleInfo : ConfirmableRow
 {
-    /// <summary>Rule identifier.</summary>
+    /// <summary>
+    /// Rule identifier.
+    /// </summary>
     public string RuleId { get; set; } = string.Empty;
 
-    /// <summary>Rule name.</summary>
+    /// <summary>
+    /// Rule name.
+    /// </summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Address or pattern the rule matches.</summary>
+    /// <summary>
+    /// Address or pattern the rule matches.
+    /// </summary>
     public string IpPattern { get; set; } = string.Empty;
 
-    /// <summary>Allow or Deny.</summary>
+    /// <summary>
+    /// Allow or Deny.
+    /// </summary>
     public string Action { get; set; } = string.Empty;
 
-    /// <summary>Free-text description.</summary>
+    /// <summary>
+    /// Free-text description.
+    /// </summary>
     public string Description { get; set; } = string.Empty;
 
-    /// <summary>Order the rules are tried in; lower first.</summary>
+    /// <summary>
+    /// Order the rules are tried in; lower first.
+    /// </summary>
     public int Priority { get; set; }
 
-    /// <summary>Whether the rule is in use.</summary>
+    /// <summary>
+    /// Whether the rule is in use.
+    /// </summary>
     public bool Enabled { get; set; }
 }

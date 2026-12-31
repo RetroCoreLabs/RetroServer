@@ -16,7 +16,9 @@ using RetroAdmin.Desktop.Views;
 
 namespace RetroAdmin.Desktop;
 
-/// <summary>Application entry point and composition.</summary>
+/// <summary>
+/// Application entry point and composition.
+/// </summary>
 /// <remarks>
 /// There is one mode now. The USE_REST_API conditional that used to pick between an in-process
 /// server and the REST API is gone, along with the in-process branch: RetroAdmin is a
@@ -24,7 +26,9 @@ namespace RetroAdmin.Desktop;
 /// </remarks>
 public partial class App : Application
 {
-    /// <summary>The connection every view model is built against.</summary>
+    /// <summary>
+    /// The connection every view model is built against.
+    /// </summary>
     public static ManagementConnection? Connection { get; private set; }
 
     /// <summary>

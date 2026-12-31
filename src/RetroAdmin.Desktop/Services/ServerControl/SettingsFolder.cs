@@ -23,28 +23,50 @@ namespace RetroAdmin.Desktop.Services.ServerControl;
 /// </remarks>
 public static class SettingsFolder
 {
-    /// <summary>The folder name under %APPDATA% when the program was called RetroServe.</summary>
+    /// <summary>
+    /// The folder name under %APPDATA% when the program was called RetroServe.
+    /// </summary>
     public const string OldName = "RetroServe";
 
-    /// <summary>The app's name: its home folder and its hidden local folder.</summary>
+    /// <summary>
+    /// The app's name: its home folder and its hidden local folder.
+    /// </summary>
     public const string Name = "RetroAdmin";
 
-    /// <summary>Gets or sets the app's folders; set once at start, a test gives its own.</summary>
+    /// <summary>
+    /// Gets or sets the app's folders; set once at start, a test gives its own.
+    /// </summary>
     public static AppFolders Folders { get; set; } = AppFolders.For(Name);
 
-    /// <summary>The full path of one settings file, copied over from an old folder if only that has it.</summary>
-    /// <param name="fileName">The file name, for example ui-settings.json.</param>
-    /// <returns>The path in the home folder's Settings folder, or the old one when the file did not fit.</returns>
+    /// <summary>
+    /// The full path of one settings file, copied over from an old folder if only that has it.
+    /// </summary>
+    /// <param name="fileName">
+    /// The file name, for example ui-settings.json.
+    /// </param>
+    /// <returns>
+    /// The path in the home folder's Settings folder, or the old one when the file did not fit.
+    /// </returns>
     public static string PathOf(string fileName)
     {
         return PathOf(Folders, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), fileName);
     }
 
-    /// <summary>The same, with given folders (for the tests).</summary>
-    /// <param name="folders">The app's folders; their old folder is %APPDATA%\RetroAdmin.</param>
-    /// <param name="appData">The folder that holds the old RetroServe folder.</param>
-    /// <param name="fileName">The file name.</param>
-    /// <returns>The path to read and write.</returns>
+    /// <summary>
+    /// The same, with given folders (for the tests).
+    /// </summary>
+    /// <param name="folders">
+    /// The app's folders; their old folder is %APPDATA%\RetroAdmin.
+    /// </param>
+    /// <param name="appData">
+    /// The folder that holds the old RetroServe folder.
+    /// </param>
+    /// <param name="fileName">
+    /// The file name.
+    /// </param>
+    /// <returns>
+    /// The path to read and write.
+    /// </returns>
     public static string PathOf(AppFolders folders, string appData, string fileName)
     {
         string file = Path.Combine(folders.Settings, fileName);

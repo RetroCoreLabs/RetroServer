@@ -44,8 +44,12 @@ public partial class MountFormViewModel : ViewModelBase
     [ObservableProperty]
     private bool _removePassword;
 
-    /// <summary>Creates the form, empty for a new volume or filled in from one.</summary>
-    /// <param name="from">The volume to change; null for a new one.</param>
+    /// <summary>
+    /// Creates the form, empty for a new volume or filled in from one.
+    /// </summary>
+    /// <param name="from">
+    /// The volume to change; null for a new one.
+    /// </param>
     public MountFormViewModel(MountDto? from)
     {
         Kinds = new List<KindChoice>
@@ -86,23 +90,37 @@ public partial class MountFormViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Gets the kinds of storage to choose from.</summary>
+    /// <summary>
+    /// Gets the kinds of storage to choose from.
+    /// </summary>
     public List<KindChoice> Kinds { get; }
 
-    /// <summary>Gets a value indicating whether the server holds a password for this volume.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the server holds a password for this volume.
+    /// </summary>
     public bool PasswordSet { get; }
 
-    /// <summary>Gets a value indicating whether this is a new volume.</summary>
+    /// <summary>
+    /// Gets a value indicating whether this is a new volume.
+    /// </summary>
     public bool IsNew => _previousId == null;
 
-    /// <summary>Gets the help under the password box.</summary>
+    /// <summary>
+    /// Gets the help under the password box.
+    /// </summary>
     public string PasswordHelp => PasswordSet
         ? "A password is stored. Leave the box empty to keep it, type a new one to replace it, or tick the box below to remove it."
         : "Leave the box empty for no password.";
 
-    /// <summary>Gives a storage kind in words.</summary>
-    /// <param name="kind">The kind as the server names it.</param>
-    /// <returns>The words.</returns>
+    /// <summary>
+    /// Gives a storage kind in words.
+    /// </summary>
+    /// <param name="kind">
+    /// The kind as the server names it.
+    /// </param>
+    /// <returns>
+    /// The words.
+    /// </returns>
     public static string KindWords(string kind)
     {
         return (kind ?? string.Empty).ToLowerInvariant() switch
@@ -114,8 +132,12 @@ public partial class MountFormViewModel : ViewModelBase
         };
     }
 
-    /// <summary>Checks what was typed before it is sent.</summary>
-    /// <returns>Null when good, else what is missing.</returns>
+    /// <summary>
+    /// Checks what was typed before it is sent.
+    /// </summary>
+    /// <returns>
+    /// Null when good, else what is missing.
+    /// </returns>
     public string? Check()
     {
         if (string.IsNullOrWhiteSpace(VolumeId))
@@ -136,8 +158,12 @@ public partial class MountFormViewModel : ViewModelBase
         return null;
     }
 
-    /// <summary>Gives the volume as the server takes it.</summary>
-    /// <returns>The volume, with the password rule: null keeps the stored one, empty removes it.</returns>
+    /// <summary>
+    /// Gives the volume as the server takes it.
+    /// </summary>
+    /// <returns>
+    /// The volume, with the password rule: null keeps the stored one, empty removes it.
+    /// </returns>
     public MountDto ToDto()
     {
         string id = VolumeId.Trim();
@@ -172,8 +198,12 @@ public partial class MountFormViewModel : ViewModelBase
 /// <summary>
 /// One kind of storage in the form's list.
 /// </summary>
-/// <param name="Value">The kind as the server names it.</param>
-/// <param name="Words">The kind in words.</param>
+/// <param name="Value">
+/// The kind as the server names it.
+/// </param>
+/// <param name="Words">
+/// The kind in words.
+/// </param>
 public sealed record KindChoice(string Value, string Words)
 {
     /// <inheritdoc/>

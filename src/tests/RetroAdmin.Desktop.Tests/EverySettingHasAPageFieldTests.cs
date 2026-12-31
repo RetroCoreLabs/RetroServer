@@ -63,8 +63,12 @@ public class EverySettingHasAPageFieldTests
     /// <summary>
     /// Every public property of the API type is read or written in the page's source.
     /// </summary>
-    /// <param name="api">The type the API sends.</param>
-    /// <param name="page">The page source, relative to the RetroAdmin.Desktop folder.</param>
+    /// <param name="api">
+    /// The type the API sends.
+    /// </param>
+    /// <param name="page">
+    /// The page source, relative to the RetroAdmin.Desktop folder.
+    /// </param>
     [TestCaseSource(nameof(Pages))]
     public void EveryField_IsUsedByItsPage(Type api, string page)
     {
@@ -86,7 +90,9 @@ public class EverySettingHasAPageFieldTests
     /// <summary>
     /// The RetroAdmin.Desktop source folder, found by walking up from where the tests run.
     /// </summary>
-    /// <returns>The folder.</returns>
+    /// <returns>
+    /// The folder.
+    /// </returns>
     private static string FindDesktopFolder()
     {
         DirectoryInfo? dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);

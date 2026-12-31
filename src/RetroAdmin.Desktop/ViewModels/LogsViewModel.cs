@@ -31,8 +31,12 @@ public partial class LogsViewModel : ViewModelBase
     [ObservableProperty]
     private string _selectedLogLevel = "All";
 
-    /// <summary>Creates the view model and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the view model and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public LogsViewModel(ManagementConnection connection)
     {
         _connection = connection;

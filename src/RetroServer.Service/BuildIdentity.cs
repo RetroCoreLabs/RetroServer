@@ -200,9 +200,15 @@ internal static class BuildIdentity
         return Describe("RetroServer");
     }
 
-    /// <summary>The same line with another program's name, for RetroAdmin, which compiles this file in too.</summary>
-    /// <param name="product">The program's name, for example "RetroAdmin".</param>
-    /// <returns>One line: name, version, commit, branch, uncommitted changes and build date.</returns>
+    /// <summary>
+    /// The same line with another program's name, for RetroAdmin, which compiles this file in too.
+    /// </summary>
+    /// <param name="product">
+    /// The program's name, for example "RetroAdmin".
+    /// </param>
+    /// <returns>
+    /// One line: name, version, commit, branch, uncommitted changes and build date.
+    /// </returns>
     public static string Describe(string product)
     {
         var dirty = IsDirty ? " (uncommitted changes)" : string.Empty;

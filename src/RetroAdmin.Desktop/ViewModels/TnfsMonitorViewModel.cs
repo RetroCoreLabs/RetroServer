@@ -29,7 +29,9 @@ public partial class TnfsMonitorViewModel : ViewModelBase, IDisposable
 {
     private readonly ManagementConnection _connection;
 
-    /// <summary>Client-side sample history, the source of the chart series.</summary>
+    /// <summary>
+    /// Client-side sample history, the source of the chart series.
+    /// </summary>
     /// <remarks>
     /// A management client never sees individual TNFS events, so it polls the server's totals and
     /// records them here. The history has to live on the client because the API reports current
@@ -65,8 +67,12 @@ public partial class TnfsMonitorViewModel : ViewModelBase, IDisposable
     public ObservableCollection<ISeries> FilesSeries { get; set; }
     public ObservableCollection<SessionInfo> ActiveSessions { get; } = new();
 
-    /// <summary>Creates the view model and starts polling.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the view model and starts polling.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public TnfsMonitorViewModel(ManagementConnection connection)
     {
         _connection = connection;
@@ -130,8 +136,12 @@ public partial class TnfsMonitorViewModel : ViewModelBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Polls the server for counters and sessions.</summary>
-    /// <returns>A task that completes when the poll has been applied.</returns>
+    /// <summary>
+    /// Polls the server for counters and sessions.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the poll has been applied.
+    /// </returns>
     private async Task UpdateStatisticsAsync()
     {
         if (!_connection.IsAuthenticated) return;

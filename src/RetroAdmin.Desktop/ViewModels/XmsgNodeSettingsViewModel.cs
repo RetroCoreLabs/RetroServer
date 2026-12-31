@@ -22,22 +22,34 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
-    /// <summary>The kinds of storage the file server can serve from (the same list the server checks against).</summary>
+    /// <summary>
+    /// The kinds of storage the file server can serve from (the same list the server checks against).
+    /// </summary>
     public IReadOnlyList<string> FileServerProviders { get; } = new[] { "native", "tnfs" };
 
-    /// <summary>The two ways an HDLC line over TCP can be set up (the same list the server checks against).</summary>
+    /// <summary>
+    /// The two ways an HDLC line over TCP can be set up (the same list the server checks against).
+    /// </summary>
     public IReadOnlyList<string> HdlcTcpModes { get; } = new[] { "tcp_client", "tcp_server" };
 
-    /// <summary>The serial speeds the server accepts; always 8 data bits, no parity, 1 stop bit.</summary>
+    /// <summary>
+    /// The serial speeds the server accepts; always 8 data bits, no parity, 1 stop bit.
+    /// </summary>
     public IReadOnlyList<int> SerialSpeeds { get; } = new[] { 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600 };
 
-    /// <summary>Gets a value indicating whether a host is asked for: only when RetroServer connects out over TCP.</summary>
+    /// <summary>
+    /// Gets a value indicating whether a host is asked for: only when RetroServer connects out over TCP.
+    /// </summary>
     public bool ShowsHdlcHost => string.Equals(HdlcTcpMode, "tcp_client", System.StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Gets the server's explanation of how one ND machine on several links is handled.</summary>
+    /// <summary>
+    /// Gets the server's explanation of how one ND machine on several links is handled.
+    /// </summary>
     public string LinksHelp { get; } = DescribeLinks();
 
-    /// <summary>The levels a program log line can be kept from (the same list the server checks against).</summary>
+    /// <summary>
+    /// The levels a program log line can be kept from (the same list the server checks against).
+    /// </summary>
     public IReadOnlyList<string> LogLevels { get; } = new[] { "Trace", "Debug", "Information", "Warning", "Error", "Critical", "None" };
 
     [ObservableProperty]
@@ -155,15 +167,21 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _hdlcLoginUser = string.Empty;
 
-    /// <summary>Says whether a password for the dial-out login is stored. The password itself is never sent back.</summary>
+    /// <summary>
+    /// Says whether a password for the dial-out login is stored. The password itself is never sent back.
+    /// </summary>
     [ObservableProperty]
     private string _hdlcLoginPasswordState = string.Empty;
 
-    /// <summary>A new password for the dial-out login typed in; left empty, the stored one is kept.</summary>
+    /// <summary>
+    /// A new password for the dial-out login typed in; left empty, the stored one is kept.
+    /// </summary>
     [ObservableProperty]
     private string _newHdlcLoginPasswordText = string.Empty;
 
-    /// <summary>Ticked: the stored dial-out login password is removed on save.</summary>
+    /// <summary>
+    /// Ticked: the stored dial-out login password is removed on save.
+    /// </summary>
     [ObservableProperty]
     private bool _removeHdlcLoginPassword;
 
@@ -173,15 +191,21 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _tlsCertificatePath = string.Empty;
 
-    /// <summary>Says whether a password for the certificate file is stored. The password itself is never sent back.</summary>
+    /// <summary>
+    /// Says whether a password for the certificate file is stored. The password itself is never sent back.
+    /// </summary>
     [ObservableProperty]
     private string _tlsCertificatePasswordState = string.Empty;
 
-    /// <summary>A new password for the certificate file typed in; left empty, the stored one is kept.</summary>
+    /// <summary>
+    /// A new password for the certificate file typed in; left empty, the stored one is kept.
+    /// </summary>
     [ObservableProperty]
     private string _newTlsCertificatePasswordText = string.Empty;
 
-    /// <summary>Ticked: the stored certificate password is removed on save.</summary>
+    /// <summary>
+    /// Ticked: the stored certificate password is removed on save.
+    /// </summary>
     [ObservableProperty]
     private bool _removeTlsCertificatePassword;
 
@@ -230,11 +254,15 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _tokenState = string.Empty;
 
-    /// <summary>A new token typed in; left empty, the stored one is kept.</summary>
+    /// <summary>
+    /// A new token typed in; left empty, the stored one is kept.
+    /// </summary>
     [ObservableProperty]
     private string _newToken = string.Empty;
 
-    /// <summary>Ticked: the stored token is removed on save.</summary>
+    /// <summary>
+    /// Ticked: the stored token is removed on save.
+    /// </summary>
     [ObservableProperty]
     private bool _removeToken;
 
@@ -244,19 +272,27 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _motd = string.Empty;
 
-    /// <summary>Ticked: the node serves files as the COSMOS file server (*FA-SERVER).</summary>
+    /// <summary>
+    /// Ticked: the node serves files as the COSMOS file server (*FA-SERVER).
+    /// </summary>
     [ObservableProperty]
     private bool _fileServerEnabled;
 
-    /// <summary>The kind of storage: native (a folder on the server machine) or tnfs.</summary>
+    /// <summary>
+    /// The kind of storage: native (a folder on the server machine) or tnfs.
+    /// </summary>
     [ObservableProperty]
     private string _fileServerProvider = "native";
 
-    /// <summary>Where the files are: a folder, or tnfs://host:port/path.</summary>
+    /// <summary>
+    /// Where the files are: a folder, or tnfs://host:port/path.
+    /// </summary>
     [ObservableProperty]
     private string _fileServerUri = string.Empty;
 
-    /// <summary>A mounts.json volume to serve instead; filled in, the kind and place above are not sent.</summary>
+    /// <summary>
+    /// A mounts.json volume to serve instead; filled in, the kind and place above are not sent.
+    /// </summary>
     [ObservableProperty]
     private string _fileServerMountRef = string.Empty;
 
@@ -269,16 +305,24 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
-    /// <summary>Creates the page and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the page and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public XmsgNodeSettingsViewModel(ManagementConnection connection)
     {
         _connection = connection;
         _ = LoadSettingsAsync();
     }
 
-    /// <summary>Reads the settings from the server.</summary>
-    /// <returns>A task that completes when the fields are filled.</returns>
+    /// <summary>
+    /// Reads the settings from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the fields are filled.
+    /// </returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -299,8 +343,12 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
         SettingsMessage = string.Empty;
     }
 
-    /// <summary>Saves the settings; the server checks them and writes xmsgnode-config.json.</summary>
-    /// <returns>A task that completes when the server has answered.</returns>
+    /// <summary>
+    /// Saves the settings; the server checks them and writes xmsgnode-config.json.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {

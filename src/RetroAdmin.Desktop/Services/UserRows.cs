@@ -95,25 +95,39 @@ public class UserInfo : ConfirmableRow
     /// </summary>
     public System.Collections.Generic.List<string> TnfsAllowedAddresses { get; set; } = new System.Collections.Generic.List<string>();
 
-    /// <summary>Whether the user may dial in to the emulated ISP.</summary>
+    /// <summary>
+    /// Whether the user may dial in to the emulated ISP.
+    /// </summary>
     public bool AllowDialUp { get; set; }
 
-    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    /// <summary>
+    /// The user's own setting for a right: allow, refuse, or groups (the user's groups decide).
+    /// </summary>
     public string XmsgFileServer { get; set; } = "groups";
 
-    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    /// <summary>
+    /// The user's own setting for a right: allow, refuse, or groups (the user's groups decide).
+    /// </summary>
     public string XmsgConsole { get; set; } = "groups";
 
-    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    /// <summary>
+    /// The user's own setting for a right: allow, refuse, or groups (the user's groups decide).
+    /// </summary>
     public string XmsgSync { get; set; } = "groups";
 
-    /// <summary>The user's own setting for a right: allow, refuse, or groups (the user's groups decide).</summary>
+    /// <summary>
+    /// The user's own setting for a right: allow, refuse, or groups (the user's groups decide).
+    /// </summary>
     public string X25Call { get; set; } = "groups";
 
-    /// <summary>The user's own setting for joining the Ethernet hub: allow, refuse, or groups (the user's groups decide).</summary>
+    /// <summary>
+    /// The user's own setting for joining the Ethernet hub: allow, refuse, or groups (the user's groups decide).
+    /// </summary>
     public string EthernetHub { get; set; } = "groups";
 
-    /// <summary>The fixed dial-up address, or empty for one from the pool.</summary>
+    /// <summary>
+    /// The fixed dial-up address, or empty for one from the pool.
+    /// </summary>
     public string DialUpAddress { get; set; } = string.Empty;
 
     public DateTime? LastLoginAt { get; set; }
@@ -167,19 +181,29 @@ public class GroupInfo : ConfirmableRow
 
     public int MemberCount { get; set; }
 
-    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    /// <summary>
+    /// Whether the group grants its members this right (a group only grants, never refuses).
+    /// </summary>
     public bool GrantsXmsgFileServer { get; set; }
 
-    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    /// <summary>
+    /// Whether the group grants its members this right (a group only grants, never refuses).
+    /// </summary>
     public bool GrantsXmsgConsole { get; set; }
 
-    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    /// <summary>
+    /// Whether the group grants its members this right (a group only grants, never refuses).
+    /// </summary>
     public bool GrantsXmsgSync { get; set; }
 
-    /// <summary>Whether the group grants its members this right (a group only grants, never refuses).</summary>
+    /// <summary>
+    /// Whether the group grants its members this right (a group only grants, never refuses).
+    /// </summary>
     public bool GrantsX25Call { get; set; }
 
-    /// <summary>Whether the group lets its members join the Ethernet hub (a group only grants, never refuses).</summary>
+    /// <summary>
+    /// Whether the group lets its members join the Ethernet hub (a group only grants, never refuses).
+    /// </summary>
     public bool GrantsEthernetHub { get; set; }
 
 }
@@ -189,18 +213,28 @@ public class GroupInfo : ConfirmableRow
 /// </summary>
 public partial class GroupChoice : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
 {
-    /// <summary>The group's id, which is what the server is sent.</summary>
+    /// <summary>
+    /// The group's id, which is what the server is sent.
+    /// </summary>
     public string GroupId { get; init; } = string.Empty;
 
-    /// <summary>The group's name, which is what the form shows.</summary>
+    /// <summary>
+    /// The group's name, which is what the form shows.
+    /// </summary>
     public string GroupName { get; init; } = string.Empty;
 
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]
     private bool _isChecked;
 
-    /// <summary>The ids of the ticked groups.</summary>
-    /// <param name="choices">The tick boxes.</param>
-    /// <returns>The ids, in list order.</returns>
+    /// <summary>
+    /// The ids of the ticked groups.
+    /// </summary>
+    /// <param name="choices">
+    /// The tick boxes.
+    /// </param>
+    /// <returns>
+    /// The ids, in list order.
+    /// </returns>
     public static System.Collections.Generic.List<string> CheckedIds(System.Collections.Generic.IList<GroupChoice> choices)
     {
         System.Collections.Generic.List<string> ids = new System.Collections.Generic.List<string>();

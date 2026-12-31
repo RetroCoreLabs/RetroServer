@@ -36,7 +36,9 @@ namespace RetroAdmin.Desktop.Themes
 
         private static UiSettings? _instance;
 
-        /// <summary>The process-wide settings instance, loaded from disk on first access.</summary>
+        /// <summary>
+        /// The process-wide settings instance, loaded from disk on first access.
+        /// </summary>
         public static UiSettings Instance => _instance ??= Load();
 
         private static string GetSettingsPath()
@@ -64,7 +66,9 @@ namespace RetroAdmin.Desktop.Themes
             return new UiSettings();
         }
 
-        /// <summary>Writes the current settings to disk. Best effort; IO failures are ignored.</summary>
+        /// <summary>
+        /// Writes the current settings to disk. Best effort; IO failures are ignored.
+        /// </summary>
         public void Save()
         {
             try

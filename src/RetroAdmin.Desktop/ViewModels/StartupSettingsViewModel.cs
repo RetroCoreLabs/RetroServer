@@ -27,7 +27,9 @@ public partial class StartupSettingsViewModel : ViewModelBase
     private string _loadedManagementUrls = string.Empty;
     private bool _warned;
 
-    /// <summary>Where files are stored.</summary>
+    /// <summary>
+    /// Where files are stored.
+    /// </summary>
     public IReadOnlyList<string> Backends { get; } = new[] { "Local", "Azure" };
 
     [ObservableProperty]
@@ -36,7 +38,9 @@ public partial class StartupSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _dataFolder = string.Empty;
 
-    /// <summary>One log category per line: <c>Microsoft = Warning</c>.</summary>
+    /// <summary>
+    /// One log category per line: <c>Microsoft = Warning</c>.
+    /// </summary>
     [ObservableProperty]
     private string _logLevels = string.Empty;
 
@@ -70,8 +74,12 @@ public partial class StartupSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
-    /// <summary>Creates the page and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the page and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public StartupSettingsViewModel(ManagementConnection connection)
     {
         _connection = connection;
@@ -84,8 +92,12 @@ public partial class StartupSettingsViewModel : ViewModelBase
         _warned = false;
     }
 
-    /// <summary>Reads the settings from the server.</summary>
-    /// <returns>A task that completes when the fields are filled.</returns>
+    /// <summary>
+    /// Reads the settings from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the fields are filled.
+    /// </returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -106,9 +118,13 @@ public partial class StartupSettingsViewModel : ViewModelBase
         SettingsMessage = string.Empty;
     }
 
-    /// <summary>Saves the settings into appsettings.json. A changed management address is saved only on the second press,
-    /// after a warning.</summary>
-    /// <returns>A task that completes when the server has answered.</returns>
+    /// <summary>
+    /// Saves the settings into appsettings.json. A changed management address is saved only on the second press,
+    /// after a warning.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {

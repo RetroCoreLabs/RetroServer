@@ -16,7 +16,9 @@ using RetroAdmin.Desktop.Services.ServerControl;
 
 namespace RetroAdmin.Desktop.ViewModels;
 
-/// <summary>Reads and writes the server's TNFS and Econet settings.</summary>
+/// <summary>
+/// Reads and writes the server's TNFS and Econet settings.
+/// </summary>
 /// <remarks>
 /// This used to read and write tnfs-config.json and econet-config.json directly on the local
 /// disk, which only worked because the server was this process. Worse, it wrote the files behind
@@ -28,7 +30,9 @@ public partial class SettingsViewModel : ViewModelBase
 {
     private readonly ManagementConnection _connection;
 
-    /// <summary>The two Econet reply formats.</summary>
+    /// <summary>
+    /// The two Econet reply formats.
+    /// </summary>
     public IReadOnlyList<string> WireProfiles { get; } = new[] { "LaterFS", "Classic1983" };
 
     // The on/off switches in tnfs-config.json and econet-config.json.
@@ -39,7 +43,9 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _econetEnabled = true;
 
-    /// <summary>The server's version text the BBC sees; empty for none.</summary>
+    /// <summary>
+    /// The server's version text the BBC sees; empty for none.
+    /// </summary>
     [ObservableProperty]
     private string _econetVersionString = string.Empty;
 
@@ -49,18 +55,26 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _econetWireProfile = "LaterFS";
 
-    /// <summary>Machines with another reply format, one per line (see <see cref="SettingsLines"/>).</summary>
+    /// <summary>
+    /// Machines with another reply format, one per line (see <see cref="SettingsLines"/>).
+    /// </summary>
     [ObservableProperty]
     private string _econetWireOverrides = string.Empty;
 
-    /// <summary>The disc chosen in the disc grid.</summary>
+    /// <summary>
+    /// The disc chosen in the disc grid.
+    /// </summary>
     [ObservableProperty]
     private EconetDiscRow? _selectedEconetDisc;
 
-    /// <summary>Gets the discs from their own storage, one row each, with the server's state and problem.</summary>
+    /// <summary>
+    /// Gets the discs from their own storage, one row each, with the server's state and problem.
+    /// </summary>
     public ObservableCollection<EconetDiscRow> EconetDiscRows { get; } = new ObservableCollection<EconetDiscRow>();
 
-    /// <summary>Gets the disc names, to pick the default disc from.</summary>
+    /// <summary>
+    /// Gets the disc names, to pick the default disc from.
+    /// </summary>
     public ObservableCollection<string> EconetDiscNames { get; } = new ObservableCollection<string>();
 
     /// <summary>
@@ -84,13 +98,19 @@ public partial class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(EconetDefaultDiscChoice));
     }
 
-    /// <summary>Gets a value indicating whether there is a disc list (the default is then picked from it).</summary>
+    /// <summary>
+    /// Gets a value indicating whether there is a disc list (the default is then picked from it).
+    /// </summary>
     public bool HasEconetDiscs => EconetDiscRows.Count != 0;
 
-    /// <summary>Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.</summary>
+    /// <summary>
+    /// Gets or sets how the page opens a form; the view sets it to a blocking window. Unset, no form opens.
+    /// </summary>
     public ShowFormHandler? ShowForm { get; set; }
 
-    /// <summary>Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.</summary>
+    /// <summary>
+    /// Gets or sets how the page asks before a removal; the view sets it to a blocking window. Unset, nothing is removed.
+    /// </summary>
     public ConfirmRemoveHandler? ConfirmRemove { get; set; }
 
     [ObservableProperty]
@@ -122,19 +142,27 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _tnfsSessionTimeoutSeconds = 600;
 
-    /// <summary>Address ranges allowed to use TNFS, one per line; empty = every address.</summary>
+    /// <summary>
+    /// Address ranges allowed to use TNFS, one per line; empty = every address.
+    /// </summary>
     [ObservableProperty]
     private string _tnfsAllowedAddresses = string.Empty;
 
-    /// <summary>Addresses TNFS listens on over UDP, one per line (0.0.0.0 = every address, 127.0.0.1 = this computer only).</summary>
+    /// <summary>
+    /// Addresses TNFS listens on over UDP, one per line (0.0.0.0 = every address, 127.0.0.1 = this computer only).
+    /// </summary>
     [ObservableProperty]
     private string _tnfsUdpBindAddresses = "0.0.0.0";
 
-    /// <summary>Addresses TNFS listens on over TCP, one per line (0.0.0.0 = every address, 127.0.0.1 = this computer only).</summary>
+    /// <summary>
+    /// Addresses TNFS listens on over TCP, one per line (0.0.0.0 = every address, 127.0.0.1 = this computer only).
+    /// </summary>
     [ObservableProperty]
     private string _tnfsTcpBindAddresses = "0.0.0.0";
 
-    /// <summary>Whether a machine may mount without a user name; such mounts are read-only.</summary>
+    /// <summary>
+    /// Whether a machine may mount without a user name; such mounts are read-only.
+    /// </summary>
     [ObservableProperty]
     private bool _tnfsAllowAnonymous = true;
 
@@ -144,7 +172,9 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _econetDiscName = "RetroSrv";
 
-    /// <summary>Whether a BBC may manage the Econet file server remotely (Econet function 60h). Off by default.</summary>
+    /// <summary>
+    /// Whether a BBC may manage the Econet file server remotely (Econet function 60h). Off by default.
+    /// </summary>
     [ObservableProperty]
     private bool _econetRemoteManagement;
 
@@ -183,13 +213,23 @@ public partial class SettingsViewModel : ViewModelBase
     /// </summary>
     public string Heading => ShowTnfs ? "TNFS Settings" : "Econet Settings";
 
-    /// <summary>True when this connection mode can restart the server.</summary>
-    /// <remarks>Bound by the view so the restart button disables against a remote server.</remarks>
+    /// <summary>
+    /// True when this connection mode can restart the server.
+    /// </summary>
+    /// <remarks>
+    /// Bound by the view so the restart button disables against a remote server.
+    /// </remarks>
     public bool CanRestartServer => _connection.Lifecycle.SupportsLifecycleControl;
 
-    /// <summary>Creates the view model and loads the current settings.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
-    /// <param name="section">Which module this page edits: TNFS or Econet. Each has its own tab.</param>
+    /// <summary>
+    /// Creates the view model and loads the current settings.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
+    /// <param name="section">
+    /// Which module this page edits: TNFS or Econet. Each has its own tab.
+    /// </param>
     public SettingsViewModel(ManagementConnection connection, SettingsSection section)
     {
         _connection = connection;
@@ -197,8 +237,12 @@ public partial class SettingsViewModel : ViewModelBase
         _ = LoadSettingsAsync();
     }
 
-    /// <summary>Reads both settings groups from the server.</summary>
-    /// <returns>A task that completes once both have been read.</returns>
+    /// <summary>
+    /// Reads both settings groups from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once both have been read.
+    /// </returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -256,8 +300,12 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Writes both settings groups back to the server.</summary>
-    /// <returns>A task that completes once both have been written.</returns>
+    /// <summary>
+    /// Writes both settings groups back to the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once both have been written.
+    /// </returns>
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {
@@ -342,8 +390,12 @@ public partial class SettingsViewModel : ViewModelBase
             : "Settings saved. They apply when the server is next restarted.";
     }
 
-    /// <summary>Opens the form for a new disc.</summary>
-    /// <returns>A task that completes when the form is closed.</returns>
+    /// <summary>
+    /// Opens the form for a new disc.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the form is closed.
+    /// </returns>
     [RelayCommand]
     private async Task AddEconetDiscAsync()
     {
@@ -366,9 +418,15 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Opens the form for a disc, filled in.</summary>
-    /// <param name="row">The disc; null means the one chosen in the grid.</param>
-    /// <returns>A task that completes when the form is closed.</returns>
+    /// <summary>
+    /// Opens the form for a disc, filled in.
+    /// </summary>
+    /// <param name="row">
+    /// The disc; null means the one chosen in the grid.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the form is closed.
+    /// </returns>
     [RelayCommand]
     private async Task EditEconetDiscAsync(EconetDiscRow? row)
     {
@@ -386,9 +444,15 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Asks, then removes a disc.</summary>
-    /// <param name="row">The disc; null means the one chosen in the grid.</param>
-    /// <returns>A task that completes when the server has answered, or the question was answered with Keep.</returns>
+    /// <summary>
+    /// Asks, then removes a disc.
+    /// </summary>
+    /// <param name="row">
+    /// The disc; null means the one chosen in the grid.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the server has answered, or the question was answered with Keep.
+    /// </returns>
     [RelayCommand]
     private async Task RemoveEconetDiscAsync(EconetDiscRow? row)
     {
@@ -531,8 +595,12 @@ public partial class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasEconetDiscs));
     }
 
-    /// <summary>Stops and starts the server so new settings take effect.</summary>
-    /// <returns>A task that completes once the restart has been attempted.</returns>
+    /// <summary>
+    /// Stops and starts the server so new settings take effect.
+    /// </summary>
+    /// <returns>
+    /// A task that completes once the restart has been attempted.
+    /// </returns>
     [RelayCommand]
     private async Task RestartServer()
     {

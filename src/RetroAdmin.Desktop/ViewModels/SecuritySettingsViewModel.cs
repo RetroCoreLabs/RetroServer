@@ -60,16 +60,24 @@ public partial class SecuritySettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _settingsMessage = string.Empty;
 
-    /// <summary>Creates the page and starts the first load.</summary>
-    /// <param name="connection">Connection to the server being managed.</param>
+    /// <summary>
+    /// Creates the page and starts the first load.
+    /// </summary>
+    /// <param name="connection">
+    /// Connection to the server being managed.
+    /// </param>
     public SecuritySettingsViewModel(ManagementConnection connection)
     {
         _connection = connection;
         _ = LoadSettingsAsync();
     }
 
-    /// <summary>Reads the settings from the server.</summary>
-    /// <returns>A task that completes when the fields are filled.</returns>
+    /// <summary>
+    /// Reads the settings from the server.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the fields are filled.
+    /// </returns>
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -90,8 +98,12 @@ public partial class SecuritySettingsViewModel : ViewModelBase
         SettingsMessage = string.Empty;
     }
 
-    /// <summary>Saves the settings; the server checks them and writes security-config.json.</summary>
-    /// <returns>A task that completes when the server has answered.</returns>
+    /// <summary>
+    /// Saves the settings; the server checks them and writes security-config.json.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the server has answered.
+    /// </returns>
     [RelayCommand]
     private async Task SaveSettingsAsync()
     {
@@ -136,10 +148,18 @@ public partial class SecuritySettingsViewModel : ViewModelBase
         SettingsMessage = "Saved. Restart RetroServer to use them.";
     }
 
-    /// <summary>Reads a limit box: empty is no limit (null), otherwise a whole number.</summary>
-    /// <param name="text">The box.</param>
-    /// <param name="limit">Receives the limit.</param>
-    /// <returns>False when the box holds something that is not a whole number.</returns>
+    /// <summary>
+    /// Reads a limit box: empty is no limit (null), otherwise a whole number.
+    /// </summary>
+    /// <param name="text">
+    /// The box.
+    /// </param>
+    /// <param name="limit">
+    /// Receives the limit.
+    /// </param>
+    /// <returns>
+    /// False when the box holds something that is not a whole number.
+    /// </returns>
     public static bool TryLimit(string text, out int? limit)
     {
         limit = null;

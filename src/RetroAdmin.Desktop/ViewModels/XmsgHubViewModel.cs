@@ -69,15 +69,21 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _uplinkLoginUser = string.Empty;
 
-    /// <summary>Says whether a password for the uplink login is stored. The password itself is never sent back.</summary>
+    /// <summary>
+    /// Says whether a password for the uplink login is stored. The password itself is never sent back.
+    /// </summary>
     [ObservableProperty]
     private string _uplinkLoginPasswordState = string.Empty;
 
-    /// <summary>A new password for the uplink login typed in; left empty, the stored one is kept.</summary>
+    /// <summary>
+    /// A new password for the uplink login typed in; left empty, the stored one is kept.
+    /// </summary>
     [ObservableProperty]
     private string _newUplinkLoginPasswordText = string.Empty;
 
-    /// <summary>Ticked: the stored uplink login password is removed on save.</summary>
+    /// <summary>
+    /// Ticked: the stored uplink login password is removed on save.
+    /// </summary>
     [ObservableProperty]
     private bool _removeUplinkLoginPassword;
 
@@ -105,15 +111,21 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _tlsCertificatePath = string.Empty;
 
-    /// <summary>Says whether a password for the certificate file is stored. The password itself is never sent back.</summary>
+    /// <summary>
+    /// Says whether a password for the certificate file is stored. The password itself is never sent back.
+    /// </summary>
     [ObservableProperty]
     private string _tlsCertificatePasswordState = string.Empty;
 
-    /// <summary>A new password for the certificate file typed in; left empty, the stored one is kept.</summary>
+    /// <summary>
+    /// A new password for the certificate file typed in; left empty, the stored one is kept.
+    /// </summary>
     [ObservableProperty]
     private string _newTlsCertificatePasswordText = string.Empty;
 
-    /// <summary>Ticked: the stored certificate password is removed on save.</summary>
+    /// <summary>
+    /// Ticked: the stored certificate password is removed on save.
+    /// </summary>
     [ObservableProperty]
     private bool _removeTlsCertificatePassword;
 

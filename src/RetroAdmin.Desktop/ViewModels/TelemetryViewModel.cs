@@ -22,21 +22,41 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// <summary>
 /// One metric reading as the page shows it.
 /// </summary>
-/// <param name="Name">The metric name, for example <c>retroio.dialup.io</c>.</param>
-/// <param name="Labels">The labels of the series, as <c>key=value</c> text; empty for none.</param>
-/// <param name="Value">The value now.</param>
-/// <param name="Unit">The unit.</param>
-/// <param name="Kind">Counter, UpDownCounter or Gauge.</param>
-/// <param name="Description">What is counted.</param>
+/// <param name="Name">
+/// The metric name, for example <c>retroio.dialup.io</c>.
+/// </param>
+/// <param name="Labels">
+/// The labels of the series, as <c>key=value</c> text; empty for none.
+/// </param>
+/// <param name="Value">
+/// The value now.
+/// </param>
+/// <param name="Unit">
+/// The unit.
+/// </param>
+/// <param name="Kind">
+/// Counter, UpDownCounter or Gauge.
+/// </param>
+/// <param name="Description">
+/// What is counted.
+/// </param>
 public sealed record TelemetryMetricRow(string Name, string Labels, long Value, string Unit, string Kind, string Description);
 
 /// <summary>
 /// One log record as the page shows it.
 /// </summary>
-/// <param name="Time">Local time of the record.</param>
-/// <param name="Level">How serious it is.</param>
-/// <param name="Message">The text.</param>
-/// <param name="Attributes">The key-value attributes, as <c>key=value</c> text.</param>
+/// <param name="Time">
+/// Local time of the record.
+/// </param>
+/// <param name="Level">
+/// How serious it is.
+/// </param>
+/// <param name="Message">
+/// The text.
+/// </param>
+/// <param name="Attributes">
+/// The key-value attributes, as <c>key=value</c> text.
+/// </param>
 public sealed record TelemetryLogRow(DateTime Time, string Level, string Message, string Attributes);
 
 /// <summary>
@@ -68,7 +88,9 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// Initialises the page and starts polling.
     /// </summary>
-    /// <param name="connection">The connection to the server.</param>
+    /// <param name="connection">
+    /// The connection to the server.
+    /// </param>
     public TelemetryViewModel(ManagementConnection connection)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
@@ -78,12 +100,16 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// Initialises a module's monitor page: the same page fixed on that module's part, with no part picker.
     /// </summary>
-    /// <param name="connection">The connection to the server.</param>
+    /// <param name="connection">
+    /// The connection to the server.
+    /// </param>
     /// <param name="fixedSource">
     /// The part's telemetry name, for example <c>RetroIO.DriveWire</c> (the TelemetryName constant of each server in
     /// RetroIO).
     /// </param>
-    /// <param name="heading">The page heading, for example <c>DriveWire Monitor</c>.</param>
+    /// <param name="heading">
+    /// The page heading, for example <c>DriveWire Monitor</c>.
+    /// </param>
     public TelemetryViewModel(ManagementConnection connection, string fixedSource, string heading)
         : this(connection)
     {
@@ -138,7 +164,9 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// A new part is chosen: its log starts from the beginning of what the server keeps.
     /// </summary>
-    /// <param name="value">The part's name.</param>
+    /// <param name="value">
+    /// The part's name.
+    /// </param>
     partial void OnSelectedSourceChanged(string? value)
     {
         Interlocked.Exchange(ref _lastLog, 0);
@@ -150,7 +178,9 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// Fetches the list of parts, and the chosen part's metrics and new log records.
     /// </summary>
-    /// <returns>Completes when done.</returns>
+    /// <returns>
+    /// Completes when done.
+    /// </returns>
     private async Task PollAsync()
     {
         if (!_connection.IsAuthenticated || Interlocked.Exchange(ref _polling, 1) == 1)
@@ -243,7 +273,9 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// Makes the part list match the server's, keeping the chosen part when it is still there.
     /// </summary>
-    /// <param name="sources">The parts the server lists.</param>
+    /// <param name="sources">
+    /// The parts the server lists.
+    /// </param>
     private void SyncSources(List<TelemetrySourceDto> sources)
     {
         // A module's monitor stays on its own part, even while the server does not list it (module off).
@@ -287,8 +319,12 @@ public partial class TelemetryViewModel : ViewModelBase, IDisposable
     /// <summary>
     /// Writes key-value pairs as <c>key=value key=value</c>.
     /// </summary>
-    /// <param name="pairs">The pairs.</param>
-    /// <returns>The text; empty for none.</returns>
+    /// <param name="pairs">
+    /// The pairs.
+    /// </param>
+    /// <returns>
+    /// The text; empty for none.
+    /// </returns>
     public static string Join(Dictionary<string, string> pairs)
     {
         if (pairs.Count == 0)

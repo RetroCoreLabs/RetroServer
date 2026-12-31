@@ -22,7 +22,9 @@ namespace RetroAdmin.Desktop.Tests;
 [TestFixture]
 public class ClientDependencyTests
 {
-    /// <summary>Assemblies a management client has no business referencing.</summary>
+    /// <summary>
+    /// Assemblies a management client has no business referencing.
+    /// </summary>
     private static readonly string[] ForbiddenReferences =
     {
         "RetroIO.Protocols.Tnfs",

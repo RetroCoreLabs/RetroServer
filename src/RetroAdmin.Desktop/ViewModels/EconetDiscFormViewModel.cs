@@ -42,10 +42,18 @@ public partial class EconetDiscFormViewModel : ViewModelBase
     [ObservableProperty]
     private string _folderName = string.Empty;
 
-    /// <summary>Creates the form, empty for a new disc or filled in from one.</summary>
-    /// <param name="from">The disc to change; null for a new one.</param>
-    /// <param name="volumes">The ids of the mounted volumes, to choose from.</param>
-    /// <param name="nextNumber">The number a new disc gets.</param>
+    /// <summary>
+    /// Creates the form, empty for a new disc or filled in from one.
+    /// </summary>
+    /// <param name="from">
+    /// The disc to change; null for a new one.
+    /// </param>
+    /// <param name="volumes">
+    /// The ids of the mounted volumes, to choose from.
+    /// </param>
+    /// <param name="nextNumber">
+    /// The number a new disc gets.
+    /// </param>
     public EconetDiscFormViewModel(EconetDiscDto? from, List<string> volumes, int nextNumber)
     {
         Volumes = volumes ?? new List<string>();
@@ -100,22 +108,34 @@ public partial class EconetDiscFormViewModel : ViewModelBase
         }
     }
 
-    /// <summary>The kind that means "made from a mounted volume".</summary>
+    /// <summary>
+    /// The kind that means "made from a mounted volume".
+    /// </summary>
     public const string VolumeKind = "mount";
 
-    /// <summary>Gets the kinds to choose from.</summary>
+    /// <summary>
+    /// Gets the kinds to choose from.
+    /// </summary>
     public List<KindChoice> Kinds { get; }
 
-    /// <summary>Gets the ids of the mounted volumes.</summary>
+    /// <summary>
+    /// Gets the ids of the mounted volumes.
+    /// </summary>
     public List<string> Volumes { get; }
 
-    /// <summary>Gets a value indicating whether this is a new disc.</summary>
+    /// <summary>
+    /// Gets a value indicating whether this is a new disc.
+    /// </summary>
     public bool IsNew { get; } = true;
 
-    /// <summary>Gets a value indicating whether the disc is made from a mounted volume (the volume list shows).</summary>
+    /// <summary>
+    /// Gets a value indicating whether the disc is made from a mounted volume (the volume list shows).
+    /// </summary>
     public bool UsesVolume => Kind?.Value == VolumeKind;
 
-    /// <summary>Gets a value indicating whether the disc has its own address (the address box shows).</summary>
+    /// <summary>
+    /// Gets a value indicating whether the disc has its own address (the address box shows).
+    /// </summary>
     public bool UsesAddress => !UsesVolume;
 
     partial void OnKindChanged(KindChoice? value)
@@ -124,8 +144,12 @@ public partial class EconetDiscFormViewModel : ViewModelBase
         OnPropertyChanged(nameof(UsesAddress));
     }
 
-    /// <summary>Checks what was typed before it is sent.</summary>
-    /// <returns>Null when good, else what is missing.</returns>
+    /// <summary>
+    /// Checks what was typed before it is sent.
+    /// </summary>
+    /// <returns>
+    /// Null when good, else what is missing.
+    /// </returns>
     public string? Check()
     {
         if (Number < 0 || Number > 15)
@@ -146,8 +170,12 @@ public partial class EconetDiscFormViewModel : ViewModelBase
         return string.IsNullOrWhiteSpace(Address) ? "Give the folder or the TNFS address." : null;
     }
 
-    /// <summary>Gives the disc as the server takes it.</summary>
-    /// <returns>The disc.</returns>
+    /// <summary>
+    /// Gives the disc as the server takes it.
+    /// </summary>
+    /// <returns>
+    /// The disc.
+    /// </returns>
     public EconetDiscDto ToDto()
     {
         return new EconetDiscDto
@@ -168,28 +196,44 @@ public partial class EconetDiscFormViewModel : ViewModelBase
 /// </summary>
 public sealed class EconetDiscRow
 {
-    /// <summary>Creates the row.</summary>
-    /// <param name="dto">The disc as the server sent it.</param>
-    /// <param name="isDefault">True when it is the default disc.</param>
+    /// <summary>
+    /// Creates the row.
+    /// </summary>
+    /// <param name="dto">
+    /// The disc as the server sent it.
+    /// </param>
+    /// <param name="isDefault">
+    /// True when it is the default disc.
+    /// </param>
     public EconetDiscRow(EconetDiscDto dto, bool isDefault)
     {
         Dto = dto;
         IsDefault = isDefault;
     }
 
-    /// <summary>Gets the disc as the server sent it.</summary>
+    /// <summary>
+    /// Gets the disc as the server sent it.
+    /// </summary>
     public EconetDiscDto Dto { get; }
 
-    /// <summary>Gets a value indicating whether it is the default disc.</summary>
+    /// <summary>
+    /// Gets a value indicating whether it is the default disc.
+    /// </summary>
     public bool IsDefault { get; }
 
-    /// <summary>Gets the disc number.</summary>
+    /// <summary>
+    /// Gets the disc number.
+    /// </summary>
     public int Number => Dto.Index;
 
-    /// <summary>Gets the name the BBC sees.</summary>
+    /// <summary>
+    /// Gets the name the BBC sees.
+    /// </summary>
     public string Name => Dto.AcornName;
 
-    /// <summary>Gets what the disc is made from, in words.</summary>
+    /// <summary>
+    /// Gets what the disc is made from, in words.
+    /// </summary>
     public string Uses
     {
         get
@@ -201,12 +245,18 @@ public sealed class EconetDiscRow
         }
     }
 
-    /// <summary>Gets "Yes" for the default disc.</summary>
+    /// <summary>
+    /// Gets "Yes" for the default disc.
+    /// </summary>
     public string Default => IsDefault ? "Yes" : string.Empty;
 
-    /// <summary>Gets the state, with the reason when there is a problem.</summary>
+    /// <summary>
+    /// Gets the state, with the reason when there is a problem.
+    /// </summary>
     public string State => Dto.Problem.Length != 0 ? Dto.State + ": " + Dto.Problem : Dto.State;
 
-    /// <summary>Gets a value indicating whether the disc has a problem (the row is shown in the error colour).</summary>
+    /// <summary>
+    /// Gets a value indicating whether the disc has a problem (the row is shown in the error colour).
+    /// </summary>
     public bool HasProblem => Dto.Problem.Length != 0;
 }
