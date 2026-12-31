@@ -11,13 +11,13 @@
         <Border Classes="card">
             <StackPanel Spacing="6">
                 <TextBlock Classes="section" Text="Settings (take effect when RetroServer restarts)"/>
-                <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
+                <!-- On or off: the Modules page. -->
                 <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="Own system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SystemNumber}" Margin="0,2" ToolTip.Tip="RetroServer's number on the XMSG network, 1 to 65535."/>
                     <TextBlock Grid.Row="1" Text="Peer system number" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PeerSystemNumber}" Margin="0,2" ToolTip.Tip="The one ND machine the node talks to."/>
-                    <!-- How the node reaches the ND machine: any number of the three at once, all to the same ND (RetroIO 442fe64). -->
+                    <!-- How the node reaches the ND machine: any number of the three at once, all to the same ND. -->
                     <TextBlock Grid.Row="2" Text="Connections to the ND" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,2">
                         <CheckBox Content="Ethernet hub" IsChecked="{Binding EthernetEnabled}" Foreground="{DynamicResource UiTextBrush}"/>
@@ -61,9 +61,9 @@
                     <TextBlock Grid.Row="9" Text="Login banner line" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding Motd}" PlaceholderText="empty = the built-in one" Margin="0,2"
                              ToolTip.Tip="The middle line of the banner a SINTRAN user sees on CONNECT-TO this node."/>
-                    <!-- The COSMOS file server's settings (storage kind, place, mount, image folder) are on its own page since
-                         2026-12-02 (Ronny: the file server is its own module). That page edits the same settings as this one. -->
-                    <!-- The list of HDLC lines over TCP and their security (RetroIO 4421a263, 92a62ce2). -->
+                    <!-- The COSMOS file server's settings (storage kind, place, mount, image folder) are on its own page:
+                         the file server is its own module. That page edits the same settings as this one. -->
+                    <!-- The list of HDLC lines over TCP and their security. -->
                     <TextBlock Grid.Row="10" Text="HDLC lines" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <StackPanel Grid.Row="10" Grid.Column="1" Spacing="4" Margin="0,2">
                         <TextBox Text="{Binding HdlcLinks}" PlaceholderText="such as in 100, in 101, out 103 10.0.0.5:10362 tls"
@@ -90,7 +90,7 @@
                     </StackPanel>
                     <CheckBox Grid.Row="14" Grid.Column="1" Content="Program port speaks TLS" IsChecked="{Binding ProgramTlsEnabled}" Foreground="{DynamicResource UiTextBrush}"
                               ToolTip.Tip="Programs connect over TLS with the certificate above, also on this computer. Needed for a program listen address other than 127.0.0.1; a program on another computer must then log in with a RetroServer user that has the console right."/>
-                    <!-- Frame log: every frame on every link, one line each (RetroIO 7c07514). -->
+                    <!-- Frame log: every frame on every link, one line each. -->
                     <TextBlock Grid.Row="16" Text="Console port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="16" Grid.Column="1" Text="{Binding ConsolePort}" PlaceholderText="0 = no console" Margin="0,2"
                              ToolTip.Tip="Telnet port of the login console, where a RetroServer user logs in and reaches the SINTRAN machines. 0 = no console."/>

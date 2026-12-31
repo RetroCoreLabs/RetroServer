@@ -101,7 +101,7 @@ public partial class DriveWireSettingsViewModel : ViewModelBase
             return;
         }
 
-        // The on/off switch belongs to the Modules page (Ronny, 2026-12-02): send the server's current value, not the
+        // The on/off switch belongs to the Modules page: send the server's current value, not the
         // one read when this tab opened, so a change made there since is not undone.
         ApiResponse<DriveWireSettingsDto>? now = await _connection.Api.GetDriveWireSettingsAsync();
         if (now is not { Success: true, Data: not null })

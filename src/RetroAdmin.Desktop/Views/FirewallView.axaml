@@ -8,7 +8,7 @@
              x:Class="RetroAdmin.Desktop.Views.FirewallView"
              x:DataType="vm:FirewallViewModel">
 
-    <!-- The Server page layout (2026-12-26, PageSections): the heading, a row of tabs (Settings, Rules), and the
+    <!-- The Server page layout (PageSections): the heading, a row of tabs (Settings, Rules), and the
          chosen tab, which scrolls when the window is short. -->
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Classes="heading" Text="Firewall Configuration" Margin="0,0,0,12"/>
@@ -83,7 +83,7 @@
 
                             <!-- ItemsSource of plain strings: SelectedItem then IS the text sent. With
                                  ComboBoxItem children it was the item object, so the choice never reached
-                                 SelectedAction (2026-11-10). -->
+                                 SelectedAction. -->
                             <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedAction}"/>
 
                             <StackPanel Orientation="Horizontal" Spacing="10">

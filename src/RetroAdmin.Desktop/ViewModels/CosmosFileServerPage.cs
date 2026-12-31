@@ -12,7 +12,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// part.
 /// </summary>
 /// <remarks>
-/// Ronny made the COSMOS file server its own module on 2026-12-02. On the server its settings are still part of the
+/// The COSMOS file server is a module of its own. On the server its settings are part of the
 /// XMSG node's settings block, which is saved whole. So this page and the node page share one copy of those settings:
 /// with two copies, saving one tab would write back what the other tab had when it opened.
 /// </remarks>

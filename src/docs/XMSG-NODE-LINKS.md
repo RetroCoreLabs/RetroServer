@@ -16,7 +16,7 @@ XMSG node page of RetroAdmin. `RetroServer --help` lists them all.
 | The list of HDLC lines over TCP | `HdlcLinks` (with `HdlcPort`, `HdlcMaxLines`, `HdlcIdleSeconds` for dial-in) | Each entry says: the machine dials in, or the node dials out | Any number of both kinds at once |
 | One HDLC line on a serial port | `HdlcSerialEnabled`, `SerialPort`, `SerialSpeed` | A cable | One |
 
-X.25 is not a link of the XMSG node. It is planned separately (Phase G of `PLAN-XMSG-X25.md`).
+X.25 is not a link of the XMSG node. The X.25 switch is a part of its own.
 
 ## The list of HDLC lines (`HdlcLinks`)
 
@@ -54,8 +54,7 @@ Rules:
   first HDLC byte; a line from `127.0.0.1` need not. The exact bytes are in the RetroIO protocol reference ("HDLC
   line login"). The node logs in on its own `tls` dial-out lines with `HdlcLoginUser` and `HdlcLoginPassword`, a
   user on the far server.
-- `ssh` is refused by name: SSH as a carrier is a plan item (`PLAN-XMSG-X25.md`, Phase F, "SSH carrier for host
-  links"). `telnet` is refused and not planned. A setting that is accepted and then does nothing would look secure
+- `ssh` is refused by name: SSH as a carrier is not built. `telnet` is refused too. A setting that is accepted and then does nothing would look secure
   when it is not.
 - An emulated ND machine (nd100x `--hdlc`) speaks plain TCP only; a TLS line is for a RetroServer, or another
   program that speaks TLS, at the far end.

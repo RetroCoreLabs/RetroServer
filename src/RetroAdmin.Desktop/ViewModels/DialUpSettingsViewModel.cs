@@ -18,7 +18,6 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// after RetroServer restarts.
 /// </summary>
 /// <remarks>
-/// Until 2026-12-02 dial-up had no page at all; the management calls came from RetroIO that day (commit d9cfaf8).
 /// The server refuses a port outside 1 to 65535, a bad address, fewer than 1 call, a bad network and a prefix length
 /// outside 8 to 27; its message is shown in the red strip.
 /// </remarks>

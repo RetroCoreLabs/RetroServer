@@ -4,7 +4,7 @@
              x:Class="RetroAdmin.Desktop.Views.ModulesView"
              x:DataType="vm:ModulesViewModel">
 
-    <!-- One switch per module, saved together (Ronny, 2026-12-02). Buttons right-aligned in Windows order, Save first
+    <!-- One switch per module, saved together. Buttons right-aligned in Windows order, Save first
          (UI style guide, dialog buttons). The server starts or stops a module as soon as its switch is saved, without a restart. -->
     <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
         <TextBlock Classes="heading" Text="Modules"/>
@@ -28,7 +28,7 @@
                                 <TextBlock Classes="help" Text="{Binding Note}" IsVisible="{Binding HasNote}"
                                            Foreground="{DynamicResource UiWarningBrush}"/>
                             </StackPanel>
-                            <!-- Stops and starts the module with the settings saved now, after asking (2026-12-26). -->
+                            <!-- Stops and starts the module with the settings saved now, after asking. -->
                             <Button Grid.Column="2" Content="Restart" VerticalAlignment="Top" Margin="12,0,0,0"
                                     IsVisible="{Binding CanRestart}"
                                     Command="{Binding $parent[ItemsControl].((vm:ModulesViewModel)DataContext).RestartCommand}"

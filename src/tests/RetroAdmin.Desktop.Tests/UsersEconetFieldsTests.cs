@@ -10,7 +10,7 @@ using RetroAdmin.Desktop.ViewModels;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// The Users page's Econet free space box (RetroIO c4144cd).
+/// The Users page's Econet free space box.
 /// </summary>
 [TestFixture]
 public class UsersEconetFieldsTests

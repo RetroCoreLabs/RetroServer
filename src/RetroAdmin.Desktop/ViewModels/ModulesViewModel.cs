@@ -17,17 +17,16 @@ namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
 /// The Modules page: one on/off switch for every module RetroServer can run, saved together with Save, undone with
-/// Cancel (Ronny, 2026-12-02).
+/// Cancel.
 /// </summary>
 /// <remarks>
 /// Each switch is a field of that module's own settings on the server; there is no separate "modules" setting.
 ///  - TNFS and Econet take a partial save, so only the switch is sent.
 ///  - The XMSG hub, the XMSG node and DriveWire take their whole settings block, so it is read, the switch changed and
 ///    the block sent back. The COSMOS file server is a switch inside the XMSG node's block.
-///  - Dial-up takes its whole settings block too (calls added by RetroIO on 2026-12-02, commit d9cfaf8).
+///  - Dial-up takes its whole settings block too.
 /// The server starts or stops a module as soon as its switch is saved, without a restart (RetroIO's
 /// ProtocolServerSwitches). A module that cannot start makes the save fail with the reason, and the page shows it.
-/// Before 2026-12-25 this said a change applied after a restart, which was no longer true.
 /// </remarks>
 public partial class ModulesViewModel : ViewModelBase
 {
@@ -204,15 +203,15 @@ public partial class ModulesViewModel : ViewModelBase
         }
 
         // The line from the last save goes at once: left standing, it said "Saved" while this save was still being sent
-        // and the server had not started or stopped anything yet (found 2026-12-26 by LiveServerWindowTests, whose wait
+        // and the server had not started or stopped anything yet (found by LiveServerWindowTests, whose wait
         // for the line ended before the dial-up server had been switched on).
         SettingsMessage = "Saving...";
         ModuleRow fa = Find(CosmosFileServer);
         ModuleRow node = Find(XmsgNode);
         if (fa.Enabled && fa.IsChanged && !node.Enabled)
         {
-            // The COSMOS file server runs inside the XMSG node, so switching it on switches the node on with it (Ronny,
-            // 2026-12-25: a file server switched on must really serve). The node's switch shows it before the save.
+            // The COSMOS file server runs inside the XMSG node, so switching it on switches the node on with it
+            // (a file server switched on must really serve). The node's switch shows it before the save.
             node.Enabled = true;
         }
         else if (fa.Enabled && !node.Enabled)
@@ -240,7 +239,7 @@ public partial class ModulesViewModel : ViewModelBase
 
         // The blocks below are saved whole, so each is read again just before it is sent: the copy read when this page
         // opened may be old by now (the module's own Settings page, another RetroAdmin or the API may have saved since),
-        // and sending it back wrote those changes over with the old values. Found 2026-12-25 by LiveServerWindowTests:
+        // and sending it back wrote those changes over with the old values. Found by LiveServerWindowTests:
         // the XMSG node's system numbers, set after the page opened, went back to 0 on the next switch.
         row = Find(DriveWire);
         if (row.IsChanged)
@@ -328,7 +327,7 @@ public partial class ModulesViewModel : ViewModelBase
             return;
         }
 
-        // The server starts or stops each module as soon as its switch is saved (Ronny: no server restart).
+        // The server starts or stops each module as soon as its switch is saved, with no server restart.
         SettingsMessage = "Saved. Each module is started or stopped now.";
         Saved?.Invoke(SavedOn());
     }

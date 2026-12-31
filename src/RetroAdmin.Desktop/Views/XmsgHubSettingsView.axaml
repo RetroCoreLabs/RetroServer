@@ -4,14 +4,13 @@
              x:Class="RetroAdmin.Desktop.Views.XmsgHubSettingsView"
              x:DataType="vm:XmsgHubSettingsViewModel">
 
-    <!-- The XMSG Ethernet hub's settings, on their own tab beside the Monitor (2026-12-26; they were the right half of
-         the one hub page before). The module page scrolls this tab when the window is short. -->
+    <!-- The XMSG Ethernet hub's settings, on their own tab beside the Monitor. The module page scrolls this tab when the window is short. -->
     <StackPanel Spacing="10">
         <TextBlock Classes="heading" Text="XMSG Ethernet Hub Settings"/>
         <Border Classes="card" VerticalAlignment="Top">
             <StackPanel Spacing="6">
                 <TextBlock Classes="section" Text="Settings (take effect when RetroServer restarts)"/>
-                <!-- On or off: the Modules page (Ronny, 2026-12-02). -->
+                <!-- On or off: the Modules page. -->
                 <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="TCP port" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Port}" Margin="0,2" ToolTip.Tip="Machines join on this port. 5010 is what every setup note uses."/>
@@ -20,7 +19,7 @@
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Join another hub" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Uplink}" PlaceholderText="host:port, host:port tls, or empty" Margin="0,2"
                              ToolTip.Tip="Another hub to join. End with tls (TLS to its TLS port, certificate checked by Windows) or tls:PIN (the SHA-256 thumbprint of the far certificate, for a self-signed one)."/>
-                    <!-- TLS port and logins (RetroIO, 2026-12-12). -->
+                    <!-- TLS port and logins. -->
                     <TextBlock Grid.Row="7" Grid.Column="0" Text="Uplink login user" VerticalAlignment="Center" Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                     <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding UplinkLoginUser}" PlaceholderText="empty = no login" Margin="0,2"
                              ToolTip.Tip="The user this hub logs in as on a TLS uplink: a user on the FAR server with the XMSG console right there."/>

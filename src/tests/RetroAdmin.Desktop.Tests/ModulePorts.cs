@@ -16,7 +16,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Ronny, 2026-12-25: a module switch that the server reports as "running" is not proof the module works. This asks the
+/// A module switch that the server reports as "running" is not proof the module works. This asks the
 /// operating system's own table of listening sockets, so "on" means the port really is open and "off" means it really
 /// is closed again. Every port here was handed to this test server alone (<see cref="LiveServer"/> picks free ones),
 /// so nothing else on the computer listens on them.

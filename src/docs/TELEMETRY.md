@@ -61,6 +61,3 @@ A bad address (not `http` or `https`) is reported at start and nothing is sent. 
 in batches every few seconds.
 
 Only HTTP is supported, not gRPC (port 4317).
-
-Checked on 2026-11-23 by running RetroServer with the XMSG hub on against a local HTTP listener:
-the hub's metrics and its log lines both arrived.

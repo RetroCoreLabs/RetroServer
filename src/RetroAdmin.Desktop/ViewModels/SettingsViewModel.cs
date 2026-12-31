@@ -31,7 +31,7 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>The two Econet reply formats.</summary>
     public IReadOnlyList<string> WireProfiles { get; } = new[] { "LaterFS", "Classic1983" };
 
-    // The on/off switches in tnfs-config.json and econet-config.json (2026-11-10).
+    // The on/off switches in tnfs-config.json and econet-config.json.
 
     [ObservableProperty]
     private bool _tnfsEnabled = true;
@@ -108,7 +108,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _enableTcp = true;
 
-    // TNFS limits, in tnfs-config.json since 2026-11-10 (defaults are the reference daemon's).
+    // TNFS limits, in tnfs-config.json (defaults are the reference daemon's).
 
     [ObservableProperty]
     private int _tnfsMaxTcpConnections = 4096;
@@ -122,7 +122,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private int _tnfsSessionTimeoutSeconds = 600;
 
-    /// <summary>Address ranges allowed to use TNFS, one per line; empty = every address (RetroIO 84721b3).</summary>
+    /// <summary>Address ranges allowed to use TNFS, one per line; empty = every address.</summary>
     [ObservableProperty]
     private string _tnfsAllowedAddresses = string.Empty;
 
@@ -144,7 +144,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _econetDiscName = "RetroSrv";
 
-    /// <summary>Whether a BBC may manage the Econet file server remotely (Econet function 60h). Off by default (RetroIO de4f1fa).</summary>
+    /// <summary>Whether a BBC may manage the Econet file server remotely (Econet function 60h). Off by default.</summary>
     [ObservableProperty]
     private bool _econetRemoteManagement;
 
@@ -189,7 +189,7 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>Creates the view model and loads the current settings.</summary>
     /// <param name="connection">Connection to the server being managed.</param>
-    /// <param name="section">Which module this page edits: TNFS or Econet. Each has its own tab (Ronny, 2026-12-02).</param>
+    /// <param name="section">Which module this page edits: TNFS or Econet. Each has its own tab.</param>
     public SettingsViewModel(ManagementConnection connection, SettingsSection section)
     {
         _connection = connection;

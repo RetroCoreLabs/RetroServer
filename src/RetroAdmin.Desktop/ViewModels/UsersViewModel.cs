@@ -80,7 +80,7 @@ public partial class UsersViewModel : ViewModelBase
     private bool _editAllowDialUp;
 
     /// <summary>
-    /// The choices for a user's own right setting (Ronny, 2026-12-08): groups lets the user's groups decide and is
+    /// The choices for a user's own right setting: groups lets the user's groups decide and is
     /// off when none grants it; allow and refuse decide for this user whatever the groups say.
     /// </summary>
     public static string[] RightChoices { get; } = { "groups", "allow", "refuse" };
@@ -106,7 +106,7 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private string _editPassword = string.Empty;
 
-    // Econet file server space left to the user, in bytes; empty on the new-user form = the server's 263,172 (RetroIO c4144cd).
+    // Econet file server space left to the user, in bytes; empty on the new-user form = the server's 263,172.
     [ObservableProperty]
     private string _newEconetFreeSpace = string.Empty;
 
@@ -120,7 +120,7 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private bool _editEconetLowPrivilege;
 
-    // Econet: the file server refuses this user's login with "Account locked" (RetroIO 0122cf2).
+    // Econet: the file server refuses this user's login with "Account locked".
     [ObservableProperty]
     private bool _newEconetLocked;
 
@@ -128,7 +128,7 @@ public partial class UsersViewModel : ViewModelBase
     private bool _editEconetLocked;
 
     // Econet home and library folders (empty = the default), home disc number, and the discs the user may see as
-    // a list of disc numbers such as 0, 1, 3 (RetroIO de4f1fa).
+    // a list of disc numbers such as 0, 1, 3.
     [ObservableProperty]
     private string _newEconetHome = string.Empty;
 
@@ -153,7 +153,7 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private string _editEconetDiscs = string.Empty;
 
-    // TNFS logins by name check only this password, never the main one (RetroIO 84721b3).
+    // TNFS logins by name check only this password, never the main one.
     [ObservableProperty]
     private string _newTnfsPassword = string.Empty;
 
@@ -174,7 +174,7 @@ public partial class UsersViewModel : ViewModelBase
     [ObservableProperty]
     private string _editTnfsPasswordState = string.Empty;
 
-    // The new name typed for the chosen user, and what the last rename did, in words (RetroIO 9ca571b).
+    // The new name typed for the chosen user, and what the last rename did, in words.
     [ObservableProperty]
     private string _editNewName = string.Empty;
 
@@ -431,8 +431,8 @@ public partial class UsersViewModel : ViewModelBase
     public ShowFormHandler? ShowForm { get; set; }
 
     // "Create user" in the users list: a blocking form with Cancel and "Create user" (style guide: a short job with one
-    // answer is a blocking dialog, as for the volumes and the disk packs). Until 2026-12-26 the fields stood on the
-    // page all the time; Ronny: there is never a fixed new-user panel.
+    // answer is a blocking dialog, as for the volumes and the disk packs). The page never
+    // has a fixed new-user panel.
     [RelayCommand]
     private async Task CreateUserAsync()
     {
@@ -463,7 +463,7 @@ public partial class UsersViewModel : ViewModelBase
                 DisplayName = string.IsNullOrWhiteSpace(NewDisplayName) ? NewUsername : NewDisplayName,
                 Email = NewEmail,
                 GroupIds = GroupChoice.CheckedIds(NewUserGroups),
-                // Sent since 2026-11-10; before that the two boxes on the form went nowhere.
+                // The two boxes on the form.
                 AllowTnfs = NewAllowTnfs,
                 AllowEconet = NewAllowEconet,
                 AllowDialUp = NewAllowDialUp,
@@ -663,8 +663,8 @@ public partial class UsersViewModel : ViewModelBase
         await show(new GroupCreateForm(this), "Create a group", "Create group", SendNewGroupAsync);
     }
 
-    // Sends the form's group to the server: null when it was made, else the reason. The answer was not read before
-    // 2026-12-26, so a refused group looked made.
+    // Sends the form's group to the server: null when it was made, else the reason. The answer must be
+    // read, or a refused group looks made.
     private async Task<string?> SendNewGroupAsync()
     {
         if (string.IsNullOrWhiteSpace(NewGroupName))
@@ -743,7 +743,7 @@ public partial class UsersViewModel : ViewModelBase
         }
     }
 
-    // A tick in a group's row saves that group's four grants at once (Ronny, 2026-12-08: groups only grant).
+    // A tick in a group's row saves that group's four grants at once (groups only grant).
     [RelayCommand]
     private async Task SaveGroupRightsAsync(GroupInfo row)
     {

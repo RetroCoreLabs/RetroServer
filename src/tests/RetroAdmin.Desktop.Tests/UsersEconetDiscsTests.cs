@@ -10,7 +10,7 @@ using RetroAdmin.Desktop.ViewModels;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// The Users page's Econet disc boxes (RetroIO de4f1fa).
+/// The Users page's Econet disc boxes.
 /// </summary>
 [TestFixture]
 public class UsersEconetDiscsTests

@@ -7,11 +7,9 @@
 
     <!-- Browse a storage and see or change the owner, the owner/friend/other rights and the lock of any entry (RetroIO api/v1/rights),
          and the owner's friend list (api/v1/users/{id}/friends). The grey help text is the server's own description. -->
-    <!-- No local styles: buttons, headings and help text come from RetroFrame (UI style guide sections 10 and 11).
-         The local Plain (standard button), Main (bold wide main button) and Head (centred column heading) styles were
-         replaced 2026-12-02 by the standard button, the accent class and the section heading. -->
+    <!-- No local styles: buttons, headings and help text come from RetroFrame (UI style guide sections 10 and 11). -->
 
-    <!-- The Server page layout (2026-12-26): the heading stays at the top; the page under it scrolls. -->
+    <!-- The Server page layout: the heading stays at the top; the page under it scrolls. -->
     <DockPanel>
         <TextBlock Classes="heading" Text="Files and Rights" DockPanel.Dock="Top" Margin="0,0,0,12"/>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">

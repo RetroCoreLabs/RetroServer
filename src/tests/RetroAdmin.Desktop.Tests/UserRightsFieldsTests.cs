@@ -13,7 +13,7 @@ using RetroAdmin.Desktop.ViewModels;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// The four rights on the Users page (Ronny, 2026-12-08): each shows the user's own setting, and an empty form
+/// The four rights on the Users page: each shows the user's own setting, and an empty form
 /// starts at groups (off until a group grants it).
 /// </summary>
 [TestFixture]

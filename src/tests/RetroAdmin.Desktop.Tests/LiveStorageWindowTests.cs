@@ -25,7 +25,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// whose Econet disc and COSMOS file server are made from a mounted volume, checked through the protocols themselves.
 /// </summary>
 /// <remarks>
-/// Ronny, 2026-12-26: the volumes were one big text box and a change needed a restart. Each test adds, changes and removes
+/// Each test adds, changes and removes
 /// through the page's own buttons and forms, then reads a file through the Econet file server (a real AUN client over
 /// UDP) and lists files through the COSMOS file server's packs, to see that the running servers use the change at once.
 /// </remarks>
@@ -55,7 +55,7 @@ public class LiveStorageWindowTests
             WriteVolume(_second, "SECOND");
             File.WriteAllText(Path.Combine(data, "mounts.json"),
                 "{\"version\":1,\"mounts\":[{\"volumeId\":\"work\",\"providerType\":\"native\",\"sourceUri\":" + Json(_first) + "}]}");
-            // DiscName names the one listed disc: with any other name the server does not start (RetroIO BUGS.md,
+            // DiscName names the one listed disc: with any other name the server does not start (RetroIO's
             // FileServerBootstrap.EnsureLayout with Discs).
             File.WriteAllText(Path.Combine(data, "econet-config.json"),
                 "{\"Enabled\":true,\"DiscName\":\"WORK\",\"Discs\":[{\"Index\":0,\"AcornName\":\"WORK\",\"MountRef\":\"work\"}]}");

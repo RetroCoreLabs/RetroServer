@@ -27,9 +27,8 @@ namespace RetroAdmin.Desktop.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Ronny, 2026-12-25: the X.25 switch could not be switched on in RetroAdmin, and he had to find it by hand. The tests
-/// that existed then checked view models and bindings against no server at all, so a switch the server refused looked
-/// fine. These tests sign in through the sign-in window, press the buttons on the pages, and ask the server (with a
+/// Tests of view models and bindings with no server behind them cannot see that the server refuses a switch: once the
+/// X.25 switch could not be switched on in RetroAdmin while all of them passed. These tests sign in through the sign-in window, press the buttons on the pages, and ask the server (with a
 /// second, separate connection) whether what the page claims is true.
 /// </para>
 /// <para>
@@ -114,7 +113,7 @@ public class LiveServerWindowTests
             }
 
             // TNFS was switched on for this run only (--Tnfs:Enabled=true): it runs with its saved switch off. The card
-            // said "Off" for it until 2026-12-25.
+            // must not say "Off" for it.
             ProtocolServerStateDto tnfs = await LiveServer.StateOfAsync(oracle, "tnfs");
             Assert.That(tnfs.Running && !tnfs.Enabled, Is.True, "the test needs TNFS running with its saved switch off");
             Assert.That(CardState(overview, ModulesViewModel.Tnfs), Is.EqualTo(OverviewCard.RunningThoughOffText));
@@ -144,8 +143,8 @@ public class LiveServerWindowTests
         List<string> couldNotStart = new List<string>();
         try
         {
-            // Every module as a fresh install has it: nothing is set through the API first (RetroServer BUGS B1 was a
-            // fresh node that could not be switched on). Each one is switched on, off and on again on a server that is
+            // Every module as a fresh install has it: nothing is set through the API first (once a
+            // fresh node could not be switched on). Each one is switched on, off and on again on a server that is
             // already running, and each time the system's own socket table must agree (ModulePorts): on is a port
             // really listened on, off is the port really closed again.
             for (int i = 0; i < Modules.Length; i++)
@@ -386,10 +385,6 @@ public class LiveServerWindowTests
     /// With every module the server can run switched on, every page in the side panel opens without an exception, an
     /// error strip or a binding problem, and draws something; a picture of each is saved.
     /// </summary>
-    /// <remarks>
-    /// Red on 2026-12-25 on one page: "ND disk packs" says the file server is off, because RetroIO makes the pack list
-    /// only when RetroServer starts (RetroIO src/BUGS.md, the RetroServerComposition row).
-    /// </remarks>
     [AvaloniaTest]
     [Order(5)]
     public async Task EverySidePanelPage_Opens_AndDraws()
@@ -404,7 +399,7 @@ public class LiveServerWindowTests
         try
         {
             // Every module on, so every page has a place in the side panel, from the Modules page alone as on a fresh
-            // install (until RetroServer BUGS B1 was fixed, the node's numbers had to be set through the API first).
+            // install: the node's numbers are not set through the API first.
             List<string> couldNotStart = new List<string>();
             for (int i = 0; i < Modules.Length; i++)
             {

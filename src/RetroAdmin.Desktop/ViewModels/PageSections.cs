@@ -17,7 +17,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// The parts of a Server page, shown as tabs at the top of the page the way a module's Monitor and Settings are.
 /// </summary>
 /// <remarks>
-/// The layout of every Server page (Ronny, 2026-12-26): the heading, then a row of tabs when the page has more than
+/// The layout of every Server page: the heading, then a row of tabs when the page has more than
 /// one part, then the chosen part, which scrolls when the window is too short for it. One part is shown at a time.
 /// The view draws the row with <c>SectionTabRow</c> and shows a part while its <see cref="PageSection.IsSelected"/>
 /// is true.

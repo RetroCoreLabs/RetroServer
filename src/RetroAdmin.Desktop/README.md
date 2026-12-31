@@ -41,16 +41,16 @@ one running locally.
 
 | # | Requirement | Why | How to check |
 |---|---|---|---|
-| P1 | .NET SDK as pinned in `global.json`, or the published exe | To build or run | `dotnet --info` |
+| P1 | .NET SDK as pinned in `src/global.json`, or the published exe | To build or run | `dotnet --info` |
 | P2 | **A Windows desktop session** | It is an Avalonia GUI | Not usable over a plain SSH session |
-| P3 | RetroIO packed to the local feed | Restore | `dir ..\localfeed` |
+| P3 | RetroIO and RetroFrame packed to the local feed | Restore | `dir ..\localfeed` |
 | P4 | **A reachable RetroServer management API** | Everything | The URL is printed when the server starts |
 | P5 | Credentials | Anything past probing | A RetroIDP user |
 | P6 | HTTPS if it is not local | The bearer token is a credential | |
 
 > **Probe before you log in.** The client can tell "nothing is listening at this address" from "wrong password" —
 > and reporting the first as the second has wasted time before. See
-> `RetroIO.Management.Client` (`RetroIO/src/RetroIO.Management.Client/README.md`).
+> [`RetroIO.Management.Client`](https://github.com/RetroCoreLabs/RetroIO/blob/main/src/RetroIO.Management.Client/README.md).
 
 ## How it reaches the server
 
@@ -101,15 +101,12 @@ sequenceDiagram
     end
 ```
 
-> **First-launch caveat:** headless tests cannot catch compiled-binding errors or a missing `avares://` resource.
-> Watch for those on the first window after a change — they appear at runtime and nowhere else.
-
 ## Related
 
 - [`RetroServer`](../RetroServer.Service/README.md) — the server this administers.
-- `RetroIO.Management.Client` (`RetroIO/src/RetroIO.Management.Client/README.md`) — the typed client it
+- [`RetroIO.Management.Client`](https://github.com/RetroCoreLabs/RetroIO/blob/main/src/RetroIO.Management.Client/README.md) — the typed client it
   uses.
-- `RetroIO.Management.Contracts` (`RetroIO/src/RetroIO.Management.Contracts/README.md`) — the DTOs, which
+- [`RetroIO.Management.Contracts`](https://github.com/RetroCoreLabs/RetroIO/blob/main/src/RetroIO.Management.Contracts/README.md) — the DTOs, which
   depend on nothing, so this app does not ship the protocol stack.
 - Tests: `src/tests/RetroAdmin.Desktop.Tests`.
 
@@ -139,7 +136,7 @@ A test, `EverySettingHasAPageFieldTests`, fails when a server setting has no fie
 
 ## Technology
 
-.NET 11, Avalonia 11.3.6, CommunityToolkit.Mvvm, LiveCharts (SkiaSharp) for the graphs. The exact versions are in
+.NET 11, Avalonia 12, CommunityToolkit.Mvvm, LiveCharts (SkiaSharp) for the graphs. The exact versions are in
 `src/Directory.Packages.props`. The app is MVVM: `ViewModels/`, `Views/`, and `Services/ServerControl/` for the
 connection and the start/stop controllers.
 

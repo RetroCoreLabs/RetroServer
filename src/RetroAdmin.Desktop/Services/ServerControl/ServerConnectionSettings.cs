@@ -43,9 +43,9 @@ public sealed class ServerConnectionSettings
 
     /// <summary>Service name used by <c>RetroServer.exe --install</c>.</summary>
     /// <remarks>
-    /// Must equal <c>WindowsServiceInstaller.ServiceName</c> in RetroServer.Service. Until
-    /// 2026-11-24 this said "RetroFSServer" while the installer registers "RetroServer", so
-    /// RetroAdmin's start and stop in Windows-service mode went to a service that did not exist.
+    /// Must equal <c>WindowsServiceInstaller.ServiceName</c> in RetroServer.Service. With
+    /// any other name RetroAdmin's start and stop in Windows-service mode go to a service that
+    /// does not exist.
     /// </remarks>
     public const string DefaultServiceName = "RetroServer";
 

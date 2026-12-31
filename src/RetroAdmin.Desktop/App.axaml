@@ -57,7 +57,7 @@
         <DataTemplate DataType="vm:MountFormViewModel">
             <views:MountFormView />
         </DataTemplate>
-        <!-- The form for one Econet disc, shown in a FormWindow (2026-12-26). -->
+        <!-- The form for one Econet disc, shown in a FormWindow. -->
         <DataTemplate DataType="vm:EconetDiscFormViewModel">
             <views:EconetDiscFormView />
         </DataTemplate>

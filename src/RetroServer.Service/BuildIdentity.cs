@@ -15,7 +15,7 @@ namespace RetroServer.Service;
 /// </summary>
 /// <remarks>
 /// <para><b>Why this exists</b></para>
-/// Copied from RetroTerm's BuildIdentity on Ronny's request (2026-11-24). A RetroServer that answers
+/// Copied from RetroTerm's BuildIdentity. A RetroServer that answers
 /// must be able to say which code it is: a stale binary that passes a check is worse than one that
 /// fails, because the pass is believed. The values come from the build (src/Directory.Build.props,
 /// target CaptureGitIdentity), never from a typed-in string.

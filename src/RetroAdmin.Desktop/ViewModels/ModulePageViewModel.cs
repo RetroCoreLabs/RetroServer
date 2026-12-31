@@ -201,9 +201,9 @@ public sealed partial class ModuleView : ObservableObject
     /// Shows this view, as a click on its tab does.
     /// </summary>
     /// <remarks>
-    /// The tab's button bound its owner page's command through $parent[UserControl] until 2026-12-25. When the
-    /// module's tab was replaced by another page that lookup found nothing and Avalonia logged a binding error each time
-    /// (found by LiveServerWindowTests, which fail on binding errors). The command on the tab's own item has no lookup.
+    /// The tab's button must not bind its owner page's command through $parent[UserControl]. When the
+    /// module's tab is replaced by another page that lookup finds nothing and Avalonia logs a binding error each time
+    /// (LiveServerWindowTests fail on binding errors). The command on the tab's own item has no lookup.
     /// </remarks>
     [RelayCommand]
     private void Open() => Opener?.Invoke(Key);

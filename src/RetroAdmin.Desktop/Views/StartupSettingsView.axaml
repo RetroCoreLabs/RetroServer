@@ -5,7 +5,7 @@
              x:DataType="vm:StartupSettingsViewModel">
 
     <!-- RetroServer's appsettings.json. A save keeps every key this page does not show. -->
-    <!-- The Server page layout (2026-12-26): the heading, then the page, which scrolls when the window is short. -->
+    <!-- The Server page layout: the heading, then the page, which scrolls when the window is short. -->
     <DockPanel>
         <TextBlock Classes="heading" Text="Start-up File" DockPanel.Dock="Top" Margin="0,0,0,12"/>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">

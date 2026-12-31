@@ -1,5 +1,5 @@
 <Project>
-  <!-- Repo-wide build settings (RetroServer). See NAMING.md "App repos". -->
+  <!-- Repo-wide build settings (RetroServer). -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -32,7 +32,7 @@
 
   <!-- Git identity, stamped into every assembly.
 
-       WHY: copied from RetroTerm (2026-11-24, Ronny). There, two copies ran from one folder and
+       WHY: copied from RetroTerm. There, two copies ran from one folder and
        nothing showed which code each one was. A stale binary that passes is worse than one that
        fails. BuildDate and BuildTime above answer "when"; these answer "which code".
 

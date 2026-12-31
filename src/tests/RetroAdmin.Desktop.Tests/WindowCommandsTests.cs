@@ -83,7 +83,7 @@ public class WindowCommandsTests
     }
 
     /// <summary>
-    /// The gear opens RetroAdmin's own settings (Ronny, 2026-12-02), not the server's start-up file.
+    /// The gear opens RetroAdmin's own settings, not the server's start-up file.
     /// </summary>
     [AvaloniaTest]
     public async Task Gear_OpensRetroAdminSettings()

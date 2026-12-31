@@ -365,7 +365,7 @@ public static class SettingsLines
     }
 
     /// <summary>
-    /// Writes address ranges one per line, for a text box (RetroIO 84721b3).
+    /// Writes address ranges one per line, for a text box.
     /// </summary>
     /// <param name="ranges">
     /// The ranges, such as 192.168.1.0/24 or fd00::/8.

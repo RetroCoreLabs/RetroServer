@@ -55,8 +55,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _pageBusy;
 
-    // Which modules are on, as last read or saved; a module that is off has no pages in the side panel (Ronny,
-    // 2026-12-02).
+    // Which modules are on, as last read or saved; a module that is off has no pages in the side panel.
     [ObservableProperty]
     private bool _tnfsOn;
 
@@ -528,7 +527,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// Asks the server whether a built-in account still has the public default password, and warns if so.
     /// </summary>
     /// <remarks>
-    /// Ronny, 2026-12-08: warn only, nothing is blocked. A server too old to answer, or a failed call, shows nothing.
+    /// Warn only, nothing is blocked. A server too old to answer, or a failed call, shows nothing.
     /// </remarks>
     /// <returns>
     /// A task that completes when the answer is in.
@@ -621,8 +620,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         AllowedPagesChanged?.Invoke(tabs);
 
         // An open "ND disk packs" tab reads the packs again: the file server switched on or off changes what is served,
-        // and the tab kept the list it read when it opened (found 2026-12-26 by LiveServerWindowTests: it still listed
-        // PACK-ONE after the file server was switched off).
+        // and the tab kept the list it read when it opened (tested by LiveServerWindowTests: without this it
+        // still lists PACK-ONE after the file server is switched off).
         if (_openPages.TryGetValue("CosmosPacks", out object? packs) && packs is CosmosPacksViewModel packsPage)
             _ = packsPage.ReloadAsync();
     }
@@ -684,7 +683,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private HashSet<string> _allowed = new HashSet<string>(ServerPages);
 
     /// <summary>
-    /// The page that opens first and stays: the all-up overview (Ronny, 2026-12-02).
+    /// The page that opens first and stays: the all-up overview.
     /// </summary>
     public const string OverviewKey = "Overview";
 

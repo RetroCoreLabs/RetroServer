@@ -34,8 +34,6 @@ public partial class FirewallViewModel : ViewModelBase
     public IReadOnlyList<string> Choices { get; } = new[] { "Allow", "Deny" };
 
     // ---- the firewall's settings (firewall-config.json), loaded from and saved to the server ----
-    // Until 2026-11-10 the Enabled box was never loaded or sent, and the other settings had no
-    // place on this page at all.
 
     [ObservableProperty]
     private bool _firewallEnabled = true;

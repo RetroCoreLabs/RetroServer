@@ -17,7 +17,6 @@ ports, claims names, sends and receives. SINTRAN machines see it as a task on Re
 | How the contract changes without breaking programs | `src/docfx/xmsg/versioning.md` |
 | The C# client library | `RetroIO.Protocols.Xmsg.Plugins.Client` |
 | A complete small program (server XECHO and client XPING) | `src/tools/RetroIO.Tools.XmsgEcho` (`xmsg-echo`) |
-| Known limits of the node | `src/BUGS.md` |
 
 The same pages are on the RetroIO documentation site, section "XMSG programs".
 
@@ -36,7 +35,7 @@ In `xmsgnode-config.json` in RetroServer's data folder (RetroAdmin's XMSG node p
 
 The full list of the node's keys, links included: RetroIO `src/docfx/xmsg/programs-guide.md`, section 1.
 
-**RetroServer keeps no settings for programs** (Ronny, 2026-11-10). A program says what it needs when it connects:
+**RetroServer keeps no settings for programs.** A program says what it needs when it connects:
 the name to claim, the seats, the ports. The token is the only thing the two agree on; the program keeps it in its
 own settings file, never on its command line.
 
@@ -100,12 +99,10 @@ The line is drawn by what the code needs, not by how big it is:
   `src/tools/RetroIO.Tools.XmsgSync`) are programs. They are clients run for a person, with that person's
   settings (which folder, which SINTRAN user, which machine), and a long transfer must not run on the node's
   one working thread.
-- **No separate terminal client.** The old xmsgrunner `client` mode (CONNECT-TO a SINTRAN machine) is not
-  carried over: the login console already does that job (`connect N` or `connect NAME` after a RetroServer
+- **No separate terminal client.** The login console connects to a SINTRAN machine (`connect N` or `connect NAME` after a RetroServer
   login), and any telnet program is its client.
 
-The old xmsgrunner programs (RetroXmsg) had to be standalone because each owned its own link and so had to keep
-its own datagram sequence and link seed across restarts. On this port the node keeps all of that.
+The node keeps the datagram sequence and the link seed across restarts, so a program does not have to.
 
 ## Why not a DLL, why not raw frames
 
@@ -120,8 +117,7 @@ rules right on its own:
 - spotting a resent request and sending the same answer again;
 - answering a closed port with an error.
 
-Those rules would then exist once per program, each copy a little different. That is the mistake this project
-has paid for before.
+Those rules would then exist once per program, each copy a little different.
 
 **So the boundary sits where SINTRAN puts it for its own tasks.** A SINTRAN program never sees frames. It opens a
 port, claims a name, receives a letter, reads it, sends an answer and closes the port. A program on RetroServer
@@ -140,9 +136,6 @@ gets exactly that, one request per XMSG call, and RetroServer keeps every wire r
 | Port numbers and magic numbers (the address SINTRAN uses for a port) | Uses the numbers it is given |
 | | Reads what arrived, decides the answer, sends it |
 
-Where the node does not yet do one of these the way SINTRAN does (for example resending its own unanswered
-messages), RetroIO `src/BUGS.md` says so.
-
 ## Life of a connection
 
 - **The node's state lives on one thread, with no locks.** gRPC runs on its own threads, which only queue requests;
@@ -153,14 +146,15 @@ messages), RetroIO `src/BUGS.md` says so.
   restarted.
 - **The node acknowledges a frame before the program sees it**, so a slow program does not make a machine resend.
 
-## Still open
+## Programs on another computer
 
-- **How long a SINTRAN client waits for an answer.** Not measured; it decides a sensible time limit for programs.
-- **Programs on another computer** (built in RetroIO, 2026-12-09, waits for the next RetroIO package): with
-  `ProgramTlsEnabled` and `ProgramBindAddress` such as `0.0.0.0`, a program connects over TLS and logs in with a
-  RetroServer user; one on this computer needs no login. Example program side:
-  `PluginConnection.CreateChannel("https://server.example:5011", pin)` then
-  `PluginConnection.ConnectAsync(channel, "sync", "1.0", token, user, password)`.
-- **Admin UI:** a page listing the connected programs, their names, seats, ports and counters.
-- **A program in a language other than C# and Python, run against RetroServer.** The commands for Go, Java and
-  C++ in RetroIO's `other-languages.md` are each language's standard tools, not yet run against this contract.
+With `ProgramTlsEnabled` and `ProgramBindAddress` such as `0.0.0.0`, a program connects over TLS and logs in with a
+RetroServer user; one on this computer needs no login. Example program side:
+`PluginConnection.CreateChannel("https://server.example:5011", pin)` then
+`PluginConnection.ConnectAsync(channel, "sync", "1.0", token, user, password)`.
+
+## Not tested
+
+- How long a SINTRAN client waits for an answer. It decides a sensible time limit for programs.
+- Programs in languages other than C# and Python. The commands for Go, Java and C++ in RetroIO's
+  `other-languages.md` are each language's standard tools and have not been run against this contract.

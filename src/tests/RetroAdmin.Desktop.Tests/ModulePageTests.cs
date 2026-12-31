@@ -20,7 +20,7 @@ using RetroIO.Management.Contracts;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// The new layout (2026-12-02): one side panel row and one tab per module with its views inside, the module's state on
+/// The layout: one side panel row and one tab per module with its views inside, the module's state on
 /// its row and Overview card, the server in the title row, and the coloured icons setting.
 /// </summary>
 [TestFixture]

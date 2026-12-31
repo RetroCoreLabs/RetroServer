@@ -12,7 +12,7 @@ namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
 /// The XMSG Node page: the Ethernet hub, an HDLC line over TCP and an HDLC line on a serial port are switched on
-/// independently, any number at once (Ronny 2026-11-30, RetroIO 442fe64).
+/// independently, any number at once.
 /// </summary>
 [TestFixture]
 public class XmsgNodeLinkFieldsTests

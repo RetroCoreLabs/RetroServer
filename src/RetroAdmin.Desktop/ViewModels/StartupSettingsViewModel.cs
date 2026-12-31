@@ -17,7 +17,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
 /// RetroServer's start-up file (appsettings.json): log levels, file storage, Azure and the management addresses.
-/// Editable here since 2026-11-10 (Ronny's decision); the data folder is shown but set outside any file.
+/// Editable here; the data folder is shown but set outside any file.
 /// </summary>
 public partial class StartupSettingsViewModel : ViewModelBase
 {

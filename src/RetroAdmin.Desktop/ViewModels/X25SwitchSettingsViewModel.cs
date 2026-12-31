@@ -26,8 +26,8 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// and unknown keys in the file and checks every save with the switch's own reader, so a refused save comes back with
 /// the reason, naming the section and key.
 /// <para>
-/// When the switch is running, a save asks whether to restart the switch so it uses what was saved (Ronny,
-/// 2026-12-22). A restart restarts the switch alone, not RetroServer, and clears the calls that are up.
+/// When the switch is running, a save asks whether to restart the switch so it uses what was saved.
+/// A restart restarts the switch alone, not RetroServer, and clears the calls that are up.
 /// </para>
 /// </remarks>
 public partial class X25SwitchSettingsViewModel : ViewModelBase
@@ -365,8 +365,8 @@ public partial class X25ConfigGroup : ObservableObject
     /// Gets the chosen entry's fields, or an empty list while none is chosen (a numbered section with no entries).
     /// </summary>
     /// <remarks>
-    /// The page bound Selected.Fields until 2026-12-25; with nothing chosen Avalonia logged a binding error for every
-    /// empty section each time the page was drawn (found by LiveServerWindowTests, which fail on binding errors).
+    /// If the page bound Selected.Fields, then with nothing chosen Avalonia would log a binding error for every
+    /// empty section each time the page is drawn (LiveServerWindowTests fail on binding errors).
     /// </remarks>
     public ObservableCollection<X25ConfigField> SelectedFields => Selected?.Fields ?? NoFields;
 

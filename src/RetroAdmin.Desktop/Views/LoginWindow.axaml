@@ -11,7 +11,7 @@
         Background="{DynamicResource UiWindowBrush}">
 
   <!--
-    The sign-in window, redone 2026-12-02 to the UI style guide (sections 4, 5, 9 and 10).
+    The sign-in window, made to the UI style guide (sections 4, 5, 9 and 10).
 
     What was wrong with the old one, so it does not come back:
      - It had a FIXED height of 500 with the fields stacked from the top and the status box docked

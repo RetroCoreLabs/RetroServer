@@ -16,7 +16,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// (<see cref="BuildIdentity"/>, filled in by the CaptureGitIdentity target in src/Directory.Build.props).
 /// </summary>
 /// <remarks>
-/// Copied from RetroTerm's BuildIdentityTests (2026-11-24). BuildIdentity.cs is compiled into this test
+/// Copied from RetroTerm's BuildIdentityTests. BuildIdentity.cs is compiled into this test
 /// assembly (a linked file), which the same build target stamps, so these read a real stamp.
 /// </remarks>
 [TestFixture]

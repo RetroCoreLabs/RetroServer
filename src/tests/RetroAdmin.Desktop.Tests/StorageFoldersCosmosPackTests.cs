@@ -10,7 +10,7 @@ using RetroAdmin.Desktop.ViewModels;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// COSMOS file server packs in the storage list (RetroIO 9833dde): their folders are fixed by the file server.
+/// COSMOS file server packs in the storage list: their folders are fixed by the file server.
 /// </summary>
 [TestFixture]
 public class StorageFoldersCosmosPackTests

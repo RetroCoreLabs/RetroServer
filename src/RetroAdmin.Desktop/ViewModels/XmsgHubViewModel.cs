@@ -82,7 +82,7 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     private bool _removeUplinkLoginPassword;
 
     /// <summary>
-    /// Ticked: the hub also listens on its TLS port (RetroIO, 2026-12-12). The plain port does not change.
+    /// Ticked: the hub also listens on its TLS port. The plain port does not change.
     /// </summary>
     [ObservableProperty]
     private bool _tlsEnabled;
@@ -168,8 +168,8 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
     /// Gets the chosen frame's bytes, or a line saying to choose one.
     /// </summary>
     /// <remarks>
-    /// The page bound SelectedFrame.HexDump with a fallback until 2026-12-25; with no frame chosen Avalonia still logged
-    /// a binding error each time the page was drawn (found by LiveServerWindowTests, which fail on binding errors).
+    /// If the page bound SelectedFrame.HexDump with a fallback, then with no frame chosen Avalonia would still log
+    /// a binding error each time the page is drawn (LiveServerWindowTests fail on binding errors).
     /// </remarks>
     public string SelectedHexDump => SelectedFrame?.HexDump ?? "Select a frame to see its bytes.";
 
@@ -322,7 +322,7 @@ public partial class XmsgHubViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        // The on/off switch belongs to the Modules page (Ronny, 2026-12-02): send the server's current value, not the
+        // The on/off switch belongs to the Modules page: send the server's current value, not the
         // one read when this tab opened, so a change made there since is not undone.
         ApiResponse<XmsgHubSettingsDto>? now = await _connection.Api.GetXmsgHubSettingsAsync();
         if (now is not { Success: true, Data: not null })
@@ -664,8 +664,8 @@ public sealed class XmsgHubFrameRow
 }
 
 /// <summary>
-/// The XMSG hub's Settings page: the same settings as before, on a page of their own beside the Monitor page (Ronny,
-/// 2026-12-26: one page per job, as for Dial-up and the X.25 switch). It does not poll the hub.
+/// The XMSG hub's Settings page: on a page of its own beside the Monitor page
+/// (one page per job, as for Dial-up and the X.25 switch). It does not poll the hub.
 /// </summary>
 public sealed class XmsgHubSettingsViewModel : XmsgHubViewModel
 {

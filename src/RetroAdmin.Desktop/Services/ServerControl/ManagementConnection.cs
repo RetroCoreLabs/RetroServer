@@ -199,9 +199,8 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// <param name="address">The new address, for example https://localhost:5001.</param>
     /// <returns>Null when the address was taken, else why it was refused, in words for the user.</returns>
     /// <remarks>
-    /// Until 2026-11-24 the sign-in window let the user type an address and then went on using the
-    /// one read at start: the client was built once in the constructor, so editing the box did
-    /// nothing. Any token and live connection belong to the old server and are dropped.
+    /// The client is built again for the new address. Built once in the constructor, it would go on
+    /// using the address read at start, and editing the box in the sign-in window would do nothing. Any token and live connection belong to the old server and are dropped.
     /// </remarks>
     public async Task<string?> ChangeAddressAsync(string address)
     {
@@ -237,7 +236,7 @@ public sealed class ManagementConnection : IAsyncDisposable
     /// </summary>
     /// <returns>The server's own one-line description, or null when it did not say.</returns>
     /// <remarks>
-    /// Null also for a RetroServer older than 2026-11-24, which has no /version. The caller shows
+    /// Null also for an old RetroServer, which has no /version. The caller shows
     /// "unknown" then, never a guess.
     /// </remarks>
     public async Task<string?> GetServerBuildAsync()
@@ -289,7 +288,7 @@ public sealed class ManagementConnection : IAsyncDisposable
                     $"Connected to {_settings.Address}. Sign in to continue.");
 
             case ManagementApiClient.ProbeResult.NoRight:
-                // C7 (Ronny, 2026-12-12): a login that worked but has no right (403) is not "sign in": it is a
+                // A login that worked but has no right (403) is not "sign in": it is a
                 // different user that is needed.
                 return new ReachabilityResult(Reachability.NeedsCredentials,
                     $"Connected to {_settings.Address}, but this user has no right to manage the server. Sign in as an administrator.");

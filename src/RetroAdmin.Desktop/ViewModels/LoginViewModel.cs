@@ -166,8 +166,8 @@ public partial class LoginViewModel : ViewModelBase
 
         try
         {
-            // The address in the box is the one used. Until 2026-11-24 it was not: the
-            // connection kept the address read at start, so typing a new one did nothing.
+            // The address in the box is the one used, so the connection must be told: it starts with
+            // the address read at start.
             string? refused = await _connection.ChangeAddressAsync(Address);
             if (refused != null)
             {

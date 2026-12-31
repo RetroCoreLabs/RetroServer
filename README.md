@@ -97,14 +97,8 @@ each message goes as its bare bytes, with no length in front, the same as tnfsd 
 
 Not built or not proven yet, so not claimed as working:
 
-- **The COSMOS file server** (`*FA-SERVER`, switched on with `XmsgNode:FileServerEnabled`): the settings exist, but
-  it has not been checked live against a SINTRAN machine, and the folder-per-user rule and the password check
-  are not done.
-- A login console with `connect-to` a SINTRAN machine, X.25 routing and XOT.
 - PPP for dial-up, traffic out to the internet through the dial-up NAT (not tested), and a bridge from dial-up
   to the real LAN.
-
-See the plans linked under Status.
 
 ---
 
@@ -117,15 +111,13 @@ No tagged release yet, so the release and download badges above are empty until 
 - **The protocols are tested in RetroIO, not here.** This repository hosts and administers;
   one test project covers the admin app. See [Tests](#tests) for the last count.
 - **Every protocol starts off.** Each one is switched on in its settings file or for one run with
-  `--<Protocol>:Enabled=true`; an install from before 2026-11-23 keeps what it had. `RetroServer --help` lists
+  `--<Protocol>:Enabled=true`. `RetroServer --help` lists
   every setting.
 - **CI:** the build workflow runs `python src/eng/check-docs.py`, packs RetroIO and RetroFrame from their own
   public repositories into a local package folder, and then runs `./build.ps1`, the same script a developer and
   the release job run.
 - **Docker:** a Linux image, built and started by the CI build: [docs/DOCKER.md](src/docs/DOCKER.md).
-- **Plans:** [XMSG and X.25](src/docs/PLAN-XMSG-X25.md), [dial-up](src/docs/PLAN-DIALUP-ISP.md),
-  [XMSG plug-in servers](src/docs/XMSG-PLUGIN-SERVERS.md).
-- **Not yet measured:** throughput to a real 8-bit client. No number is claimed here.
+- **XMSG programs:** [how a program of your own joins the node](src/docs/XMSG-PLUGIN-SERVERS.md).
 
 ---
 ## Prerequisites
@@ -244,17 +236,16 @@ flowchart LR
 
 The GUID is what makes that safe: rename a user, or reach them through a different protocol's spelling of the name,
 and the ownership does not move. See
-`RetroIO.Identity` (`RetroIO/src/RetroIO.Identity/README.md`).
+[`RetroIO.Identity`](https://github.com/RetroCoreLabs/RetroIO/blob/main/src/RetroIO.Identity/README.md).
 
 ---
 
 ## What cannot be tested here
 
 **Nothing in this family speaks AUN as a client of a full Econet session.** We serve Econet and can watch it, but
-testing it end to end needs a BBC Micro, a Master, or BeebEm. That is recorded the same way in the manual test
-documents, and a section that cannot be run must be marked **SKIPPED**, never passed.
+testing it end to end needs a BBC Micro, a Master, or BeebEm.
 
-TNFS has no such gap: `tnfs-stress` (`RetroIO/src/tools/RetroIO.Tools.TnfsStress/README.md`) loads it hard, and
+TNFS has no such gap: [`tnfs-stress`](https://github.com/RetroCoreLabs/RetroIO/blob/main/src/tools/RetroIO.Tools.TnfsStress/README.md) loads it hard, and
 `RetroCommander` is a TNFS client.
 
 ---
@@ -265,14 +256,10 @@ TNFS has no such gap: `tnfs-stress` (`RetroIO/src/tools/RetroIO.Tools.TnfsStress
 |---|---|
 | `src/tests/RetroAdmin.Desktop.Tests` | The admin app: sign-in and server connection, the server start/stop controllers, settings pages (every server setting must have a page field), firewall and limits, DriveWire drive list, telemetry and XMSG hub rows, build identity |
 
-Last run: 139 tests, 139 passed, 0 failed, 0 skipped, 13 December 2026
-(`dotnet test RetroServer.slnx -c Release -nodeReuse:false`, run from `src/`).
+Run them with `dotnet test RetroServer.slnx -c Release -nodeReuse:false`, from `src/`.
 
 The protocols and the storage are tested in RetroIO. A protocol bug found here should become a test **there** —
 this repository hosts and administers; it does not implement.
-
-Manual test procedures are kept outside this repository, in the workspace's migration notes (a local folder that
-is not published), as `Manual tests - RetroServer.md`.
 
 ## About TNFS and Econet
 
@@ -290,16 +277,12 @@ typed: `*I AM`, `*CAT`, `*LOAD`.
 ---
 ## Conventions
 
-- Names follow the workspace naming standard; diagrams follow the workspace Mermaid palette. Both live one level
-  up in the workspace root, **outside this repository**, so they are paths rather than links: `NAMING.md` and
-  `MERMAID_COLOR_STANDARDS.md`.
 - `python src/eng/check-docs.py` checks every link and diagram here.
 - **The documentation site** (<https://retrocorelabs.github.io/RetroServer/>, built by
   `.github/workflows/docs.yml`) is these Markdown files, placed by `src/eng/gen_docs_site.py`. A new `.md` file must
   be added to the page list or the excluded list in that script, or `python src/eng/gen_docs_site.py --check`
   fails. Build it with `python src/eng/gen_docs_site.py` and then
   `mkdocs build --strict -f src/docs-site/build-site/mkdocs.yml -d <a folder outside the checkout>`.
-- The org is **RetroCoreLabs**. `HackerCorpLabs` is retired.
 
 ## Contributing
 

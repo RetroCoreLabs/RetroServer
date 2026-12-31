@@ -8,7 +8,7 @@
              x:DataType="vm:SettingsViewModel">
 
     <StackPanel Spacing="20">
-        <!-- One module per tab (TNFS or Econet). The on/off switch is on the Modules page, not here (Ronny, 2026-12-02). -->
+        <!-- One module per tab (TNFS or Econet). The on/off switch is on the Modules page, not here. -->
         <TextBlock Classes="heading" Text="{Binding Heading}"/>
 
         <Border Classes="card" IsVisible="{Binding ShowTnfs}">
@@ -73,7 +73,7 @@
                                Minimum="1"
                                Maximum="86400"/>
 
-                <!-- Safer TNFS logins (RetroIO 84721b3). Both are read when the TNFS server starts. -->
+                <!-- Safer TNFS logins. Both are read when the TNFS server starts. -->
                 <TextBlock Text="Addresses allowed to use TNFS, one range per line, such as 192.168.1.0/24 or fd00::/8 (empty: every address). Applies when the server restarts:"
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
@@ -97,7 +97,7 @@
                 <TextBox Text="{Binding EconetRootDirectory}"/>
 
                 <!-- With no disc list every folder in the root is a disc and the default is typed; with a disc list the
-                     default is picked from the discs, so a name that is not a disc cannot be given (2026-12-26). -->
+                     default is picked from the discs, so a name that is not a disc cannot be given. -->
                 <TextBlock Text="Default disc:"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
                 <TextBox x:Name="EconetDefaultDiscText" Text="{Binding EconetDiscName}" IsVisible="{Binding !HasEconetDiscs}"/>
@@ -148,7 +148,7 @@
                 <ComboBox ItemsSource="{Binding WireProfiles}"
                           SelectedItem="{Binding EconetWireProfile}"/>
 
-                <!-- RetroIO de4f1fa: Econet function 60h. -->
+                <!-- Econet function 60h. -->
                 <CheckBox IsChecked="{Binding EconetRemoteManagement}"
                           Content="Allow remote management of the file server from a BBC (Econet function 60h)"
                           Foreground="{DynamicResource UiTextBrush}"/>
@@ -162,7 +162,7 @@
                          PlaceholderText="1.100 = Classic1983"/>
 
                 <!-- The discs from their own storage: a grid with Add, Edit and Remove through forms, and each disc's state
-                     and problem from the server on its row (2026-12-26, replacing the one-disc-per-line text box). -->
+                     and problem from the server on its row. -->
                 <TextBlock Text="Discs from their own storage. None: every folder in the root is a disc. A change is saved at once and used when RetroServer next starts."
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>

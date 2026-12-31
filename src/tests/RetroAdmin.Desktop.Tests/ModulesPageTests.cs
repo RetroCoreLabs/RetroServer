@@ -17,7 +17,7 @@ using RetroFrame.Avalonia.Controls;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// The Modules page and the side panel by module (Ronny, 2026-12-02): Cancel puts the switches back, a module that is
+/// The Modules page and the side panel by module: Cancel puts the switches back, a module that is
 /// off has no side panel entries, and switching it off closes its tabs.
 /// </summary>
 [TestFixture]
@@ -39,7 +39,7 @@ public class ModulesPageTests
         Assert.That(tnfs.Enabled, Is.False);
         Assert.That(tnfs.IsChanged, Is.False);
 
-        Assert.That(Row(modules, ModulesViewModel.DialUp).CanChange, Is.True, "Dial-up has its management calls (RetroIO d9cfaf8), so its switch can change");
+        Assert.That(Row(modules, ModulesViewModel.DialUp).CanChange, Is.True, "Dial-up has its management calls, so its switch can change");
         Assert.That(Row(modules, ModulesViewModel.X25Switch).CanChange, Is.True, "the X.25 switch has its management calls (api/v1/x25switch), so its switch can change");
     }
 

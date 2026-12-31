@@ -50,7 +50,7 @@ public class TitleRowAndThemePickerTests
 
     /// <summary>
     /// The bottom row has RetroFrame's theme picker (palette button and pop-up, guide section 9), not a drop-down
-    /// list: the drop-down Ronny saw on 2026-12-02 did not match the guide.
+    /// list.
     /// </summary>
     [AvaloniaTest]
     public async Task BottomRow_HasTheSharedThemePicker()

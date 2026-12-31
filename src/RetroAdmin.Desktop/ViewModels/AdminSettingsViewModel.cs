@@ -18,7 +18,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// is connected to, the MCP server, the remembered window place, and about this build.
 /// </summary>
 /// <remarks>
-/// Ronny, 2026-12-02: the gear opens RetroAdmin's own settings; the server's settings are on the module pages and the
+/// The gear opens RetroAdmin's own settings; the server's settings are on the module pages and the
 /// start-up file stays in the side panel. The theme applies at once and saves itself (UI style guide: theme, zoom and
 /// text size are the settings that do not wait for Save). The connection is shown, not changed here: it is chosen in
 /// the sign-in window, because changing it means signing in again.

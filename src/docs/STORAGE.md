@@ -68,7 +68,7 @@ folder stays where it is. Restart the server afterwards.
 An Econet user with no home folder of their own now gets `users/NAME/econet`, made at their first login, with or
 without a root.
 
-How the folders show on each server (RetroIO 9ca571b):
+How the folders show on each server:
 
 - **Econet** shows the user's `users/NAME/shared` as `$.SHARED`, when the root is on one disc. A disc that is a
   folder (on this computer, TNFS, FTP or SFTP) gives each user `users/NAME/econet`, at login and at `*SDISC`. A disc
@@ -90,7 +90,7 @@ On the Users page, pick the user, type the new name next to **Rename** and press
 moves `users/OLD` to `users/NEW`, and changes the owner of the user's files on every storage. It also moves the
 user's top folder OLD to NEW in every COSMOS pack that is a folder (a pack that is a disk image is not changed), and
 changes OLD to NEW in the user's saved Econet home and library folders, only where a part of the path is exactly the
-old name, in capitals or not (RetroIO a4826b9). The page then says how
+old name, in capitals or not. The page then says how
 many folders were moved and owners changed, and lists anything it could not change, with the reason. A name another
 user already has is refused.
 
@@ -195,8 +195,8 @@ Each storage has a switch, **Check rights on this storage**. It is on the Who Se
 settings, and at the top of the Files and Rights browser. A change is used by the running servers at once.
 
 The switch is **on** unless somebody switched it off on purpose. A storage or disc saved off by an older version is
-checked anyway: the old setting is ignored. When the switch is turned off in RetroAdmin, the server saves both that it is off and that this was chosen
-(RetroIO 9ca571b). In a settings file, rights are off only with `CheckRights` false **and** `CheckRightsChosen` true.
+checked anyway: the old setting is ignored. When the switch is turned off in RetroAdmin, the server saves both that it is off and that this was chosen.
+In a settings file, rights are off only with `CheckRights` false **and** `CheckRightsChosen` true.
 
 - **Off:** the rights are kept and shown, but every user may do everything, as before rights existed.
 - **On:** the servers check them. A file with no rights of its own gets the SINTRAN defaults (everybody else read;

@@ -26,14 +26,13 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The packs and their rules are RetroIO's (management API <c>api/v1/cosmos-packs</c> and <c>api/v1/archive</c>,
-/// RetroIO cd84e79). Every change applies at once: RetroIO's CosmosPackHost changes the running file server's packs. A
+/// The packs and their rules are RetroIO's (management API <c>api/v1/cosmos-packs</c> and <c>api/v1/archive</c>).
+/// Every change applies at once: RetroIO's CosmosPackHost changes the running file server's packs. A
 /// machine writes a pack name before the user, as in (PACK-TWO:BOB)FILE:SYMB; with no pack name it gets the first pack
 /// in the list.
 /// </para>
 /// <para>
-/// Until 2026-12-26 the page was a list with the chosen pack's switches beside it and an add form always on the page.
-/// Ronny asked for the same grid and forms as the mounted volumes: Add, Edit and Remove each open a form or a question
+/// The page has the same grid and forms as the mounted volumes: Add, Edit and Remove each open a form or a question
 /// with Cancel.
 /// </para>
 /// </remarks>
@@ -259,7 +258,7 @@ public partial class CosmosPacksViewModel : ViewModelBase
         if (response is not { Success: true, Data: not null })
         {
             // The server answers 404 when the COSMOS file server is switched off. The packs read before go too: left in
-            // the list, the page showed packs nobody served (found 2026-12-26 by LiveServerWindowTests).
+            // the list, the page would show packs nobody serves (tested by LiveServerWindowTests).
             FileServerOn = false;
             Packs.Clear();
             SelectedPack = null;

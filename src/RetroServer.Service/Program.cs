@@ -59,7 +59,7 @@ public class Program
         // The settings file beside the program, at the lowest priority (a file in the start folder, the
         // environment and the command line all still win). Without it, starting the program from any
         // other folder loses the file, and with it the log levels: 16,035 log lines in 45 seconds
-        // instead of 135 (2026-12-02).
+        // instead of 135.
         JsonConfigurationSource besideProgram = new JsonConfigurationSource
         {
             Path = Path.Combine(AppContext.BaseDirectory, "appsettings.json"),
@@ -136,7 +136,7 @@ public class Program
         app.MapGet("/health", () => "OK").AllowAnonymous();
 
         // Which build this is, the same line as --version, so RetroAdmin's sign-in window can show
-        // the server's version before anyone has signed in (Ronny, 2026-11-24). It names the
+        // the server's version before anyone has signed in. It names the
         // version and commit and nothing else - no configuration, users or paths.
         app.MapGet("/version", () => BuildIdentity.Describe()).AllowAnonymous();
 
@@ -146,7 +146,7 @@ public class Program
         // Which build is running, in the log as well, since a service has no console for the banner.
         app.Logger.LogInformation("{Build}", BuildIdentity.Describe());
 
-        // C7 (Ronny, 2026-12-12): a management port another program holds, or an https address with no certificate,
+        // A management port another program holds, or an https address with no certificate,
         // used to end the server with a stack trace. Now the user gets one message that names the address and the
         // reason, and the program ends with its own exit code. A protocol server that cannot start (a taken TNFS,
         // Econet or DriveWire port) does not get here: only that server is marked failed and the rest runs.
@@ -183,7 +183,7 @@ public class Program
 
             ConsoleBox.LabelValue("  Swagger UI:        ", managementUrls[^1] + "/swagger");
 
-            // Warn, never block (Ronny, 2026-12-08): a built-in account that still takes the public
+            // Warn, never block: a built-in account that still takes the public
             // default password is named here for as long as it does.
             string[] open = await RetroIdpBootstrap.AccountsWithDefaultPasswordAsync(
                 app.Services.GetRequiredService<RetroIO.Identity.IRetroIDP>());
@@ -373,7 +373,7 @@ public class Program
     /// there, add it here too, or the help lies. No key is written back into an existing file: each
     /// file is written only when it does not exist yet, and then with the keys given included.
     /// Every protocol's Enabled is false unless switched on (checked in RetroIO's *ServerConfiguration
-    /// classes, 2026-11-24); the DriveWire line used to say true.
+    /// classes).
     /// </remarks>
     private static void PrintHelp()
     {

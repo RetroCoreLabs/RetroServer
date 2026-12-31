@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-      Every data grid in RetroAdmin (Ronny, 2026-12-26): columns can be made wider or narrower by dragging the line
+      Every data grid in RetroAdmin: columns can be made wider or narrower by dragging the line
       between two headers, a click on a header sorts by that column (a second click sorts the other way), and the grid
       shows a scroll bar across and down when its rows or columns do not fit. Set here once, so a new grid gets it
       without anyone remembering. A grid may still turn one of these off on itself, with a comment saying why.

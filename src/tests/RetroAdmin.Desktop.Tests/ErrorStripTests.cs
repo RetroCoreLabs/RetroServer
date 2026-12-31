@@ -73,7 +73,7 @@ public class ErrorStripTests
     }
 
     /// <summary>
-    /// A warning about the whole server (the default password, warn only - Ronny 2026-12-08) stays on every page and
+    /// A warning about the whole server (the default password, warn only) stays on every page and
     /// goes only when dismissed; a page error shown over it gives way to it again on the next page.
     /// </summary>
     [AvaloniaTest]

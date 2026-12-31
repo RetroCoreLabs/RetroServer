@@ -33,14 +33,12 @@ NAV = [
     ("Home", ["README.md"]),
     ("Applications", ["src/RetroServer.Service/README.md", "src/RetroAdmin.Desktop/README.md"]),
     ("Guides", ["src/docs/STORAGE.md", "src/docs/DOCKER.md", "src/docs/TELEMETRY.md", "src/docs/XMSG-PLUGIN-SERVERS.md", "src/docs/XMSG-NODE-LINKS.md"]),
-    ("Plans", ["src/docs/PLAN-XMSG-X25.md", "src/docs/PLAN-DIALUP-ISP.md", "src/docs/PLAN-STORAGE-ADMIN.md"]),
-    ("Project", [".github/CONTRIBUTING.md", ".github/SECURITY.md", "src/BUGS.md"]),
+    ("Project", [".github/CONTRIBUTING.md", ".github/SECURITY.md"]),
 ]
 
 # Tracked Markdown that is NOT on the site, each with the reason. A new .md file that is in
 # neither list makes --check fail, so a page is never left off by accident.
-# src/CLAUDE.md and src/README.template.md are not listed: both are gitignored, so they are never
-# tracked and never reach the site anyway.
+# Files that .gitignore names are not listed: they are never tracked and never reach the site.
 EXCLUDED = {
 }
 
@@ -147,7 +145,7 @@ def main():
         if rel not in tracked:
             errors.append(f"{rel}: in NAV but not tracked by git")
     # Checked against git, not the disk: a gitignored file exists on a developer's machine but
-    # not in CI's checkout, so a disk check passed locally and failed every CI run (2026-12-02).
+    # not in CI's checkout, so a disk check passed locally and failed every CI run.
     for rel in EXCLUDED:
         if rel not in tracked:
             errors.append(f"{rel}: in EXCLUDED but not tracked by git (remove it from the list)")

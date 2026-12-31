@@ -10,7 +10,7 @@ using RetroAdmin.Desktop.Services.ServerControl;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// RetroAdmin's settings moved from %APPDATA%\RetroServe to %APPDATA%\RetroAdmin (2026-11-24).
+/// RetroAdmin's settings moved from %APPDATA%\RetroServe to %APPDATA%\RetroAdmin.
 /// Every test works in its own temporary folder, never in the real %APPDATA%.
 /// </summary>
 [TestFixture]

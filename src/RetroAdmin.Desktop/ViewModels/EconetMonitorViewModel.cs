@@ -257,7 +257,7 @@ public partial class EconetMonitorViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// Logs a station's session off the Econet file server (RetroIO de4f1fa), then reads the session list again.
+    /// Logs a station's session off the Econet file server, then reads the session list again.
     /// </summary>
     /// <param name="session">
     /// The session row whose Log off button was pressed.

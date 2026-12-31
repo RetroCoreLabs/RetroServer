@@ -28,7 +28,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// <para>
 /// The X.25 switch's file is put in the data folder under the name the server gives a switch switched on with no file
 /// (x25switch.conf), and no file is named on the command line. So switching the switch on goes through the same path as
-/// a fresh install: the server picks that name itself. Before RetroIO 8498aa2d it refused instead.
+/// a fresh install: the server picks that name itself.
 /// </para>
 /// </remarks>
 public sealed class LiveServer : IAsyncDisposable
@@ -376,8 +376,8 @@ public sealed class LiveServer : IAsyncDisposable
 
     // A port the system says is free now, for TCP (and UDP too when asked), not one of a developer's own server.
     //
-    // A port for both is asked of UDP first, then checked for TCP. Until 2026-12-26 it was asked of TCP and checked
-    // for UDP, and a whole set-up failed now and then with "no free port found in 50 tries". Measured that day: Windows
+    // A port for both is asked of UDP first, then checked for TCP. Asked of TCP and checked
+    // for UDP, a whole set-up fails now and then with "no free port found in 50 tries". Measured: Windows
     // hands out TCP ports one after another, one counter for every program on the PC (13162, 13163, ...), and it blocks
     // UDP in whole ranges of 100 (netsh int ipv4 show excludedportrange protocol=udp: 49152-52646 here). When the TCP
     // counter walked into such a range, every next pick failed the UDP check. UDP's own pick never gives a blocked

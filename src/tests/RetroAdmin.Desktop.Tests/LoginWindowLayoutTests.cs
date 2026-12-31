@@ -24,7 +24,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// </summary>
 /// <remarks>
 /// The old window had a fixed height of 500: once the user name and password showed, the status box slid under
-/// the Sign in button (seen by Ronny, 2026-12-02). Pictures of each stage in Light and Retro Dark are saved in
+/// the Sign in button. Pictures of each stage in Light and Retro Dark are saved in
 /// page-screens for a person to look at.
 /// </remarks>
 [TestFixture]

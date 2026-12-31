@@ -11,7 +11,7 @@ using RetroAdmin.Desktop.ViewModels;
 namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
-/// Safer TNFS logins (RetroIO 84721b3): the address range boxes and the TNFS password line.
+/// Safer TNFS logins: the address range boxes and the TNFS password line.
 /// </summary>
 [TestFixture]
 public class TnfsLoginFieldsTests

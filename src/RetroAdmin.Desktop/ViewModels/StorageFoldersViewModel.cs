@@ -155,7 +155,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     public string CheckRightsHelp { get; } = Describe(typeof(StorageFolderSettingsDto), nameof(StorageFolderSettingsDto.CheckRights));
 
     /// <summary>
-    /// Gets the server's own words for the one root folder of the shared storage (RetroIO bd58fbb).
+    /// Gets the server's own words for the one root folder of the shared storage.
     /// </summary>
     public string RootHelp { get; } = Describe(typeof(StorageFolderSettingsDto), nameof(StorageFolderSettingsDto.Root));
 
@@ -216,8 +216,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     /// is made from).
     /// </returns>
     /// <remarks>
-    /// The values are those listed in the description of <see cref="StorageFolderStorageDto.Backend"/>
-    /// (RetroIO a2c4d14, 2026-11-30).
+    /// The values are those listed in the description of <see cref="StorageFolderStorageDto.Backend"/>.
     /// </remarks>
     public static string DescribeBackend(string backend)
     {
@@ -509,7 +508,7 @@ public partial class StorageFoldersViewModel : ViewModelBase
     /// <summary>
     /// Gets a value indicating whether the chosen storage is a COSMOS file server pack. Its folders are fixed by the
     /// file server (every user's folder is the pack folder and the user name), and only the rights check can be
-    /// changed; the server refuses any other change (RetroIO 9833dde).
+    /// changed; the server refuses any other change.
     /// </summary>
     public bool IsCosmosPack => IsCosmosPackId(SelectedStorage?.Id);
 

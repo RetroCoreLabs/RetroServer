@@ -54,7 +54,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
 
     /// <summary>
     /// Ticked: the node joins the COSMOS Ethernet hub. The three ways to reach the ND machine are switched on
-    /// independently, any number at once, all to the same machine (Ronny 2026-11-30, RetroIO 442fe64).
+    /// independently, any number at once, all to the same machine.
     /// </summary>
     [ObservableProperty]
     private bool _ethernetEnabled = true;
@@ -198,7 +198,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
     private int _serialSpeed = 115200;
 
     /// <summary>
-    /// Ticked: every frame sent or received on any link is written to a log file (RetroIO 7c07514).
+    /// Ticked: every frame sent or received on any link is written to a log file.
     /// </summary>
     [ObservableProperty]
     private bool _frameLogEnabled;
@@ -310,7 +310,7 @@ public partial class XmsgNodeSettingsViewModel : ViewModelBase
             return;
         }
 
-        // The on/off switch belongs to the Modules page (Ronny, 2026-12-02): send the server's current value, not the
+        // The on/off switch belongs to the Modules page: send the server's current value, not the
         // one read when this tab opened, so a change made there since is not undone.
         ApiResponse<XmsgNodeSettingsDto>? now = await _connection.Api.GetXmsgNodeSettingsAsync();
         if (now is not { Success: true, Data: not null })

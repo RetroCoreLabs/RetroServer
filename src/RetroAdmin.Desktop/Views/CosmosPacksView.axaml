@@ -5,8 +5,7 @@
              x:DataType="vm:CosmosPacksViewModel">
 
     <!-- The packs of the Norsk Data (COSMOS) file server, and the Norsk Data archive (RetroIO api/v1/cosmos-packs, api/v1/archive).
-         Every change applies at once. One row per pack; Add, Edit and Remove each open a form or a question (2026-12-26,
-         replacing the list with switches beside it and the add form that was always on the page). -->
+         Every change applies at once. One row per pack; Add, Edit and Remove each open a form or a question. -->
     <!-- No local styles: buttons, headings and help text come from RetroFrame (UI style guide sections 10 and 11). -->
 
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">

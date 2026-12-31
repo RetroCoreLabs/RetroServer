@@ -4,7 +4,7 @@
              x:Class="RetroAdmin.Desktop.Views.EconetDiscFormView"
              x:DataType="vm:EconetDiscFormViewModel">
 
-    <!-- One Econet disc from its own storage (2026-12-26, replacing the one-disc-per-line text box). -->
+    <!-- One Econet disc from its own storage. -->
     <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
         <TextBlock Grid.Row="0" Text="Disc number" VerticalAlignment="Center"/>
         <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="DiscNumber" Value="{Binding Number}" Minimum="0" Maximum="15" FormatString="0"/>

@@ -25,8 +25,9 @@ you know why, `-Clean`.
 
 ### The part that will stop you first: the local package feed
 
-This repository does not reference RetroIO by project. It references it as NuGet packages, pinned
-in `Directory.Packages.props` to version `0.1.0-local.*`. Those packages are not on nuget.org
+This repository does not reference [RetroIO](https://github.com/RetroCoreLabs/RetroIO) (the protocols
+and the storage) or [RetroFrame](https://github.com/RetroCoreLabs/RetroFrame) (the window parts) by
+project. It references them as NuGet packages, set in `src/Directory.Packages.props` to version `0.1.0-local.*`. Those packages are not on nuget.org
 yet, so a plain `dotnet restore` on a fresh clone cannot find them.
 
 What you need:
@@ -34,18 +35,19 @@ What you need:
 ```
 <the folder you work in>
 ├── RetroIO/          <- cloned beside this repository
+├── RetroFrame/       <- cloned beside this repository
 ├── RetroServer/
-└── localfeed/        <- created by the command below
+└── localfeed/        <- created by the commands below
 ```
 
 ```powershell
-# in the RetroIO clone
+# in the RetroIO clone, and again in the RetroFrame clone
 pwsh -File src\eng\publish-local.ps1
 ```
 
-That packs every RetroIO package into `../localfeed` with a fresh timestamp. `nuget.config` in
-this repository points at `..\localfeed`, which resolves against the folder holding the config
-file - so the feed is found with no absolute path anywhere. A fresh timestamp on every pack is
+That packs every package into `localfeed` with a fresh timestamp. `src/nuget.config` in this
+repository points at that folder with a path relative to the config file - so the feed is found with
+no absolute path anywhere. A fresh timestamp on every pack is
 deliberate: it is what stops the NuGet cache serving a stale DLL after a RetroIO change.
 
 > [!IMPORTANT]
@@ -75,9 +77,7 @@ deliberate: it is what stops the NuGet cache serving a stale DLL after a RetroIO
 
 ### Naming
 
-Package id = root namespace = folder name. The standard is `NAMING.md`, kept beside the
-repositories. The organisation is **RetroCoreLabs**; the old name `HackerCorpLabs` is retired and
-must not appear in anything new.
+Project name = root namespace = folder name, starting with `RetroServer.` or `RetroAdmin.`.
 
 ---
 
@@ -89,7 +89,7 @@ python src\eng\check-docs.py
 
 It must exit 0. It fails on a relative link that does not resolve, a relative link that escapes
 the repository root, a machine-specific absolute path, and a Mermaid diagram that is malformed or
-breaks `MERMAID_COLOR_STANDARDS.md`.
+uses other colours than the checker allows.
 
 > [!WARNING]
 > **Never put an absolute path in anything committed here.** A drive letter or a home directory is
@@ -109,7 +109,7 @@ python src\eng\gen_docs_site.py
 mkdocs build --strict -f src\docs-siteuild-site\mkdocs.yml -d <a folder outside the checkout>
 ```
 
-A README follows `README-TEMPLATE.md`, beside the repositories: one sentence at the top that a
+A README has this shape: one sentence at the top that a
 stranger to the subject understands, four badges that can each be wrong, install before
 build-from-source, every application in a table linking its own README, licence last.
 

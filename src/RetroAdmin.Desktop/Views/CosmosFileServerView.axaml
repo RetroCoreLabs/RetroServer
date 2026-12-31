@@ -4,7 +4,7 @@
              x:Class="RetroAdmin.Desktop.Views.CosmosFileServerView"
              x:DataType="vm:CosmosFileServerPage">
 
-    <!-- The COSMOS file server's settings, moved here from the XMSG node page (Ronny, 2026-12-02: its own module).
+    <!-- The COSMOS file server's settings, on a page of their own: it is its own module.
          They are part of the node's settings on the server, so this page edits the same copy as the node page and
          Save writes both. On or off: the Modules page. -->
     <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">

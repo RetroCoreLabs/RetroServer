@@ -22,7 +22,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// Edit and Remove through forms with Cancel.
 /// </summary>
 /// <remarks>
-/// Ronny, 2026-12-26: a mistake in the disc settings must never stop RetroServer, and the discs must be a proper settings
+/// A mistake in the disc settings must never stop RetroServer, and the discs must be a proper settings
 /// window like the Mounted volumes page, with every disc problem shown clearly on the row of the disc that failed. The
 /// server here starts with one good disc (WORK) and one whose folder does not exist (GAMES).
 /// </remarks>

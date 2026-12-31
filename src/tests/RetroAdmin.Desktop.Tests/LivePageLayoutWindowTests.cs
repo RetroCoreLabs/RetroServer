@@ -19,8 +19,7 @@ namespace RetroAdmin.Desktop.Tests;
 /// Settings tabs.
 /// </summary>
 /// <remarks>
-/// Ronny, 2026-12-26: the XMSG hub had one combined page, unlike Dial-up and the X.25 switch, which have a Monitor and
-/// a Settings page.
+/// The XMSG hub has a Monitor and a Settings page, as Dial-up and the X.25 switch have.
 /// </remarks>
 [TestFixture]
 [NonParallelizable]

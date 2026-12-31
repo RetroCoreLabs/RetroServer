@@ -9,7 +9,7 @@
     <!-- Who sees what on each storage: home, public and other folders, and the default user (RetroIO api/v1/storage-folders).
          The grey help text under each field is the server's own description of it. -->
 
-    <!-- The Server page layout (2026-12-26): the heading stays at the top; the page under it scrolls. -->
+    <!-- The Server page layout: the heading stays at the top; the page under it scrolls. -->
     <DockPanel>
         <TextBlock Classes="heading" Text="Who sees what" DockPanel.Dock="Top" Margin="0,0,0,12"/>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
@@ -32,11 +32,11 @@
                 </Border>
 
                 <StackPanel Spacing="14" IsVisible="{Binding HasStorage}">
-                    <!-- A COSMOS pack: the file server fixes its folders; only the rights check can change (RetroIO 9833dde). -->
+                    <!-- A COSMOS pack: the file server fixes its folders; only the rights check can change. -->
                     <TextBlock Classes="help" IsVisible="{Binding IsCosmosPack}" TextWrapping="Wrap"
                                Text="This is a COSMOS file server pack. Its folders are fixed by the file server: every user's folder is the pack folder and the user name. Only Check rights can be changed here; it turns the pack's security on or off."/>
 
-                    <!-- The shared storage's one root folder and the move into its layout (RetroIO bd58fbb, 0e95da6). -->
+                    <!-- The shared storage's one root folder and the move into its layout. -->
                     <Border Classes="card" IsVisible="{Binding IsSharedStorage}">
                         <StackPanel Spacing="10">
                             <TextBlock Classes="section" Text="One root folder for every file server"/>

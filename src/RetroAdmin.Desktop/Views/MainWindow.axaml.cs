@@ -64,7 +64,7 @@ public partial class MainWindow : Window
                 }));
             }
 
-            // Every start opens with Overview only; tabs are not remembered (Ronny, 2026-12-02).
+            // Every start opens with Overview only; tabs are not remembered.
             _shell.NavigateCommand.Execute(MainWindowViewModel.OverviewKey);
         }
     }

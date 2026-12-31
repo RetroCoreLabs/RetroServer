@@ -60,6 +60,6 @@
         </Style.Resources>
     </Style>
 
-    <!-- The side panel entry style (was Button.NavButton) and the data grid styles moved to RetroFrame (SideNavItem and
-         RetroFrame.axaml) on 2026-12-02: every Retro app shares them. -->
+    <!-- The side panel entry style (was Button.NavButton) and the data grid styles are in RetroFrame (SideNavItem and
+         RetroFrame.axaml): every Retro app shares them. -->
 </Styles>

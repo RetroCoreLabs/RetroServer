@@ -13,7 +13,7 @@ SignalR **management API**, and runs as a console application, as a **Windows se
 ([docs/DOCKER.md](../docs/DOCKER.md)).
 
 **Every protocol starts off.** Switch one on in its settings file (`"Enabled": true`) or for one run on the
-command line (`--Tnfs:Enabled=true`). An install from before 2026-11-23 keeps the switches it had.
+command line (`--Tnfs:Enabled=true`).
 
 ## Why you need it
 
@@ -26,8 +26,6 @@ afterwards.
 
 The management API is part of the server rather than a separate process for a simple reason — it needs the live
 objects. Statistics, sessions and settings are read from the running protocol servers, not from a file they wrote.
-`TnfsServerStatistics` used to be hardcoded zeroes in the API; it is now the same singleton the protocol server
-increments, which is the only way the number reported is the number that happened.
 
 ## What you can use it for
 
@@ -46,8 +44,8 @@ increments, which is the only way the number reported is the number that happene
 
 | # | Requirement | Why | How to check |
 |---|---|---|---|
-| P1 | .NET SDK as pinned in `global.json`, or the published exe | To build or run | `dotnet --info` |
-| P2 | RetroIO packed to the local feed | Restore | `dir ..\localfeed` |
+| P1 | .NET SDK as pinned in `src/global.json`, or the published exe | To build or run | `dotnet --info` |
+| P2 | RetroIO and RetroFrame packed to the local feed | Restore | `dir ..\localfeed` |
 | P3 | **UDP and TCP 16384 free** | TNFS | `netstat -ano \| findstr 16384` |
 | P4 | A free port for each other protocol you switch on: Econet UDP 32768, DriveWire TCP 65504, XMSG hub TCP 5010, XMSG node TCP 5011, dial-up TCP 6400 | Those protocols | `RetroServer --help` lists them |
 | P5 | Free HTTP port(s) for the API | `RetroAdmin`, Swagger | The defaults are printed at start-up |

@@ -21,8 +21,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Until 2026-12-26 this page was one big text box, one volume per line, and a change applied after a restart. Ronny
-/// asked for a grid and forms, and for changes to apply at once. The server (RetroIO's MountRegistry) moves every running
+/// A grid and forms; a change applies at once. The server (RetroIO's MountRegistry) moves every running
 /// Econet disc and COSMOS file server made from a changed volume to its new storage, and refuses to remove a volume that
 /// a module's settings name; the reason is shown in the form or in the page's red strip.
 /// </para>

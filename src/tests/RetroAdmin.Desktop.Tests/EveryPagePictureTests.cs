@@ -21,7 +21,6 @@ namespace RetroAdmin.Desktop.Tests;
 /// person to look at (folder all-pages beside the test output).
 /// </summary>
 /// <remarks>
-/// Ronny, 2026-12-02: "everything in RetroAdmin still looks bad" - until then only a handful of pages had pictures.
 /// No server answers here, so pages show their empty and offline state; the layout, text sizes and colours are what
 /// is being looked at.
 /// </remarks>

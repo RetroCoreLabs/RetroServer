@@ -19,10 +19,10 @@ namespace RetroAdmin.Desktop.ViewModels;
 
 /// <summary>
 /// An Explorer-style picker for a folder or a file on the SERVER computer, limited to the top folders the
-/// server allows (RetroIO a3c9550, api/v1/host-folders).
+/// server allows (api/v1/host-folders).
 /// </summary>
 /// <remarks>
-/// Ronny decided on 2026-11-30 that the picker shows only what is under a list of top folders kept in the
+/// The picker shows only what is under a list of top folders kept in the
 /// server's settings, so an admin login cannot read the names of every file on that computer. The list is
 /// edited here too. The picker belongs to a page (Norsk Data Disk Packs today); <see cref="Picked"/> tells it
 /// the chosen path.

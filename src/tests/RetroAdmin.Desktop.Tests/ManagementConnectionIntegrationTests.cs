@@ -78,7 +78,7 @@ public class ManagementConnectionIntegrationTests
             solutionDir = Directory.GetParent(solutionDir)!.FullName;
         }
 
-        // The service project, since everything moved under src/ (commit 8968a19).
+        // The service project, since everything moved under src/.
         string project = Path.Combine(solutionDir, "src", "RetroServer.Service", "RetroServer.Service.csproj");
         Assert.That(File.Exists(project), Is.True, $"RetroServer project not found at {project}");
 
@@ -104,7 +104,7 @@ public class ManagementConnectionIntegrationTests
                             $"--Management:Urls={TestManagementUrls} " +
                             $"--Tnfs:UdpPort={TestTnfsPort} --Tnfs:TcpPort={TestTnfsPort} " +
                             $"--Econet:UdpPort={TestEconetPort} " +
-                            "--DriveWire:Enabled=true --Tnfs:Enabled=true --Econet:Enabled=true " + // every protocol starts off (2026-11-23)
+                            "--DriveWire:Enabled=true --Tnfs:Enabled=true --Econet:Enabled=true " + // every protocol starts off
                             $"--DriveWire:Port={TestDriveWirePort} " +
                             $"--DriveWire:Drives:0:Path=\"{imagePath}\"",
                 UseShellExecute = false,
@@ -328,7 +328,7 @@ public class ManagementConnectionIntegrationTests
     [Test]
     public async Task ServerBuild_IsReadWithoutSigningIn_AndNamesRetroServer()
     {
-        // The sign-in window shows this before anyone has signed in (Ronny, 2026-11-24).
+        // The sign-in window shows this before anyone has signed in.
         await using ManagementConnection connection = Connect();
 
         string? build = await connection.GetServerBuildAsync();
@@ -353,7 +353,7 @@ public class ManagementConnectionIntegrationTests
     [Test]
     public async Task ChangeAddress_IsReallyUsed_ByTheNextProbe()
     {
-        // Until 2026-11-24 the address typed in the sign-in window was ignored: the client kept the
+        // The address typed in the sign-in window must be used: the client may not keep the
         // address it was built with. Start pointed at nothing, move to the real server, probe.
         await using ManagementConnection connection = new ManagementConnection(
             new ServerConnectionSettings

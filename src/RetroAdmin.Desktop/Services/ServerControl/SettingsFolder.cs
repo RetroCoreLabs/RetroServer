@@ -16,14 +16,14 @@ namespace RetroAdmin.Desktop.Services.ServerControl;
 /// (UI style guide section 17, RetroFrame's AppFolders).
 /// </summary>
 /// <remarks>
-/// They used to be in %APPDATA%\RetroAdmin, and before 2026-11-24, when the program was called RetroServe, in
+/// They used to be in %APPDATA%\RetroAdmin, and before that, when the program was called RetroServe, in
 /// %APPDATA%\RetroServe. A file that exists only in an old folder is copied to the new one the first time it is asked
 /// for, so the saved server address and theme are kept; the old folders are left as they were. When a file does not fit
 /// in the free space, the old one stays in use.
 /// </remarks>
 public static class SettingsFolder
 {
-    /// <summary>The folder name under %APPDATA% before 2026-11-24.</summary>
+    /// <summary>The folder name under %APPDATA% when the program was called RetroServe.</summary>
     public const string OldName = "RetroServe";
 
     /// <summary>The app's name: its home folder and its hidden local folder.</summary>
@@ -42,7 +42,7 @@ public static class SettingsFolder
 
     /// <summary>The same, with given folders (for the tests).</summary>
     /// <param name="folders">The app's folders; their old folder is %APPDATA%\RetroAdmin.</param>
-    /// <param name="appData">The folder that holds the RetroServe folder from before 2026-11-24.</param>
+    /// <param name="appData">The folder that holds the old RetroServe folder.</param>
     /// <param name="fileName">The file name.</param>
     /// <returns>The path to read and write.</returns>
     public static string PathOf(AppFolders folders, string appData, string fileName)

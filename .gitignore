@@ -18,9 +18,7 @@ pcap-decode-sample.json
 /DOC/
 ## build.ps1 output - single-file executables, rebuildable
 publish/
-
-# Scaffold written by repo-standards\tools\apply-standards.ps1. Copy from it, then delete it.
-README.template.md
+# A README skeleton. Copy from it, then delete it.
 
 ## Documentation site build output (eng/gen_docs_site.py)
 src/docs-site/build-site/

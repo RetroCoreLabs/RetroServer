@@ -17,8 +17,7 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// (a folder on the server computer, a TNFS server, or a mounted volume), read-only, and the folder name in the root.
 /// </summary>
 /// <remarks>
-/// Until 2026-12-26 the discs were one text box, one disc per line. Ronny asked for a grid with forms, like the Mounted
-/// volumes page, and for every disc problem to show on the disc's row.
+/// The discs are a grid with forms, like the Mounted volumes page, and every disc problem shows on the disc's row.
 /// </remarks>
 public partial class EconetDiscFormViewModel : ViewModelBase
 {

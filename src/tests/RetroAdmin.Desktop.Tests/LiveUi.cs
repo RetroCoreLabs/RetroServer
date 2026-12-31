@@ -147,14 +147,14 @@ public static class LiveUi
 
         // Avalonia finds what is under the mouse in the last frame drawn, and a headless window draws only on a render
         // tick: so the window is drawn below before the hit test and the click, or the click lands where things were one
-        // layout ago (seen 2026-12-25: a side panel click hit nothing after the panel's rows had moved).
+        // layout ago (seen: a side panel click hit nothing after the panel's rows had moved).
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();
         Point? at = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), top!);
         Assert.That(at, Is.Not.Null, name + ": no place on screen");
 
         // The mouse moves there first, as a person's does: that also closes a tooltip left open by the last place the
-        // mouse was, which otherwise lies over the next control (seen 2026-12-25 on the side panel).
+        // mouse was, which otherwise lies over the next control (seen on the side panel).
         top!.MouseMove(at!.Value, RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();

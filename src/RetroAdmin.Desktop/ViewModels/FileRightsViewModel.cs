@@ -25,9 +25,9 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// </summary>
 /// <remarks>
 /// The rights and their rules are RetroIO's (management API <c>api/v1/rights</c> and
-/// <c>api/v1/users/{id}/friends</c>, RetroIO 2428c1c). The five letters are R read, W write, A append,
+/// <c>api/v1/users/{id}/friends</c>). The five letters are R read, W write, A append,
 /// C common and D directory; the lock stops anyone but an administrator deleting, renaming or saving over.
-/// <para><b>Two ways rights work (RetroIO 3a4b68f, Ronny's decision of 2026-11-30)</b></para>
+/// <para><b>Two ways rights work</b></para>
 /// The server says which one an entry uses:
 ///  - norsk-data: a SINTRAN disk image or a COSMOS pack. Owner, friends and everybody else, one level each, as SINTRAN
 ///    does; no grants, so the grants card is hidden.
@@ -653,7 +653,7 @@ public partial class FileRightsViewModel : ViewModelBase
             return;
         }
 
-        // A user id or a group id: the server tells them apart (RetroIO 3a4b68f).
+        // A user id or a group id: the server tells them apart.
         ApiResponse<FriendDto>? response = await _connection.Api.SetFriendAsync(owner.UserId, friend.Id, (FriendToAddRights ?? string.Empty).Trim().ToUpperInvariant());
         if (response is not { Success: true })
         {

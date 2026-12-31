@@ -5,7 +5,7 @@
              x:DataType="vm:MountsViewModel">
 
     <!-- The mounted volumes (mounts.json): storage that Econet discs and the COSMOS file server name with mount:ID.
-         One row per volume; Add, Edit and Remove each open a form or a question (2026-12-26, replacing the text box).
+         One row per volume; Add, Edit and Remove each open a form or a question.
          A change is used at once: the server moves everything running that was made from a changed volume. -->
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
         <TextBlock Classes="heading" Text="Mounted Volumes"/>

@@ -25,12 +25,11 @@ namespace RetroAdmin.Desktop.ViewModels;
 /// whether it is switched on and whether it is reporting right now, with a button to its monitor.
 /// </summary>
 /// <remarks>
-/// Ronny, 2026-12-02: "maybe start with one all-up monitoring". "Switched on" is the module's switch as the server's
+/// One page for the state of the whole server. "Switched on" is the module's switch as the server's
 /// settings have it (the Modules page). "Reporting" (IsReporting) means the server says the module's server runs now
 /// (api/v1/server/protocols), polled every two seconds; a module switched on but not running is on in the settings but
-/// did not start. Until 2026-12-25 "reporting" meant being in the telemetry list, which also lists stopped parts.
-/// Each card has one live figure, a metric of the module's own (2026-12-02); one call brings every module's metrics.
-/// It used to be the Dashboard: one card with the connection.
+/// did not start. The telemetry list does not say it: that also lists stopped parts.
+/// Each card has one live figure, a metric of the module's own; one call brings every module's metrics.
 /// </remarks>
 public partial class DashboardViewModel : ViewModelBase, IDisposable
 {
@@ -303,8 +302,8 @@ public partial class OverviewCard : ObservableObject
     /// </summary>
     /// <remarks>
     /// A module can run with its saved switch off: RetroServer started with --Tnfs:Enabled=true (and the same for every
-    /// module) runs it for that run only and leaves the file as it was. Until 2026-12-25 the card said "Off" then, while
-    /// the server served (found by LiveServerWindowTests). The COSMOS file server has no part of its own (it reports
+    /// module) runs it for that run only and leaves the file as it was. The card must not say "Off" then, while
+    /// the server serves (tested by LiveServerWindowTests). The COSMOS file server has no part of its own (it reports
     /// as the XMSG node), so a running node says nothing about it and it is never shown as running when it is off.
     /// </remarks>
     public ItemStatus Status => !Module.SavedEnabled
@@ -374,7 +373,7 @@ public partial class OverviewCard : ObservableObject
     /// <remarks>
     /// Whether it runs comes from the server's own list of protocol servers (api/v1/server/protocols), never from the
     /// telemetry list: a part stays in the telemetry list after it has stopped, and one that never started can be there
-    /// too, so until 2026-12-25 a stopped Econet showed as running (found by LiveServerWindowTests). The COSMOS file
+    /// too, so a stopped Econet would show as running (tested by LiveServerWindowTests). The COSMOS file
     /// server runs inside the XMSG node, so it runs when the node does.
     /// </remarks>
     /// <param name="sources">

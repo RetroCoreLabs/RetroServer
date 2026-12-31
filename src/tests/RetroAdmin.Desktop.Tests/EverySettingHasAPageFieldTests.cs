@@ -17,7 +17,7 @@ namespace RetroAdmin.Desktop.Tests;
 
 /// <summary>
 /// Every field of every settings type the management API sends is used by the RetroAdmin page that shows it
-/// (Ronny 2026-11-10: "a test that fails when a setting has no field"). The API half, that every key in a settings
+/// (a setting with no field makes it fail). The API half, that every key in a settings
 /// file is in the API, is <c>EverySettingHasAnApiFieldTests</c> in RetroIO.
 /// </summary>
 /// <remarks>

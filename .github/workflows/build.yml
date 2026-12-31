@@ -43,7 +43,7 @@ jobs:
 
       # The same script a developer runs and the release job runs: build, the tests with the
       # CI category filter, then publish both programs as single files. One way to build, so
-      # what CI checks is what gets released (2026-11-24). Warnings are errors already
+      # what CI checks is what gets released. Warnings are errors already
       # (TreatWarningsAsErrors in src/Directory.Build.props).
       - name: Build, test and publish
         shell: pwsh
