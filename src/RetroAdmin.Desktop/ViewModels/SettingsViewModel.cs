@@ -172,12 +172,6 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _econetDiscName = "RetroSrv";
 
-    /// <summary>
-    /// Whether a BBC may manage the Econet file server remotely (Econet function 60h). Off by default.
-    /// </summary>
-    [ObservableProperty]
-    private bool _econetRemoteManagement;
-
     [ObservableProperty]
     private int _econetUdpPort = 32768;
 
@@ -286,7 +280,6 @@ public partial class SettingsViewModel : ViewModelBase
             EconetNet = econet.Data.Net;
             EconetStation = econet.Data.Station;
             EconetEnableUdp = econet.Data.UdpEnabled;
-            EconetRemoteManagement = econet.Data.RemoteManagement;
             EconetEnabled = econet.Data.Enabled;
             EconetVersionString = econet.Data.VersionString ?? string.Empty;
             EconetStationByte = econet.Data.AunStationOctetIndex;
@@ -368,7 +361,6 @@ public partial class SettingsViewModel : ViewModelBase
                     Net = (byte)EconetNet,
                     Station = (byte)EconetStation,
                     UdpEnabled = EconetEnableUdp,
-                    RemoteManagement = EconetRemoteManagement,
                     Enabled = null,
                     // Empty text is sent as empty (not null, which would mean "keep").
                     VersionString = EconetVersionString,

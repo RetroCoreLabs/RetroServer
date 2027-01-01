@@ -148,11 +148,6 @@
                 <ComboBox ItemsSource="{Binding WireProfiles}"
                           SelectedItem="{Binding EconetWireProfile}"/>
 
-                <!-- Econet function 60h. -->
-                <CheckBox IsChecked="{Binding EconetRemoteManagement}"
-                          Content="Allow remote management of the file server from a BBC (Econet function 60h)"
-                          Foreground="{DynamicResource UiTextBrush}"/>
-
                 <TextBlock Text="Machines with another reply format, one per line (network.station = format):"
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource UiTextSecondaryBrush}"/>
