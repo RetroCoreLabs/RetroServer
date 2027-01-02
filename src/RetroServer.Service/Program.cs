@@ -1,4 +1,4 @@
-﻿//
+//
 // SPDX-License-Identifier: MIT
 // Copyright (c) 1985-2026 Ronny Hansen 
 // RetroCore Labs — https://github.com/RetroCoreLabs
@@ -46,17 +46,28 @@ public class Program
 
         if (TryGetServiceCommand(args, out string command))
         {
-            return WindowsServiceInstaller.Run(command);
+            return ServiceInstaller.Run(command);
         }
 
-        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+        // The settings that RetroAdmin saves in appsettings.json belong to the data folder, like every other setting. They
+        // were written in the folder the server was started from: another start folder gave other settings, and a service
+        // may not write beside its program.
+        string dataFolder = PathHelper.GetRetroFSPath();
+        Directory.CreateDirectory(dataFolder);
+        BringSettings(dataFolder);
+
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            Args = args,
+            ContentRootPath = dataFolder,
+        });
 
         // No-op when launched from a console; wires up the Service Control Manager lifetime when
         // the SCM started us. One binary, both roles, decided at runtime -- there is no flag and
         // no second executable.
         builder.Host.UseWindowsService();
 
-        // The settings file beside the program, at the lowest priority (a file in the start folder, the
+        // The settings file beside the program, at the lowest priority (the one in the data folder, the
         // environment and the command line all still win). Without it, starting the program from any
         // other folder loses the file, and with it the log levels: 16,035 log lines in 45 seconds
         // instead of 135.
@@ -71,7 +82,32 @@ public class Program
 
         builder.Configuration.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
         string[] managementUrls = ResolveManagementUrls(builder.Configuration);
-        builder.WebHost.UseUrls(managementUrls);
+        bool standardAddresses = managementUrls.Length == 0;
+        string? noCertificate = null;
+        if (standardAddresses)
+        {
+            // Nobody named an address: the plain one always, and the secure one when this computer has a certificate.
+            // Kestrel is asked, not the certificate store: only Kestrel knows which certificate it takes. A computer
+            // without the .NET SDK has none, and the server used to stop there. Both addresses are for this computer only.
+            managementUrls = new[] { DefaultHttpUrl };
+            builder.WebHost.ConfigureKestrel(kestrel =>
+            {
+                kestrel.ListenLocalhost(DefaultHttpPort);
+                try
+                {
+                    kestrel.ListenLocalhost(DefaultHttpsPort, listen => listen.UseHttps());
+                    managementUrls = new[] { DefaultHttpUrl, DefaultHttpsUrl };
+                }
+                catch (InvalidOperationException ex)
+                {
+                    noCertificate = ex.Message;
+                }
+            });
+        }
+        else
+        {
+            builder.WebHost.UseUrls(managementUrls);
+        }
 
         builder.Logging.AddConsole();
 
@@ -170,6 +206,13 @@ public class Program
             return ManagementStartFailure.ExitCode;
         }
 
+        if (noCertificate != null)
+        {
+            app.Logger.LogInformation(
+                "No secure address ({Url}): this computer has no certificate for it. {Plain} is in use. {Reason}",
+                DefaultHttpsUrl, DefaultHttpUrl, noCertificate);
+        }
+
         if (options.PrintBanners)
         {
             ConsoleBox.Top();
@@ -200,13 +243,47 @@ public class Program
     }
 
     /// <summary>
-    /// Addresses the embedded management API listens on by default.
+    /// Gives a data folder without an appsettings.json the one in use until now.
     /// </summary>
-    private static readonly string[] DefaultManagementApiUrls =
+    /// <param name="dataFolder">
+    /// The data folder.
+    /// </param>
+    /// <remarks>
+    /// The start folder first, then the program's own: the order in which the two used to win.
+    /// </remarks>
+    private static void BringSettings(string dataFolder)
     {
-        "http://localhost:5000",
-        "https://localhost:5001"
-    };
+        string target = Path.Combine(dataFolder, "appsettings.json");
+        string[] sources = { Environment.CurrentDirectory, AppContext.BaseDirectory };
+        for (int i = 0; i < sources.Length && !File.Exists(target); i++)
+        {
+            string source = Path.Combine(sources[i], "appsettings.json");
+            if (File.Exists(source))
+            {
+                File.Copy(source, target);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Port of the plain management address, used when no address is configured. On macOS, 5000 belongs to AirPlay.
+    /// </summary>
+    private static readonly int DefaultHttpPort = OperatingSystem.IsMacOS() ? 5050 : 5000;
+
+    /// <summary>
+    /// Port of the secure management address, used when no address is configured and there is a certificate.
+    /// </summary>
+    private const int DefaultHttpsPort = 5001;
+
+    /// <summary>
+    /// The plain management address, for this computer only.
+    /// </summary>
+    internal static readonly string DefaultHttpUrl = "http://localhost:" + DefaultHttpPort;
+
+    /// <summary>
+    /// The secure management address, for this computer only.
+    /// </summary>
+    private const string DefaultHttpsUrl = "https://localhost:5001";
 
     /// <summary>
     /// Configuration key that overrides those addresses.
@@ -226,13 +303,13 @@ public class Program
     /// Host configuration.
     /// </param>
     /// <returns>
-    /// Addresses to bind.
+    /// Addresses to bind; empty when none is configured, and the standard ones are used.
     /// </returns>
     private static string[] ResolveManagementUrls(IConfiguration configuration)
     {
         string? configured = configuration[ManagementUrlsKey];
 
-        if (string.IsNullOrWhiteSpace(configured)) return DefaultManagementApiUrls;
+        if (string.IsNullOrWhiteSpace(configured)) return Array.Empty<string>();
 
         return configured.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
@@ -419,8 +496,10 @@ public class Program
         Console.WriteLine("OPTIONS");
         Console.WriteLine("  --help, -h, /?                  Show this text and exit.");
         Console.WriteLine("  --version                       Show the version, git commit, branch and build date, and exit.");
+        Console.WriteLine("  --install                       Run as a service, with an account of its own and few rights. Needs an administrator.");
+        Console.WriteLine("  --uninstall                     Remove the service again. Its settings and files stay.");
         Console.WriteLine();
-        Console.WriteLine("  --Management:Urls=<url;url>     Management API addresses. (default http://localhost:5000;https://localhost:5001)");
+        Console.WriteLine("  --Management:Urls=<url;url>     Management API addresses. (default http://localhost:5000, and https://localhost:5001 with a certificate)");
         Console.WriteLine("  --Management:Swagger=true|false The API description page /swagger. (default true)");
         Console.WriteLine("  --Management:LogLines=<n>       Log lines kept for RetroAdmin. (default 1000)");
         Console.WriteLine("  --Telemetry:ExportIntervalSeconds=<n> How often metrics are sent. (default 60)");

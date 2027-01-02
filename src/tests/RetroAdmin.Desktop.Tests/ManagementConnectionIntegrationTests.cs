@@ -190,6 +190,26 @@ public class ManagementConnectionIntegrationTests
     }
 
     /// <summary>
+    /// The plain address is enough: RetroAdmin finds the server, signs in and gets live data over it. It is RetroAdmin's
+    /// standard address, because a computer without the .NET SDK has no certificate for the secure one.
+    /// </summary>
+    [Test]
+    public async Task PlainAddress_SignsInAndIsLive()
+    {
+        await using ManagementConnection connection = new ManagementConnection(new ServerConnectionSettings
+        {
+            Mode = ServerConnectionMode.Remote,
+            Address = "http://localhost:5110",
+        });
+        ConnectionResult result = await connection.ConnectAsync("admin", "retroadmin");
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Connected, Is.True, result.Message);
+            Assert.That(connection.IsLive, Is.True, "live data");
+        });
+    }
+
+    /// <summary>
     /// The DriveWire server hosted by RetroServer serves drive 0: sector 0 and the sector holding the file's data come back
     /// over TCP exactly as they are in the image.
     /// </summary>

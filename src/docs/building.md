@@ -19,6 +19,19 @@ NuGet packages. This repository is the **hosting** and the **administration**.
 | P8 | A Windows desktop session | `RetroAdmin` only | It is an Avalonia app |
 | P9 | **A real 8-bit machine or an emulator** | An end-to-end test | FujiNet, a BBC Micro, or BeebEm |
 
+In an empty folder, from nothing to the two programs:
+
+```powershell
+git clone https://github.com/RetroCoreLabs/RetroIO
+git clone https://github.com/RetroCoreLabs/RetroFrame
+git clone https://github.com/RetroCoreLabs/RetroServer
+pwsh -File RetroIO\src\eng\publish-local.ps1
+pwsh -File RetroFrame\src\eng\publish-local.ps1
+pwsh -File RetroServer\src\build.ps1
+```
+
+After that, in this repository:
+
 ```powershell
 # from the repository root
 .\src\build.ps1                          # build, test, publish both apps

@@ -1,14 +1,52 @@
 name: release
 # Push a tag like v1.2.3 and this builds, tests and publishes both applications as single
 # self-contained executables, writes 1.2.3 into every one of them, and attaches the zip to a
-# GitHub release. A tag with a hyphen (v1.2.3-rc.1) makes a pre-release.
+# GitHub release. The server alone is built for Linux and macOS, each on its own system. Every one of them is
+# installed as a service and checked before it is released. A tag with a hyphen (v1.2.3-rc.1) makes a pre-release.
 on:
   push:
     tags: [ 'v*' ]
 permissions:
   contents: write
 jobs:
+  server:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, runtime: linux-x64 }
+          - { os: ubuntu-24.04-arm, runtime: linux-arm64 }
+          - { os: macos-latest, runtime: osx-arm64 }
+          - { os: macos-15-intel, runtime: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/global.json
+      - name: Check out RetroIO
+        uses: actions/checkout@v4
+        with:
+          repository: RetroCoreLabs/RetroIO
+          path: RetroIO
+      - name: Pack RetroIO into the local feed
+        shell: pwsh
+        run: ./RetroIO/src/eng/publish-local.ps1 -Feed "$env:GITHUB_WORKSPACE/../localfeed"
+      - name: Publish the server
+        shell: pwsh
+        working-directory: src
+        run: ./eng/publish-server.ps1 -Runtime ${{ matrix.runtime }} -Version $env:GITHUB_REF_NAME.Substring(1)
+      - name: Install it as a service and check its rights
+        shell: pwsh
+        working-directory: src
+        run: ./eng/test-service.ps1 -Program "publish/RetroServer-$($env:GITHUB_REF_NAME.Substring(1))-${{ matrix.runtime }}/RetroServer"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-${{ matrix.runtime }}
+          path: src/publish/*.tar.gz
+          if-no-files-found: error
+
   release:
+    needs: server
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -80,12 +118,28 @@ jobs:
           "{0}: product name '{1}', file description '{2}'" -f $file, $info.ProductName, $info.FileDescription
           if ($info.ProductName -ne 'RetroAdmin') { throw "$file reports product name '$($info.ProductName)', expected 'RetroAdmin'" }
 
-      - name: Zip
+      - name: Install the server as a Windows service and check its rights
         shell: pwsh
-        run: Compress-Archive -Path src/publish/win-x64/* -DestinationPath "RetroServer-$env:VERSION-win-x64.zip"
+        working-directory: src
+        run: ./eng/test-service.ps1 -Program publish/win-x64/RetroServer.exe
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: servers
+          merge-multiple: true
+
+      - name: Zip, and the checksum of every file
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE src/publish/win-x64
+          New-Item -ItemType Directory -Force servers | Out-Null
+          Compress-Archive -Path src/publish/win-x64/* -DestinationPath "servers/RetroServer-$env:VERSION-win-x64.zip"
+          $files = Get-ChildItem servers -File | Sort-Object Name
+          if ($files.Count -ne 5) { throw "expected 5 downloads, found $($files.Count): $($files.Name -join ', ')" }
+          ($files | ForEach-Object { (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name }) -join "`n" | Set-Content servers/SHA256SUMS.txt
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: RetroServer-${{ env.VERSION }}-win-x64.zip
+          files: servers/*
           generate_release_notes: true
           prerelease: ${{ contains(env.VERSION, '-') }}

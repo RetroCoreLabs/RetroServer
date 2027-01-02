@@ -45,9 +45,12 @@ public enum ServerConnectionMode
 public sealed class ServerConnectionSettings
 {
     /// <summary>
-    /// Default management API address, matching the addresses RetroServer binds.
+    /// Default management API address: the one RetroServer always has. It answers on this computer only.
     /// </summary>
-    public const string DefaultAddress = "https://localhost:5001";
+    /// <remarks>
+    /// The secure one, https://localhost:5001, needs a certificate that a computer without the .NET SDK does not have.
+    /// </remarks>
+    public const string DefaultAddress = "http://localhost:5000";
 
     /// <summary>
     /// Service name used by <c>RetroServer.exe --install</c>.

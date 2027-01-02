@@ -10,6 +10,9 @@ COPY publish/ .
 
 # All data in one folder, mounted as a volume: settings files, users, state files, served folders, logs.
 ENV RETROFS_DATA_PATH=/data
+# Not as root: the base image has the account "app" for this, and it may write in /data and nowhere else.
+RUN mkdir /data && chown $APP_UID:$APP_UID /data && chmod 700 /data
+USER $APP_UID
 VOLUME /data
 
 # Inside a container "localhost" cannot be reached from outside, so the management API listens on

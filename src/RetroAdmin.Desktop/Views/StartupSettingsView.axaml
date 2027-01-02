@@ -42,7 +42,7 @@
                         </Grid>
 
                         <TextBlock Classes="section" Text="Management addresses" Margin="0,8,0,0"/>
-                        <TextBox Text="{Binding ManagementUrls}" PlaceholderText="empty = http://localhost:5000;https://localhost:5001"
+                        <TextBox Text="{Binding ManagementUrls}" PlaceholderText="empty = http://localhost:5000, and https://localhost:5001 with a certificate"
                                  ToolTip.Tip="Where RetroAdmin reaches the server, separated by ';'. A wrong address can lock RetroAdmin out after a restart."/>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">

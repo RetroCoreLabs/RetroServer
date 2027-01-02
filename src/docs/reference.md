@@ -17,7 +17,7 @@ What each service gives an old machine, which port it uses, where its settings a
 | **Dial-up ISP** | A machine dials in with its modem (`ATDT host:port`), logs in with a RetroServer user that has the dial-up right, and gets SLIP onto one subnet with NAT to the internet; `.2` on the subnet reaches this computer | TCP 6400 | `dialup-config.json` | yes |
 | **COSMOS file server** | Files and whole disk packs for Norsk Data machines, as `*FA-SERVER`. It runs inside the XMSG node: switching it on switches the node on too. See [STORAGE.md](STORAGE.md#norsk-data-disk-packs) | the node's links | `xmsgnode-config.json`, `FileServerEnabled` | yes |
 | **X.25 switch** | RetroX25's `x25switch` with its telnet management console and monitoring stream; ports, routes and users come from an x25switch configuration file | set in that file | `x25switch-config.json` | yes |
-| **Management API** | REST and SignalR for RetroAdmin and anything else that speaks HTTP; Swagger page at `/swagger` | HTTP 5000, HTTPS 5001 | `appsettings.json` | no |
+| **Management API** | REST and SignalR for RetroAdmin and anything else that speaks HTTP; Swagger page at `/swagger` | HTTP 5000, for this computer only; HTTPS 5001 too when the computer has a certificate | `appsettings.json` | no |
 
 ## What they share
 

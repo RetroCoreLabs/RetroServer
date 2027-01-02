@@ -141,7 +141,7 @@ public class ServerLifecycleControllerTests
         {
             Assert.That(settings.Mode, Is.EqualTo(ServerConnectionMode.LocalSubprocess),
                 "double-clicking the UI should still give you a running server");
-            Assert.That(settings.Address, Is.EqualTo("https://localhost:5001"));
+            Assert.That(settings.Address, Is.EqualTo("http://localhost:5000"), "the address every server has, with or without a certificate");
             Assert.That(settings.SupportsLifecycleControl, Is.True);
 
             // The old client trusted any certificate unconditionally, in every configuration.

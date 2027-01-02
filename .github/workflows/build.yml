@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'try/**' ]
   pull_request:
 jobs:
   build:
@@ -49,6 +49,43 @@ jobs:
         shell: pwsh
         working-directory: src
         run: ./build.ps1
+
+      # RetroServer --install on this build machine: its own account, no administrator rights, closed data folder.
+      - name: Install it as a Windows service and check its rights
+        shell: pwsh
+        working-directory: src
+        run: ./eng/test-service.ps1 -Program publish/win-x64/RetroServer.exe
+
+  # The same on Linux (systemd) and macOS (launchd).
+  service:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, runtime: linux-x64 }
+          - { os: macos-latest, runtime: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/global.json
+      - name: Check out RetroIO
+        uses: actions/checkout@v4
+        with:
+          repository: RetroCoreLabs/RetroIO
+          path: RetroIO
+      - name: Pack RetroIO into the local feed
+        shell: pwsh
+        run: ./RetroIO/src/eng/publish-local.ps1 -Feed "$env:GITHUB_WORKSPACE/../localfeed"
+      - name: Publish the server
+        shell: pwsh
+        working-directory: src
+        run: ./eng/publish-server.ps1 -Runtime ${{ matrix.runtime }}
+      - name: Install it as a service and check its rights
+        shell: pwsh
+        working-directory: src
+        run: ./eng/test-service.ps1 -Program publish/RetroServer-0.1.0-dev-${{ matrix.runtime }}/RetroServer
 
   # The Linux container: build the image (eng/build-docker.ps1) and check that it starts and
   # answers /health (eng/test-docker.ps1). Ubuntu runners have Docker and PowerShell.
