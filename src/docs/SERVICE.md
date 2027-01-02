@@ -6,7 +6,7 @@ A service starts with the computer, before anybody has signed in, and runs until
 
 | System | Install | Remove | Runs as | Its settings, users and files |
 |---|---|---|---|---|
-| [Windows](#windows) | `RetroServer.exe --install` | `RetroServer.exe --uninstall` | `NT SERVICE\RetroServer` | `C:\ProgramData\RetroServer` |
+| [Windows](#windows) | `RetroServer.exe --install` | `RetroServer.exe --uninstall` | `NT SERVICE\RetroServer` | `%ProgramData%\RetroServer` |
 | [Linux](#linux) | `sudo ./RetroServer --install` | `sudo ./RetroServer --uninstall` | `retroserver` | `/var/lib/retroserver` |
 | [macOS](#macos) | `sudo ./RetroServer --install` | `sudo ./RetroServer --uninstall` | `_retroserver` | `/Library/Application Support/RetroServer` |
 | [Docker](#docker) | `docker run` | `docker rm` | `app`, inside the container | the volume `/data` |
@@ -29,7 +29,7 @@ A service starts with the computer, before anybody has signed in, and runs until
    .\RetroServer.exe --install
    ```
 
-It copies the program to `C:\Program Files\RetroServer`, makes the service, starts it and tells you when it answers. You can delete the unpacked server afterwards; keep `RetroAdmin.Desktop.exe`.
+It copies the program to `%ProgramFiles%\RetroServer`, makes the service, starts it and tells you when it answers. You can delete the unpacked server afterwards; keep `RetroAdmin.Desktop.exe`.
 
 | You want to | In a terminal run as administrator |
 |---|---|
