@@ -1,6 +1,6 @@
 # RetroServer in a Docker container
 
-RetroServer can run as a Linux container. It is an option beside the normal Windows and Linux install.
+RetroServer can run as a Linux container. It is an option beside the [service](SERVICE.md) for Windows, Linux and macOS.
 
 ## Build the image
 
@@ -25,6 +25,8 @@ docker stop -t 30 retroserver
 - **All data is in `/data`**: the settings files (`tnfs-config.json`, `xmsghub-config.json`, ...), users,
   state files, served folders and logs. Mount a volume or a folder there, or the data goes with the
   container.
+- **It does not run as root** but as the account `app` (number 1654). A new volume fits by itself. A folder of your own
+  needs `sudo chown 1654 <folder>` once.
 - **Health check:** `GET /health` on the management port answers `OK` with no login.
 - **Which build is running:** `GET /version` on the management port answers with no login, with one line such as
   `RetroServer 0.1.0, commit 02bda36ecdac on main, built 24.Nov.2026 11:34:14`. It names the version, commit,

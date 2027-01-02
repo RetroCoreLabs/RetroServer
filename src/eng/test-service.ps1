@@ -87,6 +87,39 @@ try {
 }
 catch { Check 'a setting is saved' $false $_.Exception.Message }
 
+# The commands of docs/SERVICE.md, "Share a folder of your own", tried as the service sees the computer.
+if ($IsWindows) {
+    $share = Join-Path ([IO.Path]::GetTempPath()) "retroserver-share-$PID"
+    New-Item -ItemType Directory $share | Out-Null
+    icacls $share /grant "NT SERVICE\RetroServer:(OI)(CI)RX" | Out-Null
+    Check 'a folder is shared with it' ($LASTEXITCODE -eq 0 -and ((Get-Acl $share).Access.IdentityReference.Value -contains 'NT SERVICE\RetroServer'))
+    Remove-Item $share -Recurse
+}
+elseif ($IsLinux) {
+    function Test-AsService([string]$command) {
+        $main = systemctl show -p MainPID --value retroserver
+        sudo nsenter -t $main -m setpriv --reuid=retroserver --regid=retroserver --clear-groups sh -c $command 2>$null | Out-Null
+        return $LASTEXITCODE -eq 0
+    }
+    sudo install -d -o retroserver -g retroserver /srv/retro
+    Check 'a shared folder can be read' (Test-AsService 'ls /srv/retro')
+    Check 'but not written, until that is allowed' (-not (Test-AsService 'touch /srv/retro/x'))
+    Check 'home folders are hidden' (-not (Test-AsService "ls $HOME"))
+    sudo mkdir -p /etc/systemd/system/retroserver.service.d
+    "[Service]`nReadWritePaths=/srv/retro" | sudo tee /etc/systemd/system/retroserver.service.d/override.conf | Out-Null
+    sudo systemctl daemon-reload; sudo systemctl restart retroserver
+    Check 'then it can be written' (Test-AsService 'touch /srv/retro/x')
+    sudo rm -r /srv/retro /etc/systemd/system/retroserver.service.d
+    sudo systemctl daemon-reload
+}
+else {
+    sudo mkdir -p /Users/Shared/Retro
+    sudo chown _retroserver:_retroserver /Users/Shared/Retro
+    sudo -u _retroserver touch /Users/Shared/Retro/x
+    Check 'a shared folder can be written' ($LASTEXITCODE -eq 0)
+    sudo rm -r /Users/Shared/Retro
+}
+
 Invoke-Server '--install'
 Check 'installing again updates it' ($LASTEXITCODE -eq 0) "exit code $LASTEXITCODE"
 $text = if ($IsWindows) { Get-Content (Join-Path $data 'appsettings.json') -Raw } else { (sudo cat "$data/appsettings.json") -join "`n" }

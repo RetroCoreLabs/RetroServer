@@ -4,7 +4,7 @@
 
 The server. It hosts a **TNFS** server, an **Econet/AUN** file server and a **DriveWire** server over shared storage,
 an **XMSG hub** and **XMSG node** for Norsk Data machines, and a **dial-up** internet service; it exposes a REST and
-SignalR **management API**, and runs as a console application, as a **Windows service**, or in a **Docker** container
+SignalR **management API**, and runs as a console application, as a **service** on Windows, Linux and macOS, or in a **Docker** container
 ([docs/DOCKER.md](../docs/DOCKER.md)).
 
 **Every protocol starts off.** Switch one on in its settings file (`"Enabled": true`) or for one run on the
@@ -45,7 +45,7 @@ objects. Statistics, sessions and settings are read from the running protocol se
 | P4 | A free port for each other protocol you switch on: Econet UDP 32768, DriveWire TCP 65504, XMSG hub TCP 5010, XMSG node TCP 5011, dial-up TCP 6400 | Those protocols | `RetroServer --help` lists them |
 | P5 | Free HTTP port(s) for the API | `RetroAdmin`, Swagger | The defaults are printed at start-up |
 | P6 | Something to serve | Anything useful | A directory, or `econet-config.json` `Discs[]` |
-| P7 | Administrator rights | **Installing the Windows service only** | Running in the console needs none |
+| P7 | Administrator rights | **Installing the service only** | Running in the console needs none, and nor does the service |
 | P8 | `RETROFS_DATA_PATH` understood | It moves the data directory **and the image corpus** | `$env:RETROFS_DATA_PATH` |
 
 ```powershell
@@ -60,7 +60,7 @@ line. Two groups worth knowing:
 
 | Key | What it does |
 |---|---|
-| `Management:Urls` | Where the management API listens. Semicolon-separated. Defaults are printed at start-up |
+| `Management:Urls` | Where the management API listens. Semicolon-separated. By default `http://localhost:5000` (5050 on macOS), and `https://localhost:5001` when the computer has a certificate |
 | `Management:Swagger` | `true` serves the Swagger page at `/swagger` (default `true`) |
 | `Management:LogLines` | Log lines kept for RetroAdmin (default 1000) |
 | `Telemetry:OtlpEndpoint` | Send statistics and logs to an OpenTelemetry collector (default off); see [docs/TELEMETRY.md](../docs/TELEMETRY.md) |
@@ -69,14 +69,18 @@ line. Two groups worth knowing:
 `RetroServer --help` lists every key the server reads. A key that is not read fails silently, so check
 there rather than guessing.
 
-### Running as a Windows service
+### Running as a service
 
-The executable installs and manages itself: `RetroServer --install` and `RetroServer --uninstall` from an
-elevated prompt (they wrap `sc.exe`; `WindowsServiceInstaller` handles them). The service is named `RetroServer`,
-with the display name `RetroServer` (it used to be `RetroFS Server`). A service installed earlier keeps the old
-display name until you run `--uninstall` and then `--install`. When it runs as a
-service it **does not print the banners** (`WindowsServiceHelpers.IsWindowsService()`), so an empty console is not
-a failure.
+`RetroServer --install`, from an administrator's terminal, sets the server up as a service on Windows, Linux (systemd)
+and macOS (launchd); `RetroServer --uninstall` removes it. The service runs with an account of its own that has next to
+no rights, never as an administrator or root. [RetroServer as a service](../docs/SERVICE.md) has the steps for each
+system, and how to share a folder with it.
+
+`ServiceInstaller` holds what is the same everywhere, and `WindowsServiceInstaller`, `LinuxServiceInstaller` and
+`MacServiceInstaller` the rest. On Windows the service is named `RetroServer`, with the display name `RetroServer` (it
+used to be `RetroFS Server`); running `--install` over an earlier one changes its name and its account. It **does not
+print the banners** there (`WindowsServiceHelpers.IsWindowsService()`), so an empty console is not a failure.
+`src/eng/test-service.ps1` installs it on the build machines and checks its rights.
 
 ## What it hosts
 

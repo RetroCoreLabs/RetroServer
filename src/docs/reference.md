@@ -17,7 +17,7 @@ What each service gives an old machine, which port it uses, where its settings a
 | **Dial-up ISP** | A machine dials in with its modem (`ATDT host:port`), logs in with a RetroServer user that has the dial-up right, and gets SLIP onto one subnet with NAT to the internet; `.2` on the subnet reaches this computer | TCP 6400 | `dialup-config.json` | yes |
 | **COSMOS file server** | Files and whole disk packs for Norsk Data machines, as `*FA-SERVER`. It runs inside the XMSG node: switching it on switches the node on too. See [STORAGE.md](STORAGE.md#norsk-data-disk-packs) | the node's links | `xmsgnode-config.json`, `FileServerEnabled` | yes |
 | **X.25 switch** | RetroX25's `x25switch` with its telnet management console and monitoring stream; ports, routes and users come from an x25switch configuration file | set in that file | `x25switch-config.json` | yes |
-| **Management API** | REST and SignalR for RetroAdmin and anything else that speaks HTTP; Swagger page at `/swagger` | HTTP 5000, for this computer only; HTTPS 5001 too when the computer has a certificate | `appsettings.json` | no |
+| **Management API** | REST and SignalR for RetroAdmin and anything else that speaks HTTP; Swagger page at `/swagger` | HTTP 5000 (5050 on macOS), for this computer only; HTTPS 5001 too when the computer has a certificate | `appsettings.json` | no |
 
 ## What they share
 
@@ -27,9 +27,9 @@ What each service gives an old machine, which port it uses, where its settings a
 - **Firewall and limits.** A firewall with allow and block lists and network (CIDR) rules runs before
   authentication, so a refused host never presents credentials. Limits cap TCP connections, sessions in total,
   sessions per address and idle time; an audit log records security events.
-- **Three ways to run it:** a console app, a **Windows service** (`RetroServer --install` and `--uninstall`,
-  from an elevated prompt; the same exe, no banners as a service), or a **Linux Docker container**
-  ([DOCKER.md](DOCKER.md)).
+- **Three ways to run it:** a console app, a **service** on Windows, Linux and macOS (`RetroServer --install` and
+  `--uninstall`, by an administrator; the service itself has few rights: [SERVICE.md](SERVICE.md)), or a **Linux Docker
+  container** ([DOCKER.md](DOCKER.md)).
 - **Statistics and logs** look the same for every part (named, labelled metrics with the log beside them) and can
   be sent to an OpenTelemetry collector ([TELEMETRY.md](TELEMETRY.md)).
 - **Build identity.** `--version`, `--help`, the start-up log and the banner show the version, git commit, branch,
@@ -54,7 +54,7 @@ it happens, and edits the settings. Pages:
 `RetroServer --help` lists every setting the server reads. Any `Protocol:Key` can be given for one run, for
 example `--Tnfs:Enabled=true --Tnfs:RootDirectory=D:\disks`, or as an environment variable
 (`Telemetry__OtlpEndpoint=...`). `RETROFS_DATA_PATH` moves the data folder that holds the settings files, the
-identity store and the logs.
+identity store and the logs. The start-up settings and the folders of "Who sees what" are in `appsettings.json` there.
 
 TNFS runs over UDP and TCP, each switched on its own and each listening on the addresses given
 (`tnfs-config.json`: `EnableUdp`, `EnableTcp`, `UdpBindAddresses`, `TcpBindAddresses`; default both on, on
