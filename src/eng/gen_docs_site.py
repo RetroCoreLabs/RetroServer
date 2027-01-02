@@ -32,7 +32,7 @@ GITHUB = "https://github.com/RetroCoreLabs/RetroServer/blob/main/"
 NAV = [
     ("Home", ["README.md"]),
     ("Applications", ["src/RetroServer.Service/README.md", "src/RetroAdmin.Desktop/README.md"]),
-    ("Guides", ["src/docs/STORAGE.md", "src/docs/DOCKER.md", "src/docs/TELEMETRY.md", "src/docs/XMSG-PLUGIN-SERVERS.md", "src/docs/XMSG-NODE-LINKS.md"]),
+    ("Guides", ["src/docs/reference.md", "src/docs/STORAGE.md", "src/docs/DOCKER.md", "src/docs/TELEMETRY.md", "src/docs/XMSG-PLUGIN-SERVERS.md", "src/docs/XMSG-NODE-LINKS.md", "src/docs/how-it-works.md", "src/docs/building.md"]),
     ("Project", [".github/CONTRIBUTING.md", ".github/SECURITY.md"]),
 ]
 

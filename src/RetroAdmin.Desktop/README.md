@@ -1,9 +1,8 @@
 # RetroAdmin — the server administration app
 
-<!-- A still screenshot of RetroAdmin.Desktop doing its job. PNG, under 10 MB. Uncomment when
-     the capture exists; keep the alt text, it is all a screen reader gets.
-![RetroAdmin.Desktop in use.](../../docs/images/readme/RetroAdmin.Desktop.png)
--->
+The Overview page: a card for each service, with its state and what it is doing.
+
+![The RetroAdmin window with a card for each service of the server, six of them running.](https://raw.githubusercontent.com/RetroCoreLabs/RetroServer/main/src/docs/images/readme/overview.png)
 
 ## What it is
 
@@ -116,21 +115,25 @@ sequenceDiagram
 
 | Group | Page | What it does |
 |---|---|---|
-| Watch | Dashboard | Server state and a summary |
-| Watch | TNFS Monitor | Connections, requests, data moved; graphs over 12 hours, a week or a month |
-| Watch | Econet Monitor | Recent commands and file transfers |
-| Watch | XMSG Hub | The frames on the hub |
+| Top | Overview | A card for each module: its state, and what it is doing |
+| Top | Modules | Switch each module on or off, and restart one |
+| Modules | TNFS | Monitor: connections, requests, data moved; graphs over 12 hours, a week or a month. Settings: root folder, ports, session limits, who may connect |
+| Modules | Econet | Monitor: recent commands and file transfers. Settings: root, disc name, port, network and station, reply format, discs |
+| Modules | DriveWire | Port, bind address and the drive list |
+| Modules | XMSG hub | Monitor: the frames on the hub. Settings: ports, another hub to join, TLS, a capture file |
+| Modules | XMSG node | System numbers; how it reaches the ND machine: the Ethernet hub, an HDLC line over TCP (connecting out, or waiting on 127.0.0.1) and an HDLC line on a serial port, any number at once, all to the same ND, and a frame log that writes every frame on every link to a file; program port and token; file server. Applies when RetroServer restarts |
+| Modules | COSMOS file server, Dial-up, X.25 switch | The settings of each, and for the switch its ports and calls |
+| Server | Users and groups | RetroIDP accounts and groups with their rights, shared by every protocol |
+| Server | Firewall | Turn it on or off, allow and block lists, network (CIDR) rules |
+| Server | Limits and audit | Connection and rate limits, audit log |
+| Server | Who sees what, Files and rights | Which folders each user sees on a storage; the rights and friends on any file or folder ([STORAGE.md](../docs/STORAGE.md)) |
+| Server | Start-up file | Log levels, and where files are stored (local or Azure Blob Storage) |
+| Storage | ND disk packs, Mounted volumes, Volumes | The Norsk Data file server's disk packs and floppies from the Norsk Data archive; the mounted storage and its details |
 | Watch | Telemetry | Every part's named metrics and its log |
 | Watch | Logs | Live server log, filtered by level, searchable |
-| Serve | Volumes, Who Sees What, Files and Rights, Norsk Data Disk Packs, Mounted Volumes | The mounted storage and its details; which folders each user sees on a storage; the rights and friends on any file or folder; the Norsk Data file server's disk packs and floppies from the Norsk Data archive ([STORAGE.md](../docs/STORAGE.md)) |
-| Serve | Users & Groups | RetroIDP accounts, shared by every protocol |
-| Settings | Settings | TNFS (root folder, ports, session limits) and Econet (root, disc name, port, network and station, reply format, discs) |
-| Settings | DriveWire | Port, bind address and the drive list |
-| Settings | XMSG Node | System numbers; how it reaches the ND machine: the Ethernet hub, an HDLC line over TCP (connecting out, or waiting on 127.0.0.1) and an HDLC line on a serial port, any number at once, all to the same ND, and a frame log that writes every frame on every link to a file; program port and token; file server. Applies when RetroServer restarts |
-| Settings | Limits and Audit | Connection and rate limits, audit log |
-| Settings | Firewall | Turn it on or off, allow and block lists, network (CIDR) rules |
-| Settings | Start-up File | Log levels, and where files are stored (local or Azure Blob Storage) |
 | Control | Start / Stop button | Start and stop the server from the window |
+
+A module has its page in the side panel while it is switched on.
 
 A test, `EverySettingHasAPageFieldTests`, fails when a server setting has no field on a page.
 

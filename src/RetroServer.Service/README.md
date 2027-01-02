@@ -1,10 +1,5 @@
 # RetroServer — the file server
 
-<!-- A still screenshot of RetroServer.Service doing its job. PNG, under 10 MB. Uncomment when
-     the capture exists; keep the alt text, it is all a screen reader gets.
-![RetroServer.Service in use.](../../docs/images/readme/RetroServer.Service.png)
--->
-
 ## What it is
 
 The server. It hosts a **TNFS** server, an **Econet/AUN** file server and a **DriveWire** server over shared storage,
