@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>RetroAdmin</AssemblyName>
+    <!-- The file is RetroAdmin.Desktop(.exe); the bare lowercase product name is kept for a
+         command-line program. Everything a person sees still says RetroAdmin: Product and
+         AssemblyTitle are the texts Windows shows for the exe (Task Manager, the taskbar's menu,
+         the file's Details page). -->
+    <AssemblyName>RetroAdmin.Desktop</AssemblyName>
+    <Product>RetroAdmin</Product>
+    <AssemblyTitle>RetroAdmin</AssemblyTitle>
     <RootNamespace>RetroAdmin.Desktop</RootNamespace>
     <OutputType>WinExe</OutputType>
     <Nullable>enable</Nullable>

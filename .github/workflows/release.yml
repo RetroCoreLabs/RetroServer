@@ -69,6 +69,17 @@ jobs:
             if (-not $pv.StartsWith($env:VERSION)) { throw "$($e.Name) reports '$pv', expected $env:VERSION" }
           }
 
+      # The window program must be in the zip under the name the documentation gives, and must say
+      # its product name in the file details (what Task Manager and Explorer show).
+      - name: Check the window program's name
+        shell: pwsh
+        run: |
+          $file = 'src/publish/win-x64/RetroAdmin.Desktop.exe'
+          if (-not (Test-Path $file)) { throw "$file was not published" }
+          $info = (Get-Item $file).VersionInfo
+          "{0}: product name '{1}', file description '{2}'" -f $file, $info.ProductName, $info.FileDescription
+          if ($info.ProductName -ne 'RetroAdmin') { throw "$file reports product name '$($info.ProductName)', expected 'RetroAdmin'" }
+
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path src/publish/win-x64/* -DestinationPath "RetroServer-$env:VERSION-win-x64.zip"

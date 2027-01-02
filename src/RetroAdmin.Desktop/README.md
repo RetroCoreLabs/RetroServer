@@ -145,7 +145,7 @@ connection and the start/stop controllers.
 ```powershell
 cd src
 .\build.ps1                                   # builds, tests and publishes both apps
-publish\win-x64\RetroAdmin.exe                # run the published app
+publish\win-x64\RetroAdmin.Desktop.exe        # run the published app
 dotnet run --project RetroAdmin.Desktop        # or run it from source
 ```
 

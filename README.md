@@ -36,7 +36,7 @@ NuGet packages. This repository is the **hosting** and the **administration**.
 | Application | What it is | README |
 |---|---|---|
 | `RetroServer` | The server: TNFS, Econet, DriveWire, the XMSG hub and node, dial-up; a REST and SignalR management API | [README](src/RetroServer.Service/README.md) |
-| `RetroAdmin` | Avalonia desktop app to watch and administer a running server | [README](src/RetroAdmin.Desktop/README.md) |
+| `RetroAdmin.Desktop` | RetroAdmin: Avalonia desktop app to watch and administer a running server | [README](src/RetroAdmin.Desktop/README.md) |
 
 ---
 
