@@ -509,21 +509,19 @@ public sealed class AdminToolCatalog
         return char.ToUpperInvariant(name[0]) + name.Substring(1) + ".";
     }
 
-    // The client's XML documentation, shipped in its package and copied beside RetroAdmin
-    // (CopyDocumentationFilesFromPackages). Keys are "M:Type.Method" without the parameter list,
+    // The client's XML documentation, shipped in its package and embedded in RetroAdmin (the
+    // EmbeddedResource in RetroAdmin.Desktop.csproj). Keys are "M:Type.Method" without the parameter list,
     // which is enough because the client has no two calls with the same name, plus "#returns" and
     // "#parameter" for those parts.
     private static Dictionary<string, string> ReadClientDocs()
     {
         Dictionary<string, string> docs = new Dictionary<string, string>(StringComparer.Ordinal);
-        string path = Path.Combine(AppContext.BaseDirectory, typeof(ManagementApiClient).Assembly.GetName().Name + ".xml");
-        if (!File.Exists(path))
-        {
-            return docs;
-        }
+        string resource = typeof(ManagementApiClient).Assembly.GetName().Name + ".xml";
+        using Stream stream = typeof(AdminToolCatalog).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"The documentation {resource} is missing from the program; RetroAdmin.Desktop.csproj embeds it.");
 
         XmlDocument xml = new XmlDocument();
-        xml.Load(path);
+        xml.Load(stream);
         XmlNodeList? members = xml.SelectNodes("/doc/members/member");
         if (members == null)
         {

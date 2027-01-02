@@ -174,19 +174,18 @@ $exes | ForEach-Object {
     Write-Host ("  {0,-22} {1,8:N1} MB  {2}" -f $_.Name, ($_.Length / 1MB), $v)
 }
 
-# Loose DLLs beside the exes mean the single-file switches did not do their job. Say so loudly
-# rather than let someone copy one exe to another machine and find out there.
-$loose = Get-ChildItem $Output -Recurse -File | Where-Object { $_.Extension -in '.dll', '.pdb' }
+# Loose files beside the exes mean the single-file switches did not do their job, or a package's
+# documentation or debug files were copied out. Stop here rather than let someone copy one exe to
+# another machine and find out there. appsettings.json is the server's settings file, not one of these.
+$loose = Get-ChildItem $Output -Recurse -File | Where-Object { $_.Extension -in '.dll', '.pdb', '.xml' }
 Write-Host ''
 if ($loose) {
-    Write-Host "  WARNING: $($loose.Count) loose .dll/.pdb file(s) in the output:" -ForegroundColor Yellow
     $loose | Select-Object -First 15 | ForEach-Object {
         Write-Host ("    " + $_.FullName.Substring($Output.Length + 1)) -ForegroundColor Yellow
     }
-    Write-Host '  These are NOT bundled. The exes are not standalone.' -ForegroundColor Yellow
-} else {
-    Write-Host '  No loose .dll or .pdb - every exe is standalone.' -ForegroundColor Green
+    throw "$($loose.Count) loose .dll/.pdb/.xml file(s) beside the exes (the first are listed above). If they are left from an older publish, run again with -Clean."
 }
+Write-Host '  No loose .dll, .pdb or .xml - every exe is standalone.' -ForegroundColor Green
 
 Write-Host ''
 Write-Host "  Output: $Output"

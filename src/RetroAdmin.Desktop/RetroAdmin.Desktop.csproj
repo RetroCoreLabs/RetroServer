@@ -16,9 +16,6 @@
          lamps, which break the bars up at that size, and keep the bare stack. -->
     <ApplicationIcon>Assets\RetroAdmin.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <!-- The management client's XML documentation goes beside the program: the MCP tools take
-         their descriptions from it (Services/Mcp/AdminToolCatalog). -->
-    <CopyDocumentationFilesFromPackages>true</CopyDocumentationFilesFromPackages>
     <!-- USE_REST_API: Uncomment to use REST API instead of direct service access -->
     <!-- <DefineConstants>$(DefineConstants);USE_REST_API</DefineConstants> -->
   </PropertyGroup>
@@ -60,7 +57,14 @@
     <!-- Theme, shared styles and window frame (UI style guide section 14). -->
     <PackageReference Include="RetroFrame.Avalonia" />
     <PackageReference Include="RetroIO.Management.Contracts" />
-    <PackageReference Include="RetroIO.Management.Client" />
+    <!-- GeneratePathProperty gives the package's folder as PkgRetroIO_Management_Client, used below. -->
+    <PackageReference Include="RetroIO.Management.Client" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The management client's XML documentation goes inside the program: the MCP tools take
+         their descriptions from it (Services/Mcp/AdminToolCatalog), and RetroAdmin ships as one file. -->
+    <EmbeddedResource Include="$(PkgRetroIO_Management_Client)\lib\$(TargetFramework)\RetroIO.Management.Client.xml"
+                      LogicalName="RetroIO.Management.Client.xml" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- Its own build stamp for the sign-in window: the same file the service uses, internal in each. -->

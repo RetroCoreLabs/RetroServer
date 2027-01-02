@@ -66,14 +66,14 @@ public class AdminMcpServerTests
     }
 
     /// <summary>
-    /// Each tool is described by the client's XML documentation, not by its name in words, so the
-    /// documentation file really reaches the program folder.
+    /// Each tool is described by the client's XML documentation, not by its name in words, and the
+    /// documentation is inside the program: RetroAdmin ships as one file, with nothing beside it.
     /// </summary>
     [Test]
     public void EveryTool_HasTheClientsOwnDescription()
     {
         AdminToolCatalog catalog = new AdminToolCatalog(() => null, "http://test/mcp");
-        Assert.That(File.Exists(Path.Combine(AppContext.BaseDirectory, "RetroIO.Management.Client.xml")), Is.True);
+        Assert.That(typeof(AdminToolCatalog).Assembly.GetManifestResourceNames(), Does.Contain("RetroIO.Management.Client.xml"));
         Tool users = Find(catalog, "admin_get_users");
         Assert.That(users.Description, Does.Not.StartWith("Get users."));
         Assert.That(users.Description!.Length, Is.GreaterThan(40));

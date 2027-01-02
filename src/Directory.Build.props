@@ -96,6 +96,17 @@
       </AssemblyAttribute>
     </ItemGroup>
   </Target>
+
+  <!-- A publish with DebugType=none (build.ps1, the release) ships no debug symbols. That setting
+       covers only our own code: the SkiaSharp and HarfBuzzSharp native packages carry a .pdb beside
+       their native library, and publish copied both (105 MB) out beside the single exe. Leave every
+       .pdb out of such a publish. Same target as RetroCommander's. -->
+  <Target Name="LeaveOutSymbolsWhenAskedForNone" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(DebugType)' == 'none'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
