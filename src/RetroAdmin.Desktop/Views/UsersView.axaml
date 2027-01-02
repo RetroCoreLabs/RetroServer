@@ -35,17 +35,19 @@
                                       GridLinesVisibility="None"
                                       Height="220">
                                 <DataGrid.Columns>
+                                    <!-- The groups stand early, where they are in view at the window's own size; the yes/no columns are as wide as
+                                         their headings. What does not fit is reached with the scroll bar. -->
                                     <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="120"/>
                                     <DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" Width="120"/>
-                                    <DataGridTextColumn Header="Active" Binding="{Binding IsActiveText}" Width="60"/>
-                                    <DataGridTextColumn Header="TNFS" Binding="{Binding AllowTnfsText}" Width="55"/>
-                                    <DataGridTextColumn Header="Econet" Binding="{Binding AllowEconetText}" Width="65"/>
-                                    <DataGridTextColumn Header="Dial-up" Binding="{Binding AllowDialUpText}" Width="95"/>
+                                    <DataGridTextColumn Header="Groups" Binding="{Binding GroupsText}" Width="180"/>
+                                    <DataGridTextColumn Header="Active" Binding="{Binding IsActiveText}" Width="Auto"/>
+                                    <DataGridTextColumn Header="TNFS" Binding="{Binding AllowTnfsText}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Econet" Binding="{Binding AllowEconetText}" Width="Auto"/>
+                                    <DataGridTextColumn Header="Dial-up" Binding="{Binding AllowDialUpText}" Width="Auto"/>
                                     <DataGridTextColumn Header="Last TNFS" Binding="{Binding LastLoginTnfsText}" Width="130"/>
                                     <DataGridTextColumn Header="Last Econet" Binding="{Binding LastLoginEconetText}" Width="130"/>
                                     <DataGridTextColumn Header="Last dial-up" Binding="{Binding LastLoginDialUpText}" Width="130"/>
                                     <DataGridTextColumn Header="Last failed" Binding="{Binding LastFailedLoginText}" Width="130"/>
-                                    <DataGridTextColumn Header="Groups" Binding="{Binding GroupsText}" Width="*"/>
                                     <DataGridTemplateColumn Header="Actions" Width="Auto">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate x:DataType="services:UserInfo">
@@ -157,7 +159,7 @@
                                     </Grid>
 
                                     <!-- Econet file server limits. -->
-                                    <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding EditAllowEconet}">
+                                    <WrapPanel ItemSpacing="20" LineSpacing="6" IsVisible="{Binding EditAllowEconet}">
                                         <TextBox Text="{Binding EditEconetFreeSpace}" Width="260"
                                                  PlaceholderText="Econet free space in bytes (empty: 263172)"
                                                  ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
@@ -167,7 +169,7 @@
                                         <CheckBox Content="Econet locked" IsChecked="{Binding EditEconetLocked}"
                                                   ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                                                   Foreground="{DynamicResource UiTextBrush}"/>
-                                    </StackPanel>
+                                    </WrapPanel>
                                     <!-- Econet folders and discs. -->
                                     <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding EditAllowEconet}">
                                         <TextBox Grid.Column="0" Text="{Binding EditEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>

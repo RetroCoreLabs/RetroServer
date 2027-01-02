@@ -5,6 +5,7 @@
 // RetroFS -- Accessing yesterday's data with today's standards
 //
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
 using RetroAdmin.Desktop.Services.ServerControl;
@@ -125,6 +126,18 @@ public class LivePageLayoutWindowTests
             Assert.That(LiveUi.ButtonWith(form, "Create user"), Is.Not.Null);
             Named<TextBox>(form, "NewUserName").Text = "bob";
             Named<TextBox>(form, "NewUserPassword").Text = "bobpass1";
+
+            // With Econet allowed, its tick boxes stand inside the form, not cut off at its edge.
+            model.NewAllowEconet = true;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            LiveUi.Picture(form, "create-user-econet");
+            List<CheckBox> ticks = LiveUi.All<CheckBox>(form);
+            for (int i = 0; i < ticks.Count; i++)
+            {
+                Avalonia.Point right = ticks[i].TranslatePoint(new Avalonia.Point(ticks[i].Bounds.Width, 0), form)!.Value;
+                Assert.That(right.X, Is.LessThanOrEqualTo(form.ClientSize.Width), ticks[i].Content + " is cut off at the edge of the form");
+            }
+
             await form.PressMainAsync();
             Assert.That(form.Problem, Is.Empty, "the server refused the user");
             await LiveUi.WaitUntil(() => HasUser(oracle, "bob"), Slow, "the server to have the user bob");
@@ -163,6 +176,81 @@ public class LivePageLayoutWindowTests
         {
             LiveServerWindowTests.Close(window, shell);
         }
+    }
+
+    /// <summary>
+    /// The Users table can be read at the window's own size: no heading is cut, and the groups of each user are in view.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task UsersTable_HeadingsAreWhole_AndGroupsAreInView()
+    {
+        await using ManagementConnection connection = _server.NewConnection();
+        (MainWindow window, MainWindowViewModel shell) = await LiveServerWindowTests.SignInAsync(connection);
+        try
+        {
+            LiveServerWindowTests.ClickSide(window, "Users");
+            UsersView page = await LiveServerWindowTests.OnScreen<UsersView>(window);
+            UsersViewModel model = (UsersViewModel)page.DataContext!;
+            await LiveUi.WaitUntil(() => model.Users.Count > 0, Slow, "the users to load");
+            LiveUi.Picture(window, "users-table");
+            DataGrid grid = LiveUi.All<DataGrid>(page)[0];
+            double right = 0;
+            bool groups = false;
+            for (int i = 0; i < grid.Columns.Count; i++)
+            {
+                DataGridColumn column = grid.Columns[i];
+                right += column.ActualWidth;
+                if ((string)column.Header! == "Groups")
+                {
+                    groups = column.ActualWidth >= 100 && right <= grid.Bounds.Width;
+                }
+            }
+
+            Assert.That(CutHeadings(grid), Is.Empty, "headings cut short");
+            Assert.That(groups, Is.True, "the Groups column is in view");
+        }
+        finally
+        {
+            LiveServerWindowTests.Close(window, shell);
+        }
+    }
+
+    /// <summary>
+    /// Lists the column headings of a table that are on screen and cut short, each with its width and the width it needs.
+    /// </summary>
+    /// <param name="grid">
+    /// The table.
+    /// </param>
+    /// <returns>
+    /// The headings, empty when all are whole.
+    /// </returns>
+    internal static List<string> CutHeadings(DataGrid grid)
+    {
+        List<string> cut = new List<string>();
+        List<TextBlock> texts = LiveUi.All<TextBlock>(grid);
+        for (int i = 0; i < grid.Columns.Count; i++)
+        {
+            string heading = (string)grid.Columns[i].Header!;
+            TextBlock? shown = null;
+            for (int t = 0; t < texts.Count && shown == null; t++)
+            {
+                shown = texts[t].Text == heading ? texts[t] : null;
+            }
+
+            if (shown == null)
+            {
+                continue;
+            }
+
+            TextBlock whole = new TextBlock { Text = heading, FontSize = shown.FontSize, FontFamily = shown.FontFamily, FontWeight = shown.FontWeight };
+            whole.Measure(Avalonia.Size.Infinity);
+            if (shown.Bounds.Width + 0.5 < whole.DesiredSize.Width)
+            {
+                cut.Add(heading + " (" + shown.Bounds.Width + " of " + whole.DesiredSize.Width + ")");
+            }
+        }
+
+        return cut;
     }
 
     /// <summary>

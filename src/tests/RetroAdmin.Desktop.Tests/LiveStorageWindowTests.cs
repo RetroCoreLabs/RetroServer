@@ -182,6 +182,7 @@ public class LiveStorageWindowTests
             DataGrid grid = LiveUi.All<DataGrid>(page)[0];
             await LiveUi.WaitUntil(() => PackRowWith(grid, "PACK-ONE") != null, Slow, "the grid to list PACK-ONE", () => LiveUi.TextOf(grid));
             Assert.That(PackRowWith(grid, "PACK-ONE"), Does.Contain("Default"), "the Default column");
+            Assert.That(LivePageLayoutWindowTests.CutHeadings(grid), Is.Empty, "headings cut short");
 
             // Add a folder pack.
             LiveUi.Press(LiveUi.ButtonWith(page, "Add pack..."));

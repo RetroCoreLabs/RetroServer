@@ -164,7 +164,12 @@ public sealed class LiveServer : IAsyncDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true,
+
+            // The server reads appsettings.json from the folder it is started in, and saves the storage settings there.
+            // Started in the tests' own folder, it kept what one run had saved for the next.
+            WorkingDirectory = data,
         };
+        File.Copy(Path.Combine(Path.GetDirectoryName(exe)!, "appsettings.json"), Path.Combine(data, "appsettings.json"));
         string[] args =
         {
             "--Management:Urls=http://localhost:" + Num(http) + ";" + apiAddress,

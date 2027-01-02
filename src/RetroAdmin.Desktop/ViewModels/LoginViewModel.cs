@@ -217,9 +217,11 @@ public partial class LoginViewModel : ViewModelBase
 
             ReachabilityResult result = await _connection.ProbeAsync();
 
+            // The version is asked for before the state changes: the state brings the password box and the Sign in button,
+            // and a press on it while this check still ran was refused as busy and lost.
+            await ShowServerBuildAsync(result.ServerPresent);
             State = result.State;
             StatusMessage = result.Message;
-            await ShowServerBuildAsync(result.ServerPresent);
 
             // Already holding a usable token: nothing to ask for.
             if (result.State == Reachability.Ready) Connected?.Invoke();
@@ -269,9 +271,10 @@ public partial class LoginViewModel : ViewModelBase
 
                 if (probe.ServerPresent)
                 {
+                    // First the version, as in ConnectAsync.
+                    await ShowServerBuildAsync(true);
                     State = probe.State;
                     StatusMessage = probe.Message;
-                    await ShowServerBuildAsync(true);
                     if (probe.State == Reachability.Ready) Connected?.Invoke();
                     return;
                 }

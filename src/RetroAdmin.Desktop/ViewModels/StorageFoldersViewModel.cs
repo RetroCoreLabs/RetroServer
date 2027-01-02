@@ -377,9 +377,9 @@ public partial class StorageFoldersViewModel : ViewModelBase
             }
         }
 
-        HasStorage = pick != null;
         if (pick == null)
         {
+            HasStorage = false;
             _connection.RaiseError("The server has no storage with these settings.");
             return;
         }
@@ -416,8 +416,15 @@ public partial class StorageFoldersViewModel : ViewModelBase
             return;
         }
 
+        // Another storage was chosen while this one's answer was on its way: that one fills the fields.
+        if (!ReferenceEquals(SelectedStorage, storage))
+        {
+            return;
+        }
+
         await FillAsync(response.Data);
         SettingsMessage = string.Empty;
+        HasStorage = true;
     }
 
     /// <summary>
@@ -533,6 +540,9 @@ public partial class StorageFoldersViewModel : ViewModelBase
 
     partial void OnSelectedStorageChanged(StorageFolderStorageDto? value)
     {
+        // The fields and Save come back when they hold this storage's own settings. They were on screen all the time, and
+        // a Save pressed before the answer came sent what stood there: nothing, or the settings of the storage chosen before.
+        HasStorage = false;
         StorageInfo = value == null
             ? string.Empty
             : "Kept in: " + DescribeBackend(value.Backend) + ".   Used by: " + value.UsedBy + ".   "

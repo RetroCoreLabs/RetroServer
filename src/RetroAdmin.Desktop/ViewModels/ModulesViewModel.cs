@@ -320,6 +320,9 @@ public partial class ModulesViewModel : ViewModelBase
             failed ??= Accept(row, r is { Success: true }, r?.Error?.Message ?? now?.Error?.Message);
         }
 
+        // Each row says how its module runs: read again now, as the save has just started or stopped some of them (a row
+        // kept the word from before the save, "Stopped" beside a module switched on and running).
+        await ReadRunStatesAsync();
         if (failed != null)
         {
             SettingsMessage = string.Empty;
@@ -372,8 +375,9 @@ public partial class ModulesViewModel : ViewModelBase
         }
         else
         {
-            SettingsMessage = row.Name + " did not start again: " + (answer?.Error?.Message ?? "the server did not answer.");
+            // The row first, then the line: the line stood alone for a moment while the row still said Running.
             await ReadRunStatesAsync();
+            SettingsMessage = row.Name + " did not start again: " + (answer?.Error?.Message ?? "the server did not answer.");
         }
     }
 

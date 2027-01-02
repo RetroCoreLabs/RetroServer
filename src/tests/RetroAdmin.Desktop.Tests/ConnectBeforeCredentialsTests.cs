@@ -5,6 +5,9 @@
 // RetroFS -- Accessing yesterday's data with today's standards
 //
 
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using RetroAdmin.Desktop.Services.ServerControl;
 using RetroAdmin.Desktop.ViewModels;
 
@@ -118,5 +121,82 @@ public class ConnectBeforeCredentialsTests
             Assert.That(vm.StatusMessage, Does.Contain("Connect"),
                 "the guard must say to connect first, not that the sign-in failed");
         });
+    }
+
+    /// <summary>
+    /// The password box and the Sign in button come only when a press on them is acted on. They came while the server was
+    /// still asked for its version, and a press in that moment was lost.
+    /// </summary>
+    [Test]
+    public async Task SignIn_IsShownOnlyWhenAPressCounts()
+    {
+        using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        TaskCompletionSource versionAsked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource answerNow = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using CancellationTokenSource stop = new CancellationTokenSource();
+        Task serving = ServeAsync(listener, versionAsked, answerNow.Task, stop.Token);
+        await using ManagementConnection connection = new ManagementConnection(new ServerConnectionSettings
+        {
+            Mode = ServerConnectionMode.Remote,
+            Address = "http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port,
+        });
+        LoginViewModel vm = new LoginViewModel(connection);
+
+        // The server has said who it is for, and holds back its version.
+        await versionAsked.Task.WaitAsync(TimeSpan.FromSeconds(20));
+        await Task.Delay(200);
+        Assert.That(vm.ShowCredentials && vm.IsBusy, Is.False, "the Sign in button is on screen while a press on it is refused");
+
+        answerNow.SetResult();
+        DateTime end = DateTime.UtcNow.AddSeconds(20);
+        while (!vm.ShowCredentials || vm.IsBusy)
+        {
+            Assert.That(DateTime.UtcNow, Is.LessThan(end), "the window did not ask for the password: " + vm.StatusMessage);
+            await Task.Delay(20);
+        }
+
+        Assert.That(vm.ServerBuild, Does.StartWith("RetroServer 1.2.3"));
+        stop.Cancel();
+        listener.Stop();
+        await serving;
+    }
+
+    // A server that wants a login (401 on everything) and answers /version only when told to.
+    private static async Task ServeAsync(TcpListener listener, TaskCompletionSource versionAsked, Task answerNow, CancellationToken stop)
+    {
+        try
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                using TcpClient client = await listener.AcceptTcpClientAsync(stop);
+                using NetworkStream stream = client.GetStream();
+                using StreamReader reader = new StreamReader(stream, Encoding.ASCII);
+                string request = await reader.ReadLineAsync(stop) ?? string.Empty;
+                string? line = request;
+                while (!string.IsNullOrEmpty(line))
+                {
+                    line = await reader.ReadLineAsync(stop);
+                }
+
+                string reply = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+                if (request.Contains("/version", StringComparison.Ordinal))
+                {
+                    versionAsked.TrySetResult();
+                    await answerNow;
+                    reply = "HTTP/1.1 200 OK\r\nContent-Length: 17\r\nConnection: close\r\n\r\nRetroServer 1.2.3";
+                }
+
+                await stream.WriteAsync(Encoding.ASCII.GetBytes(reply), stop);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The test is over.
+        }
+        catch (SocketException) when (stop.IsCancellationRequested)
+        {
+            // The test is over.
+        }
     }
 }

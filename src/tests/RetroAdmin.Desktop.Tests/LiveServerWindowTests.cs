@@ -566,6 +566,13 @@ public class LiveServerWindowTests
             Assert.That((await LiveServer.StateOfAsync(oracle, "xmsgnode")).Running, Is.True, name + ": the XMSG node it runs in");
         }
 
+        // The module's own row says how it runs now, not how it ran before the save.
+        if (server != null)
+        {
+            ModuleRow saved = (ModuleRow)toggle.DataContext!;
+            Assert.That(saved.RunState, Is.EqualTo(on ? "Running" : "Stopped"), name + ": the state on its row after the save");
+        }
+
         // The side panel and the Overview follow.
         await LiveUi.WaitUntil(() => IsShown(window, ModuleTabKey(key)) == on, Slow,
             name + ": the side panel entry to " + (on ? "appear" : "go"));

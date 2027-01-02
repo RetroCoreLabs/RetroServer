@@ -48,7 +48,7 @@
         </StackPanel>
 
         <!-- Econet file server limits. -->
-        <StackPanel Orientation="Horizontal" Spacing="20" IsVisible="{Binding NewAllowEconet}">
+        <WrapPanel ItemSpacing="20" LineSpacing="6" IsVisible="{Binding NewAllowEconet}">
             <TextBox Text="{Binding NewEconetFreeSpace}" Width="260"
                      PlaceholderText="Econet free space in bytes (empty: 263172)"
                      ToolTip.Tip="Bytes the user may still save on the Econet file server."/>
@@ -58,7 +58,7 @@
             <CheckBox Content="Econet locked" IsChecked="{Binding NewEconetLocked}"
                       ToolTip.Tip="The Econet file server refuses this user's login with Account locked."
                       Foreground="{DynamicResource UiTextBrush}"/>
-        </StackPanel>
+        </WrapPanel>
         <!-- Econet folders and discs. -->
         <Grid ColumnDefinitions="*,*,120,*" IsVisible="{Binding NewAllowEconet}">
             <TextBox Grid.Column="0" Text="{Binding NewEconetHome}" PlaceholderText="Econet home folder (empty: the default)" Margin="0,0,8,0"/>
