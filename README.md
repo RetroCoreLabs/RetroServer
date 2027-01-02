@@ -3,13 +3,13 @@
 
 [![build](https://github.com/RetroCoreLabs/RetroServer/actions/workflows/build.yml/badge.svg)](https://github.com/RetroCoreLabs/RetroServer/actions/workflows/build.yml)
 [![release](https://img.shields.io/github/v/release/RetroCoreLabs/RetroServer)](https://github.com/RetroCoreLabs/RetroServer/releases)
-![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20(Docker)-blue)
+![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 [![downloads](https://img.shields.io/github/downloads/RetroCoreLabs/RetroServer/total)](https://github.com/RetroCoreLabs/RetroServer/releases)
 [![licence](https://img.shields.io/github/license/RetroCoreLabs/RetroServer)](LICENSE)
 
 **Share files from your PC with an Atari, a BBC Micro, a Color Computer or a Norsk Data machine.**
 
-<a href="#get-started"><img src="https://raw.githubusercontent.com/RetroCoreLabs/RetroServer/main/src/docs/images/readme/button-get-started-main.svg" alt="Get started" height="42"></a> <a href="#guides"><img src="https://raw.githubusercontent.com/RetroCoreLabs/RetroServer/main/src/docs/images/readme/button-guides.svg" alt="Guides" height="42"></a>
+<a href="https://github.com/RetroCoreLabs/RetroServer/releases/latest"><img src="https://raw.githubusercontent.com/RetroCoreLabs/RetroServer/main/src/docs/images/readme/button-download.svg" alt="Download" height="42"></a> <a href="#get-started"><img src="https://raw.githubusercontent.com/RetroCoreLabs/RetroServer/main/src/docs/images/readme/button-get-started.svg" alt="Get started" height="42"></a> <a href="#guides"><img src="https://raw.githubusercontent.com/RetroCoreLabs/RetroServer/main/src/docs/images/readme/button-guides.svg" alt="Guides" height="42"></a>
 <!-- /front -->
 
 RetroAdmin, the window that controls the server. Six of the eight services are running, and a machine has just read a floppy over TNFS.
@@ -22,7 +22,7 @@ Both. The server does the work, and the window tells it what to do.
 
 | Program | What it is | Where it runs | Guide |
 |---|---|---|---|
-| [`RetroServer`](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md) | The server. It answers the old machines, and can run unseen in the background | Windows, as a program or a Windows service; Linux in Docker | [The server](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md) |
+| [`RetroServer`](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md) | The server. It answers the old machines, and can run unseen in the background | Windows, Linux and macOS, as a program or as a service; Docker | [The server](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md) |
 | [`RetroAdmin`](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroAdmin.Desktop/README.md) | The window on your desktop: switch services on, set them up, add users, see who is connected | Windows, on the same PC or another one | [RetroAdmin](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroAdmin.Desktop/README.md) |
 
 ## Why
@@ -75,22 +75,9 @@ Search the [Norsk Data software archive](https://github.com/RetroCoreLabs/norskd
 
 ## Get started
 
-There is no ready-made download. You build it from the source, on Windows:
-
-1. **Install** [Git](https://git-scm.com/), [PowerShell 7](https://github.com/PowerShell/PowerShell) and the .NET SDK named in [`src/global.json`](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/global.json).
-2. **Build it**, in an empty folder:
-
-   ```powershell
-   git clone https://github.com/RetroCoreLabs/RetroIO
-   git clone https://github.com/RetroCoreLabs/RetroFrame
-   git clone https://github.com/RetroCoreLabs/RetroServer
-   pwsh -File RetroIO\src\eng\publish-local.ps1
-   pwsh -File RetroFrame\src\eng\publish-local.ps1
-   pwsh -File RetroServer\src\build.ps1
-   ```
-
-3. **Start RetroAdmin**, in `RetroServer\src\publish\win-x64`: `RetroAdmin.Desktop.exe`. Press **Start a server here**. This one runs
-   while RetroAdmin is open; a [Windows service](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md#running-as-a-windows-service) runs all the time.
+1. **Download** `RetroServer-...-win-x64.zip` from the [newest release](https://github.com/RetroCoreLabs/RetroServer/releases/latest) and unpack it in a folder of its own. Nothing is installed.
+2. **Start RetroAdmin:** `RetroAdmin.Desktop.exe`. Windows may warn about an unknown program: press **More info**, then **Run anyway**.
+3. **Press Start a server here.** This one runs while RetroAdmin is open; a [service](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/SERVICE.md) starts with the computer and runs all the time.
 4. **Sign in** as `admin` with the password `retroadmin`.
 5. **Open Modules,** switch on the service for your machine and press **Save**. Its page in the side panel has the folder it serves.
 
@@ -105,7 +92,7 @@ There is no ready-made download. You build it from the source, on Windows:
 | Norsk Data ND-100 or ND-500, real or in an emulator | XMSG hub; XMSG node and COSMOS file server for files | TCP port 5010 |
 | Anything with a modem | Dial-up | TCP port 6400 |
 
-**In a container?** [RetroServer in Docker](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/DOCKER.md).
+**Linux or macOS?** The server alone is in the same [release](https://github.com/RetroCoreLabs/RetroServer/releases/latest), and [one command](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/SERVICE.md) makes it a service. **In a container?** [RetroServer in Docker](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/DOCKER.md). **From the source?** [Building RetroServer](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/building.md).
 
 ## How it works
 
@@ -117,10 +104,10 @@ this repository is the **hosting** and the **administration**. [How RetroServer 
 
 ## Status
 
-No tagged release yet. Both applications build and run.
+Version 0.1 is the first one to download.
 
 - **Works:** TNFS, Econet, DriveWire, the XMSG hub and node, the COSMOS file server, the X.25 switch, and dial-up with SLIP.
-- **Tests:** 162 automatic tests pass here, many of them with the real window against a real server. The protocols have their own in RetroIO.
+- **Tests:** 163 automatic tests pass here, many of them with the real window against a real server. The protocols have their own in RetroIO.
 - **No automatic test plays a BBC user:** that needs a BBC Micro, a Master, or BeebEm. RetroCommander has been used as an Econet client.
 - **COSMOS does not check passwords yet,** only that the user exists.
 - **Not built or not proven yet:** PPP for dial-up, traffic out to the internet through the dial-up NAT (not tested), and a bridge from dial-up
@@ -133,7 +120,8 @@ Faults and requests are welcome as [GitHub issues](https://github.com/RetroCoreL
 | You want to | Read |
 |---|---|
 | Know every service, port, setting and page | [Every service and setting](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/reference.md) |
-| Run the server, also as a Windows service | [The server](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md) |
+| Run it as a service on Windows, Linux or macOS, with few rights | [RetroServer as a service](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/SERVICE.md) |
+| Start the server by hand | [The server](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroServer.Service/README.md) |
 | Know the window | [RetroAdmin](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/RetroAdmin.Desktop/README.md) |
 | Share folders, set rights, offer Norsk Data disks | [Storage: who sees what](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/STORAGE.md) |
 | Run it in a container | [Docker](https://github.com/RetroCoreLabs/RetroServer/blob/main/src/docs/DOCKER.md) |
